@@ -1,0 +1,88 @@
+# Keeps Dexter's data in step with PokéAPI.
+# Once a week it asks GitHub whether PokéAPI's data or sprite repositories
+# have new commits. If they do, it rebuilds site/data and site/img, commits
+# the result, and redeploys the site. If the build fails (for example because
+# PokéAPI renamed a CSV column), nothing is committed, the live site keeps its
+# last good data, and GitHub emails the repository owner about the failed run.
+name: Update Pokémon data
+
+on:
+  schedule:
+    - cron: '23 9 * * 1'   # Mondays at 09:23 UTC
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if PokéAPI hasn't changed
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Compare with PokéAPI's latest commits
+        id: check
+        run: |
+          api=$(git ls-remote https://github.com/PokeAPI/pokeapi.git HEAD | cut -f1)
+          spr=$(git ls-remote https://github.com/PokeAPI/sprites.git HEAD | cut -f1)
+          read -r old_api old_spr < <(python3 -c "import json; s=json.load(open('site/data/meta.json')).get('src', {}); print(s.get('pokeapi', '-'), s.get('sprites', '-'))")
+          echo "PokéAPI data:    built from ${old_api:0:7}, latest ${api:0:7}"
+          echo "PokéAPI sprites: built from ${old_spr:0:7}, latest ${spr:0:7}"
+          if [ "$api" = "$old_api" ] && [ "$spr" = "$old_spr" ] && [ "${{ inputs.force }}" != "true" ]; then
+            echo "Already up to date."
+            echo "stale=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Python
+        if: steps.check.outputs.stale == 'true'
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Download PokéAPI data and sprites
+        if: steps.check.outputs.stale == 'true'
+        run: |
+          pip install -r scripts/requirements.txt
+          scripts/fetch_sources.sh .sources
+
+      - name: Build data files
+        if: steps.check.outputs.stale == 'true'
+        run: python scripts/build_data.py --pokeapi .sources/pokeapi --sprites .sources/sprites --out site
+
+      - name: Commit changes
+        id: commit
+        if: steps.check.outputs.stale == 'true'
+        run: |
+          git add site
+          if git diff --cached --quiet; then
+            echo "Rebuilt, but nothing changed."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update Pokémon data from PokéAPI ($(date -u +%Y-%m-%d))"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    uses: ./.github/workflows/deploy.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

@@ -1,0 +1,5 @@
+# PokéAPI checkouts made by scripts/fetch_sources.sh
+.sources/
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,176 @@
+# Dexter
+
+**A fast, phone-first Pokémon reference that works offline.**
+
+Every Pokémon, form, move, ability and item, with stats, type matchups,
+evolutions, locations, Pokédex entries and full move lists for every game, in
+an app you can install on your home screen.
+
+**Open it:** <https://dexter-db.github.io>
+
+![Dexter on a phone: a Pokémon page, its move list, search, and the type matchup tool](docs/img/screens.png)
+
+---
+
+## Features
+
+- **Search everything at once.** Type a name, part of a name, a dex number or a
+  Japanese name, and get Pokémon, moves, abilities and items together. Things you open
+  from search are saved as recent searches on your device.
+- **A full page for every Pokémon**, with a tab for each topic (tap a tab or
+  swipe left and right):
+  - **Basics:** sprites (tap the picture for the shiny one), names in other languages, national
+    and regional dex numbers, gender ratio, height, weight, capture rate, egg
+    groups and cycles, growth rate, EV yield and wild held items.
+  - **Abilities**, including hidden ones.
+  - **Base stats** with their total, and the lowest and highest real stats
+    at level 50 or 100.
+  - **Damage taken** from every type, using the selected game's type chart
+    (including Gen I–V differences and types that changed).
+  - **Evolution chain**, with conditions written out, branches like Eevee's,
+    and alternate forms (regional, Mega, Gigantamax and more).
+  - **Locations and Pokédex entries** for every game.
+  - **Moves** by level-up, TM/HM/TR, egg and tutor, for any game the Pokémon
+    appears in.
+- **Pick your game**, from Red/Blue to Legends: Z-A and Pokémon Champions.
+  Moves, locations, held items and type matchups follow your choice, and
+  every list, search and type page shows only what is in that game. Values
+  follow it too: a move's power, accuracy, PP, type, category and
+  description, a Pokémon's types, abilities and base stats, and an ability's
+  effect are shown as that game had them. Pick
+  *All games* to browse everything.
+- **Browse and filter:** open *Filters* on the Pokémon list to narrow it by one
+  or two types, generation, evolution stage, legendary status and forms, then
+  sort by any stat. Moves filter by type, category and generation, and every
+  ability lists the Pokémon that have it.
+- **Items:** every item with its icon, in-game description, effect, cost and
+  Fling power. A TM, HM or TR lists the move it teaches in each game, an
+  evolution item lists the Pokémon it evolves, and an item found on wild
+  Pokémon lists who holds it. Filter by bag pocket or category.
+- **See what you can actually catch.** Pick one or more game versions, from
+  any generation with encounter data, to list only the Pokémon found there.
+  The ones you get by evolving or breeding a catch are marked as such.
+- **Compare:** put up to four Pokémon side by side, one column each. Add them
+  with the scales button on a Pokémon's page or with **Edit** on the Compare
+  page (opened from the Pokémon list). Tabs show types and base stats with the
+  highest in each row marked, each ability once with a picture under every
+  Pokémon that has it, every move with how each one learns it
+  in the chosen game (all, shared, or the ones that differ), and damage taken
+  by type.
+- **Team builder:** save several teams of up to six, each tied to a game. Tap
+  a member to choose its ability and up to four moves, with descriptions. See
+  shared weaknesses (abilities such as Levitate counted), type coverage, base
+  stats side by side, and which members can learn each HM. Teams are kept on the device
+  through app and data updates, and the menu has a **Backup** to copy them out
+  or restore them.
+- **Type calculator:** pick one or two types to see weaknesses, resistances,
+  immunities, offensive coverage, and which Pokémon have that typing.
+- **Installable and offline:** add it to your home screen, then open the menu
+  (the blue circle) and tap *Save everything for offline* (about 24 MB) to use
+  any page with no signal. *Update now* in the same menu fetches the newest
+  version.
+- **Private:** no accounts, tracking, ads or cookies. Your settings and search
+  history never leave your device.
+
+## Install on your phone
+
+1. Open <https://dexter-db.github.io> on your phone.
+2. **iPhone (Safari):** tap Share → **Add to Home Screen**.
+   **Android (Chrome):** tap ⋮ → **Install app**.
+3. In the app, tap the blue circle at the top left to open the menu, then tap
+   **Save everything for offline**. The same menu has **Update now**, which
+   loads the newest app and data.
+
+## Where the data comes from
+
+All Pokémon data and sprites come from [PokéAPI](https://pokeapi.co), a free,
+open, community-maintained database. Dexter doesn't scrape any website, and it
+doesn't call PokéAPI's servers while you use it. A build script downloads
+PokéAPI's published data from GitHub, converts it into compact files, and the
+site serves its own copy.
+
+```
+PokeAPI/pokeapi (CSV database) ─┐
+                                ├─ scripts/build_data.py ─→ site/data/*.json, site/img/*.png ─→ GitHub Pages
+PokeAPI/sprites (PNG sprites) ──┘
+```
+
+**It updates itself.** Every Monday a GitHub Action checks whether PokéAPI has
+changed. If it has, the action rebuilds the data, commits it and redeploys the
+site. If PokéAPI ever changes its data format and the build fails, the site
+keeps its last good data and you get an email from GitHub.
+
+The full details are in [docs/POKEAPI.md](docs/POKEAPI.md): which tables are
+used, the output format, PokéAPI's fair use policy, manual and pinned updates,
+and how to report data errors.
+
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `site/` | The website, exactly as deployed. `index.html` is the whole app. |
+| `site/data/`, `site/img/` | Generated Pokémon data and sprite sheets. Don't edit these by hand. |
+| `scripts/fetch_sources.sh` | Downloads the parts of PokéAPI the build needs. |
+| `scripts/build_data.py` | Builds `site/data` and `site/img` from them. |
+| `.github/workflows/` | `deploy.yml` publishes `site/` to GitHub Pages; `update-data.yml` handles the weekly data refresh. |
+| `docs/` | [Working with PokéAPI](docs/POKEAPI.md) and [Development](docs/DEVELOPMENT.md). |
+
+## Quick start for development
+
+```sh
+# Run the site
+cd site && python3 -m http.server 8000      # → http://localhost:8000
+
+# Rebuild the data from the latest PokéAPI
+pip install -r scripts/requirements.txt
+scripts/fetch_sources.sh
+python scripts/build_data.py --pokeapi .sources/pokeapi --sprites .sources/sprites --out site
+```
+
+Requires Python 3.10+ and git. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
+for how the app is put together.
+
+## Deploying your own copy
+
+Dexter is plain static files, served by GitHub Pages.
+
+1. Fork or copy this repository.
+2. In the repository's **Settings → Pages**, set **Source** to
+   **GitHub Actions**.
+3. Push to `main`. `deploy.yml` publishes the `site/` folder, and it runs again
+   on every push that touches `site/` and after each weekly data update. No
+   secrets or tokens are needed.
+4. Update the links in this README and the source link in `site/index.html`.
+
+Every path in the app is relative, so it works at the root of a domain or under
+a project path such as `username.github.io/dexter/`. Any other static host
+works too: upload the contents of `site/`.
+
+## License and legal
+
+- **Dexter's code** (the app, scripts, workflows and docs) is released under the
+  [MIT License](LICENSE).
+- **The Pokémon data** in `site/data/` is derived from PokéAPI and is
+  redistributed under PokéAPI's BSD-style license. That license's notice is
+  reproduced in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **The sprites** in `site/img/` come from PokéAPI's sprite repository. That
+  repository is released under CC0, but it states that the images are
+  copyright The Pokémon Company.
+- **Pokémon** and all related names, characters, images and text are © and ™
+  Nintendo, Creatures Inc., GAME FREAK inc. and The Pokémon Company.
+
+Dexter is an unofficial, free, non-commercial fan project. It is not affiliated
+with, sponsored by or endorsed by Nintendo, Creatures, GAME FREAK, The Pokémon
+Company or PokéAPI. Rights holders who want something removed can
+[open an issue](https://github.com/dexter-db/dexter-db.github.io/issues), and it will be
+taken down promptly.
+
+## Acknowledgements
+
+- [PokéAPI](https://pokeapi.co) and its contributors, for the data and sprites
+  behind every page. If Dexter is useful to you, consider supporting PokéAPI
+  (see <https://pokeapi.co>).
+- [Serebii.net](https://www.serebii.net), whose Pokédex pages inspired the
+  set of sections on each Pokémon page. No Serebii content is used.
+- [Barlow](https://github.com/jpt/barlow) by Jeremy Tribby, the typeface,
+  served by Google Fonts.

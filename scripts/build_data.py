@@ -1,0 +1,680 @@
+#!/usr/bin/env python3
+"""Build Dexter's static data files from PokéAPI's open data.
+
+Reads the CSV database from a checkout of https://github.com/PokeAPI/pokeapi
+(data/v2/csv) and the sprite PNGs from https://github.com/PokeAPI/sprites,
+and writes compact JSON shards and sprite sheets into the site folder:
+
+    site/data/index.json    one row per Pokémon/form, for lists and search
+    site/data/meta.json     types, games, type chart, abilities, source info
+    site/data/moves.json    every move
+    site/data/chains.json   evolution chains with readable conditions
+    site/data/learn.json    move -> Pokémon that learn it (by generation)
+    site/data/avail.json    which Pokémon can be found in / exist in each game
+    site/data/hm.json       each game's HMs (for the team builder's HM check)
+    site/data/items.json    every item: description, effect, cost, TM moves, holders
+    site/data/p<N>.json     full details, 16 species per shard
+    site/data/files.json    list of all data/img files (offline download)
+    site/img/n<N>.png       sprite sheets, 100 sprites each (s<N> = shiny)
+    site/img/i<N>.png       item icon sheets, 400 icons each
+
+It also stamps the service worker's cache name so installed copies pick up
+new data. Usage:
+
+    python scripts/build_data.py --pokeapi .sources/pokeapi \
+        --sprites .sources/sprites --out site
+"""
+import argparse, csv, datetime, glob, hashlib, json, os, re, subprocess, collections
+from PIL import Image
+
+ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+ap.add_argument('--pokeapi', required=True, help='checkout of PokeAPI/pokeapi')
+ap.add_argument('--sprites', required=True, help='checkout of PokeAPI/sprites')
+ap.add_argument('--out', default='site', help='site folder to write into')
+args = ap.parse_args()
+
+CSV = os.path.join(args.pokeapi, 'data', 'v2', 'csv') + '/'
+SPR = os.path.join(args.sprites, 'sprites', 'pokemon') + '/'
+ISPR = os.path.join(args.sprites, 'sprites', 'items') + '/'
+OUT = args.out.rstrip('/') + '/'
+os.makedirs(OUT + 'data', exist_ok=True)
+os.makedirs(OUT + 'img', exist_ok=True)
+# Bump when the shape of the data files changes, so installed copies of the
+# app drop their cached data even if PokéAPI itself hasn't changed.
+FORMAT = 5
+for old in glob.glob(OUT + 'data/*.json') + glob.glob(OUT + 'img/*.png'):
+    os.remove(old)  # start clean so no stale shards or sheets are left behind
+
+def git_sha(path):
+    try:
+        return subprocess.check_output(['git', '-C', path, 'rev-parse', 'HEAD'], text=True).strip()
+    except Exception:
+        return 'unknown'
+SRC = {'pokeapi': git_sha(args.pokeapi), 'sprites': git_sha(args.sprites),
+       'built': datetime.date.today().isoformat()}
+
+def rows(name):
+    with open(CSV + name + '.csv', encoding='utf-8') as f:
+        return list(csv.DictReader(f))
+
+def I(v):
+    return int(v) if v not in ('', None) else None
+
+def clean(t):
+    t = t.replace('­\n', '').replace('­', '').replace('-\n', '-')
+    t = re.sub(r'[\n\f\r]+', ' ', t)
+    return re.sub(r'\s+', ' ', t).strip()
+
+EN = '9'
+def names(file, idcol, field='name', lang=EN):
+    return {int(r[idcol]): r[field] for r in rows(file) if r['local_language_id'] == lang}
+
+type_names = names('type_names', 'type_id')
+move_names = names('move_names', 'move_id')
+abil_names = names('ability_names', 'ability_id')
+item_names = names('item_names', 'item_id')
+loc_names = names('location_names', 'location_id')
+area_prose = names('location_area_prose', 'location_area_id')
+region_names = names('region_names', 'region_id')
+ver_names = names('version_names', 'version_id')
+growth_names = names('growth_rate_prose', 'growth_rate_id')
+egg_names = names('egg_group_prose', 'egg_group_id')
+dex_names = names('pokedex_prose', 'pokedex_id')
+target_names = names('move_target_prose', 'move_target_id')
+encm_names = {int(r['id']): r['identifier'].replace('-', ' ').capitalize().replace('Walk', 'Grass / cave').replace('Npc', 'NPC').replace('Sos', 'SOS') for r in rows('encounter_methods')}
+method_names = names('pokemon_move_method_prose', 'pokemon_move_method_id')
+trig_names = names('evolution_trigger_prose', 'evolution_trigger_id')
+
+areas = {int(r['id']): r for r in rows('location_areas')}
+def area_name(aid):
+    a = areas[aid]
+    n = area_prose.get(aid) or ''
+    ln = loc_names.get(int(a['location_id']), a['identifier'] or '?')
+    if not n or n.startswith('Road ') or n == ln:
+        return ln
+    return n if ln in n else f'{ln} ({n})'
+
+# ---------- versions ----------
+vgs = []
+vg_gen = {}
+versions = rows('versions')
+for r in rows('version_groups'):
+    vid = int(r['id'])
+    vg_gen[vid] = int(r['generation_id'])
+    vs = [v for v in versions if v['version_group_id'] == r['id']]
+    vn = []
+    for v in vs:
+        nm = ver_names.get(int(v['id']), v['identifier'])
+        if nm not in vn:
+            vn.append(nm)
+    vgs.append({'i': vid, 'n': ' / '.join(vn), 'g': int(r['generation_id']), 'o': int(r['order']),
+                'v': [int(v['id']) for v in vs]})
+vgs.sort(key=lambda x: x['o'])
+ver_out = {int(v['id']): {'n': ver_names.get(int(v['id']), v['identifier']), 'vg': int(v['version_group_id'])} for v in versions}
+
+# ---------- species ----------
+species = {int(r['id']): r for r in rows('pokemon_species')}
+sp_names = collections.defaultdict(dict)
+genus = {}
+LANGS = {'1': 'ja', '2': 'ro', '3': 'ko', '5': 'fr', '6': 'de', '7': 'es', '8': 'it', '12': 'zh', '9': 'en'}
+for r in rows('pokemon_species_names'):
+    l = LANGS.get(r['local_language_id'])
+    if l:
+        sp_names[int(r['pokemon_species_id'])][l] = r['name']
+    if r['local_language_id'] == EN:
+        genus[int(r['pokemon_species_id'])] = r['genus']
+
+pokemon = [r for r in rows('pokemon')]
+pk_by_id = {int(r['id']): r for r in pokemon}
+
+# forms -> names
+forms = rows('pokemon_forms')
+form_en = {}
+for r in rows('pokemon_form_names'):
+    if r['local_language_id'] == EN:
+        form_en[int(r['pokemon_form_id'])] = (r['form_name'], r['pokemon_name'])
+pk_form = {}
+for f in forms:
+    pid = int(f['pokemon_id'])
+    if f['is_default'] == '1':
+        pk_form[pid] = form_en.get(int(f['id']), ('', ''))
+
+def display(pid):
+    p = pk_by_id[pid]
+    sid = int(p['species_id'])
+    base = sp_names[sid].get('en', p['identifier'].title())
+    fn, pn = pk_form.get(pid, ('', ''))
+    if p['is_default'] == '1':
+        return base, fn
+    return (pn or base), fn
+
+types = collections.defaultdict(list)
+for r in rows('pokemon_types'):
+    types[int(r['pokemon_id'])].append(int(r['type_id']))
+types_past = collections.defaultdict(lambda: collections.defaultdict(list))
+for r in rows('pokemon_types_past'):
+    types_past[int(r['pokemon_id'])][int(r['generation_id'])].append(int(r['type_id']))
+stats = collections.defaultdict(lambda: [0] * 6)
+evs = collections.defaultdict(lambda: [0] * 6)
+for r in rows('pokemon_stats'):
+    s = int(r['stat_id'])
+    if 1 <= s <= 6:
+        stats[int(r['pokemon_id'])][s - 1] = int(r['base_stat'])
+        evs[int(r['pokemon_id'])][s - 1] = int(r['effort'])
+# Base stats a Pokémon had in earlier games: {last generation it applied: {stat (0-5): value}}.
+# Stat 6 is Gen I's single Special, which stood in for both Sp. Atk and Sp. Def.
+stats_past = collections.defaultdict(lambda: collections.defaultdict(dict))
+for r in rows('pokemon_stats_past'):
+    s = int(r['stat_id'])
+    if 1 <= s <= 6 or s == 9:
+        stats_past[int(r['pokemon_id'])][int(r['generation_id'])][6 if s == 9 else s - 1] = int(r['base_stat'])
+abil = collections.defaultdict(list)
+for r in sorted(rows('pokemon_abilities'), key=lambda r: int(r['slot'])):
+    abil[int(r['pokemon_id'])].append([int(r['ability_id']), int(r['is_hidden'])])
+# Abilities a Pokémon had in earlier games: {last generation it applied: {slot: [ability or 0, hidden]}}.
+# Slot 3 is the hidden ability; 0 means the slot didn't exist yet.
+abil_past = collections.defaultdict(lambda: collections.defaultdict(dict))
+for r in rows('pokemon_abilities_past'):
+    abil_past[int(r['pokemon_id'])][int(r['generation_id'])][int(r['slot'])] = [I(r['ability_id']) or 0, int(r['is_hidden'])]
+eggs = collections.defaultdict(list)
+for r in rows('pokemon_egg_groups'):
+    eggs[int(r['species_id'])].append(egg_names.get(int(r['egg_group_id'])))
+dexnum = collections.defaultdict(list)
+for r in rows('pokemon_dex_numbers'):
+    d = int(r['pokedex_id'])
+    if d != 1:
+        dexnum[int(r['species_id'])].append([dex_names.get(d, str(d)), int(r['pokedex_number'])])
+flavor = collections.defaultdict(dict)
+for r in rows('pokemon_species_flavor_text'):
+    if r['language_id'] == EN:
+        flavor[int(r['species_id'])][int(r['version_id'])] = clean(r['flavor_text'])
+
+# ---------- sprites ----------
+order = sorted(pk_by_id)
+sprite_idx = {}
+sheets = collections.defaultdict(list)
+k = 0
+for pid in order:
+    if os.path.exists(f'{SPR}{pid}.png'):
+        sprite_idx[pid] = k
+        k += 1
+PER = 100
+for shiny in (0, 1):
+    for sh in range((k + PER - 1) // PER):
+        img = Image.new('RGBA', (960, 960), (0, 0, 0, 0))
+        for pid, ix in sprite_idx.items():
+            if ix // PER != sh:
+                continue
+            path = f'{SPR}shiny/{pid}.png' if shiny else f'{SPR}{pid}.png'
+            if not os.path.exists(path):
+                path = f'{SPR}{pid}.png'
+            s = Image.open(path).convert('RGBA')
+            c = ix % PER
+            img.paste(s, ((c % 10) * 96, (c // 10) * 96))
+        img.save(f'{OUT}img/{"s" if shiny else "n"}{sh}.png', optimize=True)
+
+# ---------- moves ----------
+eff_prose = {int(r['move_effect_id']): r['short_effect'] for r in rows('move_effect_prose') if r['local_language_id'] == EN}
+mflav = {}
+vg_ord = {v['i']: v['o'] for v in vgs}
+# The newest real description. A move cut from a game has a stand-in there ("This move can't be used. It's
+# recommended that this move is forgotten..."), and a few games have "Dummy Data"; the move still works in the
+# earlier games, so those are skipped and the last real description is kept.
+MOVE_STUB = re.compile(r'This move can.t be used\. It.s recommended|Dummy Data$')
+mflav_all = collections.defaultdict(dict)   # every game's description, for data/text.json
+move_cut = collections.defaultdict(list)    # games whose description says the move can't be used there
+for r in rows('move_flavor_text'):
+    if r['language_id'] == EN:
+        vg, m, t = int(r['version_group_id']), int(r['move_id']), clean(r['flavor_text'])
+        mflav_all[m][vg] = t
+        if MOVE_STUB.match(t):
+            if t.startswith('This move'):
+                move_cut[m].append(vg)
+            continue
+        if m not in mflav or vg_ord[vg] > vg_ord[mflav[m][0]]:
+            mflav[m] = (vg, t)
+meta = {int(r['move_id']): r for r in rows('move_meta')}
+# What a move was like in earlier games. PokéAPI records each change as "before this game, the value was X".
+mchg = collections.defaultdict(list)
+for r in rows('move_changelog'):
+    mchg[int(r['move_id'])].append(r)
+# How an effect itself worked before a game, as a sentence: effect -> [[game order, text], ...], oldest first.
+eff_chg = {int(r['id']): r for r in rows('move_effect_changelog')}
+eff_notes = collections.defaultdict(list)
+for r in rows('move_effect_changelog_prose'):
+    if r['local_language_id'] == EN:
+        c = eff_chg[int(r['move_effect_changelog_id'])]
+        eff_notes[int(c['effect_id'])].append([vg_ord[int(c['changed_in_version_group_id'])], r['effect']])
+
+def text_runs(by_vg, skip=None):
+    """{game: text} -> [[game order, text], ...], oldest first, one entry each time the wording changes."""
+    out = []
+    for vg in sorted(by_vg, key=lambda v: vg_ord[v]):
+        t = by_vg[vg]
+        if not re.search(r'[A-Za-z]{3}', t) or (skip and skip.match(t)):
+            continue
+        if not out or out[-1][1] != t:
+            out.append([vg_ord[vg], t])
+    return out
+
+def fill_effect(t, chance):
+    t = t.replace('$effect_chance', str(chance or ''))
+    t = re.sub(r'\[([^\]]*)\]\{[^}]*:([^}]*)\}', lambda m: m.group(1) or m.group(2).replace('-', ' ').title(), t)
+    return t
+
+moves_out = []
+for r in rows('moves'):
+    mid = int(r['id'])
+    if mid >= 10000:
+        continue
+    mo = {'i': mid, 'n': move_names.get(mid, r['identifier']), 't': I(r['type_id']), 'c': I(r['damage_class_id']),
+          'p': I(r['power']), 'a': I(r['accuracy']), 'pp': I(r['pp']), 'pr': I(r['priority']),
+          'ec': I(r['effect_chance']), 'g': I(r['generation_id']), 'tg': target_names.get(I(r['target_id']), ''),
+          'e': fill_effect(eff_prose.get(I(r['effect_id']), ''), I(r['effect_chance'])),
+          'f': mflav.get(mid, (0, ''))[1]}
+    # h: [[game order, {field: value}], ...], newest change first. For a game, apply every entry whose order is
+    # higher than the game's, in this order, and the result is the move as that game had it.
+    cur = {'t': mo['t'], 'p': mo['p'], 'pp': mo['pp'], 'a': mo['a'], 'pr': mo['pr'], 'ec': mo['ec'],
+           'tgt': I(r['target_id']), 'eff': I(r['effect_id'])}
+    hist = []
+    for c in sorted(mchg.get(mid, []), key=lambda c: -vg_ord[int(c['changed_in_version_group_id'])]):
+        d = {}
+        for col, fld in (('type_id', 't'), ('power', 'p'), ('pp', 'pp'), ('accuracy', 'a'), ('priority', 'pr'),
+                         ('effect_chance', 'ec'), ('target_id', 'tgt'), ('effect_id', 'eff')):
+            if c[col] != '' and int(c[col]) != cur[fld]:
+                cur[fld] = d[fld] = int(c[col])
+        if 'eff' in d or 'ec' in d:
+            d['e'] = fill_effect(eff_prose.get(cur['eff'], ''), cur['ec'])
+        if 'tgt' in d:
+            d['tg'] = target_names.get(cur['tgt'], '')
+        d.pop('tgt', None); d.pop('eff', None)
+        if d:
+            hist.append([vg_ord[int(c['changed_in_version_group_id'])], d])
+    if hist:
+        mo['h'] = hist
+    if I(r['effect_id']) in eff_notes:
+        mo['x'] = [[o, fill_effect(clean(t), None)] for o, t in sorted(eff_notes[I(r['effect_id'])])]
+    moves_out.append(mo)
+
+# ---------- abilities ----------
+aflav = {}
+aflav_all = collections.defaultdict(dict)
+abil_chg = {int(r['id']): r for r in rows('ability_changelog')}
+abil_notes = collections.defaultdict(list)  # ability -> [[game order, how it worked before that game], ...]
+for r in rows('ability_changelog_prose'):
+    if r['local_language_id'] == EN:
+        c = abil_chg[int(r['ability_changelog_id'])]
+        abil_notes[int(c['ability_id'])].append([vg_ord[int(c['changed_in_version_group_id'])], fill_effect(clean(r['effect']), None)])
+for r in rows('ability_flavor_text'):
+    if r['language_id'] == EN:
+        vg, a = int(r['version_group_id']), int(r['ability_id'])
+        aflav_all[a][vg] = clean(r['flavor_text'])
+        if a not in aflav or vg_ord[vg] > vg_ord[aflav[a][0]]:
+            aflav[a] = (vg, clean(r['flavor_text']))
+aprose = {int(r['ability_id']): r for r in rows('ability_prose') if r['local_language_id'] == EN}
+abil_out = []
+for r in rows('abilities'):
+    aid = int(r['id'])
+    if r['is_main_series'] != '1':
+        continue
+    pr = aprose.get(aid, {})
+    abil_out.append({'i': aid, 'n': abil_names.get(aid, r['identifier']), 'g': int(r['generation_id']),
+                     'e': fill_effect(pr.get('short_effect', ''), None),
+                     'l': fill_effect(clean(pr.get('effect', '')), None), 'f': aflav.get(aid, (0, ''))[1]})
+    if aid in abil_notes:
+        abil_out[-1]['h'] = sorted(abil_notes[aid])
+
+# ---------- machines ----------
+item_ident = {int(r['id']): r['identifier'] for r in rows('items')}
+mach = {}
+item_moves = collections.defaultdict(lambda: collections.defaultdict(list))  # machine item -> move -> version groups
+for r in rows('machines'):
+    ident = item_ident.get(int(r['item_id']), '')
+    lab = ident.upper() if re.match(r'^(tm|hm|tr)\d+$', ident) else ('TM' + r['machine_number'].zfill(2))
+    mach[(int(r['version_group_id']), int(r['move_id']))] = lab
+    item_moves[int(r['item_id'])][int(r['move_id'])].append(int(r['version_group_id']))
+# version group -> [[HM number, move], ...], for the games that have HMs
+hms = collections.defaultdict(list)
+for (vg, mid), lab in mach.items():
+    if lab.startswith('HM'):
+        hms[vg].append([int(lab[2:]), mid])
+
+# ---------- pokemon moves + learners ----------
+pmoves = collections.defaultdict(lambda: collections.defaultdict(list))
+learn = collections.defaultdict(dict)
+seen = set()
+for r in rows('pokemon_moves'):
+    pid, vg, mid, meth = int(r['pokemon_id']), int(r['version_group_id']), int(r['move_id']), int(r['pokemon_move_method_id'])
+    lv = I(r['level']) or 0
+    key = (pid, vg, mid, meth, lv)
+    if key in seen:
+        continue
+    seen.add(key)
+    e = [mid, meth, lv]
+    if meth == 4 and (vg, mid) in mach:
+        e.append(mach[(vg, mid)])
+    pmoves[pid][vg].append(e)
+    g = vg_gen[vg]
+    learn[mid][pid] = learn[mid].get(pid, 0) | (1 << (g - 1))
+for pid in pmoves:
+    for vg in pmoves[pid]:
+        pmoves[pid][vg].sort(key=lambda e: (e[1], e[2], e[3] if len(e) > 3 else '', move_names.get(e[0], '')))
+
+# ---------- encounters ----------
+slots = {int(r['id']): r for r in rows('encounter_slots')}
+encm_ident = {int(r['id']): r['identifier'] for r in rows('encounter_methods')}
+enc = collections.defaultdict(lambda: collections.defaultdict(dict))
+enc_how = collections.defaultdict(lambda: collections.defaultdict(set))  # version -> pokemon -> method identifiers
+for r in rows('encounters'):
+    pid, ver, aid = int(r['pokemon_id']), int(r['version_id']), int(r['location_area_id'])
+    s = slots[int(r['encounter_slot_id'])]
+    meth = encm_names.get(int(s['encounter_method_id']), '')
+    enc_how[ver][pid].add(encm_ident.get(int(s['encounter_method_id']), ''))
+    k2 = (aid, meth)
+    cur = enc[pid][ver].get(k2)
+    rar = I(s['rarity']) or 0
+    mn, mx = int(r['min_level']), int(r['max_level'])
+    if cur:
+        cur[0] = min(cur[0], mn); cur[1] = max(cur[1], mx); cur[2] = min(100, cur[2] + rar)
+    else:
+        enc[pid][ver][k2] = [mn, mx, rar]
+enc_out = {}
+for pid, vd in enc.items():
+    enc_out[pid] = {ver: sorted([[area_name(a), m, *v] for (a, m), v in d.items()]) for ver, d in vd.items()}
+
+# ---------- availability ----------
+# Small lookup tables for the list filters, so the app doesn't have to open
+# every detail shard to answer "what can I catch in this game?".
+def runs(ids):
+    """Sorted ids packed as inclusive runs: [start, end, start, end, ...]."""
+    out = []
+    for i in sorted(set(ids)):
+        if out and i == out[-1] + 1:
+            out[-1] = i
+        else:
+            out += [i, i]
+    return out
+HANDED = {'gift', 'gift-egg', 'npc-trade'}  # obtained from a person, not caught
+in_game = collections.defaultdict(set)      # version group -> pokemon with a move list there
+for pid, d in pmoves.items():
+    for vg in d:
+        in_game[vg].add(pid)
+avail = {
+    # version -> pokemon with any recorded encounter (wild, static, gift or trade)
+    'wild': {ver: runs(d) for ver, d in sorted(enc_how.items())},
+    # version -> the subset that is only ever handed over (gift, egg or in-game trade)
+    'gift': {ver: runs(p for p, ms in d.items() if ms <= HANDED) for ver, d in sorted(enc_how.items())},
+    # version group -> pokemon that exist in those games
+    'in': {vg: runs(p) for vg, p in sorted(in_game.items())},
+}
+
+items_held = collections.defaultdict(lambda: collections.defaultdict(list))   # pokemon -> version -> [[item name, % chance, item]]
+held_by = collections.defaultdict(lambda: collections.defaultdict(dict))        # item -> version group -> {pokemon: % chance}
+ver_vg = {int(v['id']): int(v['version_group_id']) for v in versions}
+for r in rows('pokemon_items'):
+    pid, ver, iid, rar = int(r['pokemon_id']), int(r['version_id']), int(r['item_id']), int(r['rarity'])
+    items_held[pid][ver].append([item_names.get(iid, '?'), rar, iid])
+    if pid in pk_by_id:
+        d = held_by[iid][ver_vg[ver]]
+        d[pid] = max(d.get(pid, 0), rar)
+
+# ---------- evolution ----------
+evo_rows = collections.defaultdict(list)
+for r in rows('pokemon_evolution'):
+    evo_rows[int(r['evolved_species_id'])].append(r)
+GEN = {'1': 'female', '2': 'male'}
+def spn(s):
+    return sp_names[s].get('en', species[s]['identifier'])
+def evo_text(r):
+    t = int(r['evolution_trigger_id'])
+    p = []
+    lvl = I(r['minimum_level'])
+    if t == 1:
+        p.append(f'Level {lvl}' if lvl else 'Level up')
+    elif t == 2:
+        p.append('Trade')
+    elif t == 3:
+        p.append('Use ' + item_names.get(I(r['trigger_item_id']), 'item'))
+    else:
+        p.append(trig_names.get(t, 'Special'))
+        if lvl: p.append(f'from level {lvl}')
+    if t != 1 and t != 3 and r['trigger_item_id']:
+        p.append('with ' + item_names.get(int(r['trigger_item_id']), 'item'))
+    if r['held_item_id']: p.append('holding ' + item_names.get(int(r['held_item_id']), 'item'))
+    if r['trade_species_id']: p.append('for ' + spn(int(r['trade_species_id'])))
+    if r['minimum_happiness']: p.append('with high friendship')
+    if r['minimum_affection']: p.append('with high affection')
+    if r['minimum_beauty']: p.append('with high Beauty')
+    if r['known_move_id']: p.append('knowing ' + move_names.get(int(r['known_move_id']), 'move'))
+    if r['known_move_type_id']: p.append('knowing a ' + type_names.get(int(r['known_move_type_id'])) + '-type move')
+    if r['used_move_id']:
+        c = r['minimum_move_count']
+        p.append(f'after using {move_names.get(int(r["used_move_id"]))}' + (f' {c} times' if c else ''))
+    if r['location_id']: p.append('at ' + loc_names.get(int(r['location_id']), 'a special place'))
+    if r['region_id']: p.append('in ' + region_names.get(int(r['region_id']), ''))
+    if r['party_species_id']: p.append(f'with {spn(int(r["party_species_id"]))} in party')
+    if r['party_type_id']: p.append(f'with a {type_names.get(int(r["party_type_id"]))}-type in party')
+    if r['relative_physical_stats'] != '':
+        p.append({'1': '(Attack > Defense)', '0': '(Attack = Defense)', '-1': '(Attack < Defense)'}[r['relative_physical_stats']])
+    if r['gender_id']: p.append('(' + GEN[r['gender_id']] + ')')
+    if r['time_of_day']: p.append('during the ' + r['time_of_day'])
+    if r['needs_overworld_rain'] == '1': p.append('while raining')
+    if r['turn_upside_down'] == '1': p.append('holding the console upside down')
+    if r['needs_multiplayer'] == '1': p.append('in Union Circle')
+    if r['minimum_steps']: p.append(f'after walking {r["minimum_steps"]} steps')
+    if r['minimum_damage_taken']: p.append(f'after losing {r["minimum_damage_taken"]}+ HP')
+    if r['percentage_chance'] and r['condition_expression']: p.append(f'({r["percentage_chance"]}% of individuals)')
+    return ' '.join(p)
+
+chains = collections.defaultdict(list)
+for sid, s in species.items():
+    chains[int(s['evolution_chain_id'])].append(sid)
+chains_out = {}
+for cid, sids in chains.items():
+    sids.sort(key=lambda s: int(species[s]['order']))
+    def node(s):
+        txt = []
+        for r in evo_rows.get(s, []):
+            x = evo_text(r)
+            if x not in txt: txt.append(x)
+        kids = [k for k in sids if species[k]['evolves_from_species_id'] == str(s)]
+        n = {'s': s}
+        lv = [x[len('Level up at '):] for x in txt if x.startswith('Level up at ')]
+        if len(lv) > 1:
+            txt = ['Level up at ' + ', '.join(lv)] + [x for x in txt if not x.startswith('Level up at ')]
+        if txt: n['c'] = ' or '.join(txt)
+        if kids: n['e'] = [node(k) for k in kids]
+        return n
+    roots = [s for s in sids if not species[s]['evolves_from_species_id'] or int(species[s]['evolves_from_species_id']) not in sids]
+    chains_out[cid] = node(roots[0])
+
+# ---------- items ----------
+# Icons come in several sizes: pixel art (24 to 32 px) is doubled, larger artwork is
+# scaled down, and each lands centred on a 64 px cell. Many items share one picture
+# (every Dynamax Crystal, every TM of a type), so identical files share a cell.
+ICELL, ICOLS = 64, 20
+IPER = ICOLS * ICOLS
+def item_cell(path):
+    s = Image.open(path).convert('RGBA')
+    if max(s.size) <= ICELL // 2:
+        s = s.resize((s.width * 2, s.height * 2), Image.NEAREST)
+    elif max(s.size) > ICELL:
+        k = ICELL / max(s.size)  # scaled with premultiplied alpha, so edges don't pick up a dark fringe
+        s = s.convert('RGBa').resize((round(s.width * k), round(s.height * k)), Image.LANCZOS).convert('RGBA')
+    cell = Image.new('RGBA', (ICELL, ICELL), (0, 0, 0, 0))
+    cell.paste(s, ((ICELL - s.width) // 2, (ICELL - s.height) // 2))
+    return cell
+item_rows = sorted(rows('items'), key=lambda r: int(r['id']))
+icons, item_x = {}, {}  # picture -> cell number, item -> cell number
+for r in item_rows:
+    path = f"{ISPR}{r['identifier']}.png"
+    if os.path.exists(path):
+        with open(path, 'rb') as f:
+            h = hashlib.md5(f.read()).hexdigest()
+        item_x[int(r['id'])] = icons.setdefault(h, (len(icons), path))[0]
+icon_paths = [p for _, p in sorted(icons.values())]
+for sh in range((len(icon_paths) + IPER - 1) // IPER):
+    img = Image.new('RGBA', (ICELL * ICOLS, ICELL * ICOLS), (0, 0, 0, 0))
+    for c, path in enumerate(icon_paths[sh * IPER:(sh + 1) * IPER]):
+        img.paste(item_cell(path), ((c % ICOLS) * ICELL, (c // ICOLS) * ICELL))
+    img.save(f'{OUT}img/i{sh}.png', optimize=True)
+
+item_cats = {int(r['id']): r for r in rows('item_categories')}
+cat_names = names('item_category_prose', 'item_category_id')
+pocket_names = names('item_pocket_names', 'item_pocket_id')
+CAT_FIX = {'All machines': 'Machines', 'All mail': 'Mail'}
+fling_names = names('item_fling_effect_prose', 'item_fling_effect_id', 'effect')
+item_prose = {int(r['item_id']): r for r in rows('item_prose') if r['local_language_id'] == EN}
+# The generation an item first appears in: its first game index, else its first description.
+item_gen = {}
+for r in rows('item_game_indices'):
+    iid, g = int(r['item_id']), int(r['generation_id'])
+    item_gen[iid] = min(g, item_gen.get(iid, g))
+# The newest real description. Some games only have a placeholder ("N/A", "- - -", an unfilled "[VAR]").
+# Nothing in PokéAPI lists a game's items outright. The nearest thing is which games an item has a
+# description in, and that is only a real per-game list for Ruby / Sapphire to Ultra Sun / Ultra Moon:
+# earlier games have none, and from Let's Go on the descriptions are the games' whole text files, which
+# still carry items those games don't have. So only these version groups get a per-game list (a bit
+# per game, in this order); the app goes by generation for the rest.
+ITEM_VGS = [5, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18]
+item_in = collections.defaultdict(int)
+iflav, flav_gen = {}, {}
+for r in rows('item_flavor_text'):
+    if r['language_id'] != EN:
+        continue
+    iid, vg, t = int(r['item_id']), int(r['version_group_id']), clean(r['flavor_text'])
+    flav_gen[iid] = min(vg_gen[vg], flav_gen.get(iid, 99))
+    if vg in ITEM_VGS:
+        item_in[iid] |= 1 << ITEM_VGS.index(vg)
+    if not re.search(r'[A-Za-z]{3}', t) or '[VAR' in t or t == 'N/A':
+        continue
+    if iid not in iflav or vg_ord[vg] > vg_ord[iflav[iid][0]]:
+        iflav[iid] = (vg, t)
+for iid, g in flav_gen.items():
+    item_gen.setdefault(iid, g)
+def item_effect(t):
+    """PokéAPI's item effects are Markdown: definition lists, paragraphs and bullets. Keep one line per paragraph."""
+    t = fill_effect(t, None)
+    t = re.sub(r'\n:\s+', ': ', t)
+    t = re.sub(r'\n\s*\* ', '\n\n• ', t)
+    return '\n'.join(p for p in (clean(p) for p in re.split(r'\n\s*\n', t)) if p)
+# Pokémon that evolve with an item, used on them or held: item -> [[from species, to species], ...]
+item_evo = collections.defaultdict(list)
+for r in rows('pokemon_evolution'):
+    to = int(r['evolved_species_id'])
+    frm = I(species[to]['evolves_from_species_id']) if to in species else None
+    for col in ('trigger_item_id', 'held_item_id'):
+        if r[col] and frm and [frm, to] not in item_evo[int(r[col])]:
+            item_evo[int(r[col])].append([frm, to])
+items_out = []
+for r in item_rows:
+    iid, cat = int(r['id']), item_cats[int(r['category_id'])]
+    if iid not in item_gen:
+        continue  # nothing says which games it is in
+    e = {'i': iid, 'n': item_names.get(iid) or r['identifier'].replace('-', ' ').title(), 'c': int(cat['id']),
+         'g': item_gen[iid], 'x': item_x.get(iid, -1)}
+    if I(r['cost']): e['$'] = int(r['cost'])
+    if item_in[iid]: e['v'] = item_in[iid]
+    if iid in item_moves:
+        # a TM teaches a different move from game to game, so its text would be wrong for most of them:
+        # [[move, version group, ...], ...], newest game first
+        tm = [[m, *sorted(v, key=lambda x: -vg_ord[x])] for m, v in item_moves[iid].items()]
+        e['tm'] = sorted(tm, key=lambda x: -vg_ord[x[1]])
+    else:
+        pr = item_prose.get(iid, {})
+        short, long = item_effect(pr.get('short_effect', '')), item_effect(pr.get('effect', ''))
+        if iid in iflav: e['f'] = iflav[iid][1]
+        if short: e['e'] = short
+        if long and long != short: e['l'] = long
+    if I(r['fling_power']): e['fp'] = int(r['fling_power'])
+    if I(r['fling_effect_id']): e['fe'] = fling_names.get(int(r['fling_effect_id']), '')
+    if iid in held_by: e['h'] = {vg: sorted([p, c] for p, c in d.items()) for vg, d in sorted(held_by[iid].items())}
+    if iid in item_evo: e['ev'] = item_evo[iid]
+    items_out.append(e)
+items_file = {'per': IPER, 'vgs': ITEM_VGS, 'pk': pocket_names,
+              'cat': {c: [CAT_FIX.get(cat_names.get(c), cat_names.get(c, r['identifier'])), int(r['pocket_id'])] for c, r in item_cats.items()},
+              'list': items_out}
+
+# ---------- index + shards ----------
+species_forms = collections.defaultdict(list)
+for pid in order:
+    species_forms[int(pk_by_id[pid]['species_id'])].append(pid)
+index = []
+for pid in order:
+    p = pk_by_id[pid]
+    sid = int(p['species_id'])
+    n, fn = display(pid)
+    e = {'i': pid, 's': sid, 'n': n, 't': types[pid], 'g': int(species[sid]['generation_id']),
+         'b': stats[pid], 'a': [a[0] if not a[1] else -a[0] for a in abil[pid]], 'x': sprite_idx.get(pid, -1)}
+    if fn: e['f'] = fn
+    if p['is_default'] != '1': e['d'] = 0
+    if sid in sp_names and 'ja' in sp_names[sid]: e['j'] = sp_names[sid]['ja']
+    # what it was in earlier games, each keyed by the last generation it applied to
+    if pid in types_past: e['tp'] = types_past[pid]
+    if pid in abil_past: e['ap'] = abil_past[pid]
+    if pid in stats_past: e['bp'] = stats_past[pid]
+    index.append(e)
+
+SH = 16
+shards = collections.defaultdict(lambda: {'p': {}, 's': {}})
+for sid, s in species.items():
+    sh = (sid - 1) // SH
+    shards[sh]['s'][sid] = {
+        'g': int(s['generation_id']), 'gr': int(s['gender_rate']), 'cr': int(s['capture_rate']),
+        'hp': I(s['base_happiness']), 'hc': I(s['hatch_counter']), 'gw': growth_names.get(int(s['growth_rate_id'])),
+        'eg': eggs[sid], 'ge': genus.get(sid, ''), 'nm': {k: v for k, v in sp_names[sid].items() if k != 'en'},
+        'dx': dexnum[sid], 'fl': flavor[sid], 'ch': int(s['evolution_chain_id']),
+        'lg': int(s['is_legendary']), 'my': int(s['is_mythical']), 'bb': int(s['is_baby']),
+        'fm': species_forms[sid]}
+for pid in order:
+    p = pk_by_id[pid]
+    sid = int(p['species_id'])
+    sh = (sid - 1) // SH
+    d = {'h': I(p['height']), 'w': I(p['weight']), 'bx': I(p['base_experience']), 'ev': evs[pid], 'ab': abil[pid],
+         'mv': pmoves.get(pid, {}), 'en': enc_out.get(pid, {}), 'it': items_held.get(pid, {})}
+    shards[sh]['p'][pid] = d
+
+for sh, d in shards.items():
+    with open(f'{OUT}data/p{sh}.json', 'w') as f:
+        json.dump(d, f, separators=(',', ':'), ensure_ascii=False)
+
+eff = {}
+for r in rows('type_efficacy'):
+    eff.setdefault(int(r['damage_type_id']), {})[int(r['target_type_id'])] = int(r['damage_factor'])
+effp = [[int(r['damage_type_id']), int(r['target_type_id']), int(r['damage_factor']), int(r['generation_id'])] for r in rows('type_efficacy_past')]
+
+meta_out = {'types': {k: v for k, v in type_names.items() if k <= 18}, 'vgs': vgs, 'vers': ver_out,
+            'methods': {k: v for k, v in method_names.items()}, 'eff': eff, 'effp': effp,
+            'src': SRC, 'abil': abil_out, 'exp': {growth_names[int(r['growth_rate_id'])]: int(r['experience']) for r in rows('experience') if r['level'] == '100'}, 'shard': SH, 'per': PER}
+def dump(name, obj):
+    with open(f'{OUT}data/{name}.json', 'w') as f:
+        json.dump(obj, f, separators=(',', ':'), ensure_ascii=False)
+dump('index', index)
+dump('meta', meta_out)
+dump('moves', moves_out)
+dump('chains', chains_out)
+for key, col in (('lg', 'is_legendary'), ('my', 'is_mythical'), ('bb', 'is_baby')):
+    avail[key] = runs(sid for sid, s in species.items() if s[col] == '1')  # species ids
+dump('avail', avail)
+dump('hm', {vg: sorted(v) for vg, v in sorted(hms.items())})
+dump('items', items_file)
+# Descriptions as each game worded them, fetched only when a game is picked: m / a: {id: [[game order, text], ...]}
+# (left out when there is only the one wording, which moves.json and meta.json already carry), cut: {move: [games]}.
+keep_ids = {m['i'] for m in moves_out}
+txt_m = {m: text_runs(d, MOVE_STUB) for m, d in mflav_all.items() if m in keep_ids}
+txt_a = {a['i']: text_runs(aflav_all.get(a['i'], {})) for a in abil_out}
+dump('text', {'m': {k: v for k, v in txt_m.items() if len(v) > 1}, 'a': {k: v for k, v in txt_a.items() if len(v) > 1},
+              'cut': {m: sorted(v) for m, v in move_cut.items() if m in keep_ids}})
+dump('learn', {m: [[p, g] for p, g in d.items()] for m, d in learn.items()})
+# list of every data/img file, for the app's "save everything for offline" button
+files = sorted(glob.glob('data/*.json', root_dir=OUT)) + sorted(glob.glob('img/*.png', root_dir=OUT))
+dump('files', [f for f in files if f != 'data/files.json'])
+
+# new cache name so installed copies replace their cached data
+sw = OUT + 'sw.js'
+if os.path.exists(sw):
+    t = open(sw, encoding='utf-8').read()
+    t = re.sub(r"const V = '[^']*';", f"const V = 'dexter-f{FORMAT}-{SRC['pokeapi'][:7]}-{SRC['sprites'][:7]}';", t)
+    open(sw, 'w', encoding='utf-8').write(t)
+
+print('pokemon', len(index), 'sprites', k, 'moves', len(moves_out), 'abil', len(abil_out), 'items', len(items_out), 'icons', len(icon_paths), 'shards', len(shards))
