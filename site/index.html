@@ -49,8 +49,15 @@ button,summary{-webkit-tap-highlight-color:transparent}
 main{max-width:760px;margin:auto;padding:0 0 28px;touch-action:pan-y pinch-zoom}
 #tabc{will-change:transform}
 .tabs{flex:none;position:relative;z-index:30;display:flex;justify-content:center;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs a{flex:1;max-width:190px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0 6px;font-size:12px;font-weight:600;color:var(--mut)}
-.tabs a.on{color:var(--red)}.tabs svg{width:24px;height:24px}
+.tabs>a,.grp>button{flex:1;max-width:190px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0 6px;font-size:12px;font-weight:600;color:var(--mut)}
+.tabs>a.on,.grp.on>button{color:var(--red)}.tabs svg{width:24px;height:24px}
+/* Two of the four tabs are groups: tapping one opens a short list above it. A group shows the page you are on. */
+.grp{flex:1;max-width:190px;position:relative;display:flex}.grp>button{border:0;background:none;cursor:pointer}
+.grp>button span::after{content:'';display:inline-block;margin:0 0 2px 4px;border:4px solid transparent;border-bottom-color:currentColor;border-top-width:0;opacity:.7}
+.up{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);min-width:176px;padding:6px;border-radius:14px;border:1px solid var(--line);background:var(--bg);box-shadow:0 8px 28px #0004}
+.up[hidden]{display:none}
+.up a{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:9px;font-size:16px;font-weight:600;color:var(--ink)}
+.up a.on{background:var(--card);color:var(--red)}.up a:active{background:var(--card)}
 .pad{padding:14px 14px 0}
 h1{font:700 32px/1.05 'Barlow Condensed',sans-serif;margin:0;text-wrap:balance}
 h2{font:700 21px/1.1 'Barlow Condensed',sans-serif;margin:26px 14px 10px;display:flex;align-items:baseline;gap:8px}
@@ -322,6 +329,7 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .opt{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 16px;cursor:pointer}
 .opt b{display:block;font-weight:600;font-size:16px}.opt span{display:block;font-size:14px;line-height:1.3;color:var(--mut)}.opt .tag{display:inline}
 .opt.on{background:var(--hi)}
+.opt.wx{display:flex;align-items:center;gap:8px;padding:4px 16px 4px 8px}.opt.wx .spr{width:52px;height:52px;flex:none}
 .ed .mv .ef{-webkit-line-clamp:unset}
 .ed .wrap .mvc{height:32px}
 .orow.hm{grid-template-columns:108px minmax(0,1fr) 24px}.orow.hm .mvc{justify-self:start;cursor:default}
@@ -329,6 +337,32 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .two{display:flex;gap:8px}.two .btn{margin:8px 0 0}
 .pk{flex:none;padding:10px 16px 6px;border-bottom:1px solid var(--line)}
 .pk .chk{padding:4px 0 0;min-height:40px}
+.dcs{display:grid;gap:8px;padding:10px 14px 0;position:relative}
+.dc{border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px;cursor:pointer}.dc:active{background:var(--card)}
+.dc .dch{font:700 13px Barlow,system-ui,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;padding:0 2px 2px}
+.dc .tm{padding:0;min-height:56px}.dc .how{margin:2px 2px 0}
+.dsw{position:absolute;right:26px;top:50%;margin-top:-15px;z-index:1;background:var(--bg)}
+.dr{padding:10px 14px;border-bottom:1px solid var(--line)}
+.drh{display:flex;align-items:center;gap:8px}.drh a{flex:1;min-width:0}.drh b{font-weight:600;font-size:17px}
+.drh .rm{flex:none;width:36px;height:36px;margin:-6px -8px -6px 0;border:0;background:none;font-size:22px;color:var(--mut);cursor:pointer}
+.drv{display:flex;align-items:baseline;gap:10px;margin-top:2px}.drv b{font:700 24px/1.1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}.drv span{font-size:13px;color:var(--mut)}
+.drb{position:relative;height:10px;border-radius:5px;background:var(--card);overflow:hidden;margin-top:6px}
+.drb u{position:absolute;left:0;top:0;bottom:0;background:var(--red)}.drb i{position:absolute;top:0;bottom:0;background:var(--red);opacity:.45}
+.bk{margin-top:8px;border:1px solid var(--line);border-radius:10px}
+.bk summary{padding:9px 12px;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer}
+.bk[open] summary{border-bottom:1px solid var(--line)}
+.bkm{padding:10px 8px 2px;overflow-x:auto}.bkm p{margin:0 4px 2px;font-size:13px;color:var(--mut)}.bkm math{font-size:16px;margin:8px 0 14px;font-family:Barlow,system-ui,math}.bkm mfrac>*{math-depth:0;math-style:normal;padding:1px 3px}.bkm mo{padding:0 2px}
+.bkt{padding:2px 12px 6px;font-variant-numeric:tabular-nums}
+.bkt div{display:grid;grid-template-columns:104px 84px minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)}
+.bkt div:last-child{border-bottom:0}.bkt span{font-size:14px;font-weight:600;color:var(--mut)}
+.bkt b{font:700 18px 'Barlow Condensed',sans-serif}.bkt i{font-style:normal;font-size:13px;color:var(--mut)}
+.rl{padding:0 24px 10px;margin-top:-4px}
+.rla{position:relative;height:32px;border-bottom:2px solid var(--line)}
+.rt{position:absolute;bottom:-2px;width:22px;height:34px;margin-left:-11px;padding:0;border:0;background:none;cursor:pointer}
+.rt i{position:absolute;left:50%;bottom:0;width:3px;margin-left:-1.5px;border-radius:2px 2px 0 0;background:var(--mut)}
+.rt.on i{width:5px;margin-left:-2.5px;background:var(--red)}
+.rle{display:flex;justify-content:space-between;align-items:baseline;min-height:24px;margin:6px -12px 0;font:600 15px 'Barlow Condensed',sans-serif;color:var(--mut);font-variant-numeric:tabular-nums}
+.rle b{font-size:19px;font-weight:700;color:var(--red)}
 #eggl .row{min-height:60px}#eggl .row .spr{width:56px;height:56px}#eggl .lab{flex:none;font-size:13px;font-weight:600;color:var(--mut);text-align:right}
 #pl .row{cursor:pointer}#pl .row.in{opacity:.45}
 #toast{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;gap:14px;align-items:center;max-width:calc(100% - 28px);padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;white-space:nowrap;box-shadow:0 4px 16px #0006}
@@ -363,7 +397,7 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .pad.sp{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 :focus-visible{outline:3px solid #ffb000;outline-offset:2px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@media(max-width:370px){.cmp.n4{--cw:42px}.cmp.n4 .hd a span{font-size:11px}.cg.hd h1{font-size:24px}.cg .ms .w{display:none}.tabs a{font-size:11px}.stat{grid-template-columns:52px 36px 1fr;gap:6px}.rng{grid-template-columns:minmax(0,1fr) 76px 76px}.fsb .tgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.disc{width:190px;height:190px}}
+@media(max-width:370px){.cmp.n4{--cw:42px}.cmp.n4 .hd a span{font-size:11px}.cg.hd h1{font-size:24px}.cg .ms .w{display:none}.tabs>a,.grp>button{font-size:11px}.stat{grid-template-columns:52px 36px 1fr;gap:6px}.rng{grid-template-columns:minmax(0,1fr) 76px 76px}.fsb .tgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.disc{width:190px;height:190px}}
 @media(prefers-reduced-motion:no-preference){.disc .spr{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.85);opacity:.3}}}
 </style>
 </head>
@@ -376,10 +410,16 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 <div class="stage"><div id="sc"><main id="view"><div class="load">Loading…</div></main></div><div id="res"></div></div>
 <nav class="tabs">
   <a href="#pokemon" data-t="pokemon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h6m6 0h6"/><circle cx="12" cy="12" r="3"/></svg>Pokémon</a>
-  <a href="#moves" data-t="moves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Moves</a>
-  <a href="#abilities" data-t="abilities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Abilities</a>
-  <a href="#items" data-t="items"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l1.5 12.5h-17z"/><path d="M9 11V6.5a3 3 0 0 1 6 0V11"/></svg>Items</a>
-  <a href="#types" data-t="types"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Types</a>
+  <div class="grp" data-n="Data"><button aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Data</span></button><div class="up" role="menu" hidden>
+    <a href="#moves" data-t="moves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Moves</a>
+    <a href="#abilities" data-t="abilities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Abilities</a>
+    <a href="#items" data-t="items"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l1.5 12.5h-17z"/><path d="M9 11V6.5a3 3 0 0 1 6 0V11"/></svg>Items</a>
+  </div></div>
+  <div class="grp" data-n="Tools"><button aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg><span>Tools</span></button><div class="up" role="menu" hidden>
+    <a href="#types" data-t="types"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Types</a>
+    <a href="#calc" data-t="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>Damage</a>
+    <a href="#compare" data-t="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7.5 20h9M5 7h14M5 7l-2.6 6.2a2.6 2.6 0 0 0 5.2 0zM19 7l-2.6 6.2a2.6 2.6 0 0 0 5.2 0z"/></svg>Compare</a>
+  </div></div>
   <a href="#teams" data-t="teams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="8" r="3.2"/><circle cx="17" cy="8" r="3.2"/><circle cx="12" cy="16.5" r="3.2"/></svg>Teams</a>
 </nav>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
@@ -415,7 +455,7 @@ function loadF(key, fresh, old) {
 }
 const byId = new Map(), bySp = new Map(), mvById = new Map(), abById = new Map(), itById = new Map(), vgById = new Map(), shards = new Map();
 const S = {
-  vg: store.get('vg', 0), ttab: 'def', tsort: -1, shiny: false, lvl: store.get('lvl', 100) === 50 ? 50 : 100, mtab: 1, ptab: store.get('ptab', 'info'),
+  vg: store.get('vg', 0), ttab: 'def', tsort: -1, shiny: false, lvl: store.get('lvl', 50) === 100 ? 100 : 50, mtab: 1, ptab: store.get('ptab', 'info'),
   pl: loadF('pl', pl0, [['type', 'types'], ['gen', 'gens']]),
   ml: loadF('ml', ml0, [['type', 'types'], ['cat', 'cats']]),
   il: loadF('il', il0, []),
@@ -604,8 +644,8 @@ function openMenu(note) {
       <p class="mut sm">Pokémon and all related names and images are © and ™ Nintendo, Creatures Inc., GAME FREAK inc. and The Pokémon Company. Dexter is an unofficial, non-commercial fan reference and is not affiliated with or endorsed by them, PokéAPI or Serebii. <a href="https://github.com/dexter-db/dexter-db.github.io" style="text-decoration:underline">Source code and licenses</a></p>`)}
   </div>`, 'fs');
   const el = $('#sheetIn'), offS = $('#mOffS'), updS = $('#mUpdS');
-  const showOff = st => { offS.textContent = st.n >= st.total ? `Saved · ${st.total} files` : `${st.n} of ${st.total} files · tap to save all (26 MB)`; };
-  if (swOK) offlineStatus().then(showOff, () => { offS.textContent = 'Tap to save all (26 MB)'; });
+  const showOff = st => { offS.textContent = st.n >= st.total ? `Saved · ${st.total} files` : `${st.n} of ${st.total} files · tap to save all (27 MB)`; };
+  if (swOK) offlineStatus().then(showOff, () => { offS.textContent = 'Tap to save all (27 MB)'; });
   let busy = false;
   const update = async () => {
     if (navigator.onLine === false) { updS.textContent = 'Offline'; return; }
@@ -940,17 +980,23 @@ function listPokemon(noLoad) {
   };
 }
 // A searchable list that takes the filter sheet's place. done(id) on a choice, done(null) on ×.
-function pickFrom(title, rows, done) { // rows: [{i, n, s: second line}], already in the order to show
+function pickFrom(title, rows, done, tabs) { // rows: [{i, n, s: second line, x: sprite (optional), g: tab key}], in the order to show; tabs: [[key, label], ...]
+  let tab = tabs ? tabs[0][0] : '';
   openSheet(`<div class="fsh"><h3>${title}</h3><button class="fsx" data-x aria-label="Back">×</button></div>
-  <div class="pk"><input class="tin" id="pq" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-label="Search"></div><div class="fsb" id="pl"></div>`, 'fs tall');
+  <div class="pk">${tabs ? '<div class="seg" id="ptab" style="margin:0 0 8px"></div>' : ''}<input class="tin" id="pq" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-label="Search"></div><div class="fsb" id="pl"></div>`, 'fs tall');
   const q = $('#pq');
   const draw = () => {
     const nq = norm(q.value);
-    $('#pl').innerHTML = rows.map(r => [nq ? rank(r.n, nq) : 0, r]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0]).slice(0, 120)
-      .map(([, r]) => `<button class="opt" data-pick="${r.i}"><b>${esc(r.n)}</b><span>${esc(r.s)}</span></button>`).join('') || '<div class="empty">No results</div>';
+    if (tabs) $('#ptab').innerHTML = tabs.map(([k, l]) => `<button class="${k === tab ? 'on' : ''}" data-ptab="${k}" aria-pressed="${k === tab}">${l}</button>`).join('');
+    $('#pl').innerHTML = rows.filter(r => !tabs || r.g === tab).map(r => [nq ? rank(r.n, nq) : 0, r]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0]).slice(0, 120)
+      .map(([, r]) => `<button class="opt ${r.x !== undefined ? 'wx' : ''}" data-pick="${r.i}">${r.x !== undefined ? spr(r.x, false) : ''}<div><b>${esc(r.n)}</b><span>${esc(r.s)}</span></div></button>`).join('') || '<div class="empty">None</div>';
   };
   q.oninput = draw;
-  $('#sheetIn').onclick = e => { if (e.target.closest('[data-x]')) return done(null); const r = e.target.closest('[data-pick]'); if (r) done(+r.dataset.pick); };
+  $('#sheetIn').onclick = e => {
+    if (e.target.closest('[data-x]')) return done(null);
+    const tb2 = e.target.closest('[data-ptab]'); if (tb2) { tab = tb2.dataset.ptab; return draw(); }
+    const r = e.target.closest('[data-pick]'); if (r) done(+r.dataset.pick);
+  };
   draw();
 }
 // From a move or ability page: the Pokémon list with only that filter set, ready to narrow further.
@@ -1047,6 +1093,7 @@ const NOSPREAD = new Set([19, 24, 32]); // Let's Go (AVs), Legends: Arceus (effo
 const hasSpread = vg => vg.g >= 3 && !NOSPREAD.has(vg.i) && !!META.nat;
 const spread0 = () => ({l: S.lvl, n: 1, iv: [31, 31, 31, 31, 31, 31], ev: [0, 0, 0, 0, 0, 0]});
 const natMul = (n, i) => { const x = META.nat[n]; return !x || x[1] === x[2] ? 1 : i === x[1] ? 1.1 : i === x[2] ? .9 : 1; };
+const spreadOf = m => Object.assign(spread0(), m.l ? {l: m.l} : null, m.n ? {n: m.n} : null, Array.isArray(m.iv) && m.iv.length === 6 ? {iv: m.iv.slice()} : null, Array.isArray(m.ev) && m.ev.length === 6 ? {ev: m.ev.slice()} : null); // a member's or calculator side's spread
 const spreadStat = (sp, B, i, e) => e.s === 292 && !i ? 1 : calc(B[i], sp.l, sp.iv[i], sp.ev[i], natMul(sp.n, i), !i); // Shedinja's HP is always 1
 const spreadCls = (sp, i) => { const m = natMul(sp.n, i); return m > 1 ? 'l up' : m < 1 ? 'l dn' : 'l'; };
 function spreadHtml(sp, B, e) {
@@ -1741,7 +1788,7 @@ function openMember(team, ix, det) {
   const curAb = () => { const ids = abs.map(a => a[0]); return ids.includes(m.a) ? m.a : ids[0] || 0; };
   openSheet(`<div class="fsh"><a class="mini" href="#p${e.i}">${spr(e.x, false)}<h3>${esc(e.n)}</h3></a><button class="fsx" data-x aria-label="Close">×</button></div>
   <div class="fsb ed"><div id="ea"></div><div id="ei"></div><div id="esp"></div><div id="es"></div>${L.length ? '<div class="pk" style="border:0;padding-bottom:8px"><input class="tin" id="mq" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-label="Search moves"></div>' : ''}<div id="ml"></div></div>
-  <div class="fsf"><button class="rs" data-del>Remove</button><button class="ap" data-x>Done</button></div>`, 'fs tall mid');
+  <div class="fsf"><button class="rs" data-del>Remove</button>${NOCALC.has(vg.i) ? '' : '<button class="rs" data-dmg>Damage</button>'}<button class="ap" data-x>Done</button></div>`, 'fs tall mid');
   const el = $('#sheetIn'), q = $('#mq');
   const drawA = () => { $('#ea').innerHTML = '<div class="gg">Ability</div>' + (abs.map(([a, h]) => { const x = abById.get(a), on = a === curAb();
     return `<button class="opt ${on ? 'on' : ''}" data-ab="${a}" aria-pressed="${on}"><b>${esc(x.n)}${h ? ' <span class="tag">Hidden</span>' : ''}</b><span>${esc(textAt('a', x, vg) || x.e)}</span></button>`; }).join('') || '<div class="txt mut">None</div>'); };
@@ -1762,13 +1809,13 @@ function openMember(team, ix, det) {
     saveTeams(); if (curHash === 'teams') keep(showTeams);
   };
   // Held item (from Gen II) and stat spread (see hasSpread).
-  const B = baseStats(e, gen), sp = hasSpread(vg) ? Object.assign(spread0(), m.l ? {l: m.l} : null, m.n ? {n: m.n} : null, Array.isArray(m.iv) && m.iv.length === 6 ? {iv: m.iv.slice()} : null, Array.isArray(m.ev) && m.ev.length === 6 ? {ev: m.ev.slice()} : null) : null;
+  const B = baseStats(e, gen), sp = hasSpread(vg) ? spreadOf(m) : null;
   const items = gen >= 2 && !NOSPREAD.has(vg.i) || vg.i === 32;
   const drawI = () => { if (!items) return; const it = m.it && itById.get(m.it);
     $('#ei').innerHTML = `<div class="gg">Item</div><div class="wrap">${m.it ? `<button class="chip on" data-unit aria-label="Remove item">${esc(it ? it.n : 'Item')}<i>×</i></button>` : '<button class="chip" data-additem>+ Item</button>'}</div>`; };
   if (sp) { $('#esp').innerHTML = '<div class="gg">Stats</div>' + spreadHtml(sp, B, e); spreadPaint($('#esp [data-spread]'), sp, B, e); }
   el.oninput = ev => { if (!sp || !ev.target.dataset.sp) return; spreadInput(sp, ev.target, B, e); Object.assign(m, {l: sp.l, n: sp.n, iv: sp.iv.slice(), ev: sp.ev.slice()}); saveTeams(); };
-  const itemIn = x => { if (x.tm || !HELD.has(x.c)) return false; const k = (ITEMS.vgs || []).indexOf(vg.i); return k >= 0 ? !!(x.v >> k & 1) : x.g <= gen; };
+  const itemIn = x => heldIn(x, vg);
   const addItem = async () => {
     try { await loadItems(); } catch (err) { toast('No connection'); return; }
     const cut = s => s.length > 90 ? s.slice(0, 89).trimEnd() + '…' : s;
@@ -1776,6 +1823,11 @@ function openMember(team, ix, det) {
   };
   const click = el.onclick;
   el.onclick = ev => {
+    if (ev.target.closest('[data-dmg]')) { // this member becomes the calculator's attacker, in the team's game
+      DC.a = Object.assign(JSON.parse(JSON.stringify(m)), {mv: sel()}); saveDC();
+      if (S.vg !== vg.i) { S.vg = vg.i; store.set('vg', S.vg); gameBtn(); }
+      closeSheet(); location.hash = 'calc'; return;
+    }
     if (ev.target.closest('[data-additem]')) return addItem();
     if (ev.target.closest('[data-unit]')) { delete m.it; drawI(); saveTeams(); if (curHash === 'teams') keep(showTeams); return; }
     click(ev);
@@ -1783,6 +1835,7 @@ function openMember(team, ix, det) {
   if (items && m.it && !ITEMS) loadItems().then(drawI, () => {});
   drawA(); drawI(); drawM();
 }
+const heldIn = (x, vg) => { if (x.tm || !HELD.has(x.c)) return false; const k = (ITEMS.vgs || []).indexOf(vg.i); return k >= 0 ? !!(x.v >> k & 1) : x.g <= vg.g; };
 // Item categories a Pokémon can usefully hold (PokéAPI's own "holdable" flag is missing for newer items).
 const HELD = new Set([3, 4, 5, 6, 7, 12, 13, 14, 15, 16, 17, 18, 19, 36, 42, 44, 45, 46]);
 function openPicker(team) {
@@ -1890,6 +1943,190 @@ async function openEgg(pid, mid, vgId) {
   box.innerHTML = `<div class="txt sm mut" style="padding-top:12px">Egg move for <b style="color:var(--ink)">${esc(T.n)}</b> · ${esc(vgName(vgId))}${gl ? `<br>Egg groups: ${esc(gl)}` : ''}</div>
   ${!R.tg.size && !R.herb ? '<div class="empty">Can’t breed</div>' : !R.list.length ? `<div class="empty">No parent in ${esc(vgName(vgId))}</div>` : `<div class="gg">${head} <small>${R.list.length}</small></div><p class="fnote" style="margin-bottom:8px">${rule}</p>
   ${R.list.slice(0, CAP).map(row).join('')}${R.list.length > CAP ? `<div class="txt mut sm">+${R.list.length - CAP} more</div>` : ''}`}`;
+}
+
+/* ---------- damage calculator ---------- */
+// The sums are @smogon/calc's (site/vendor/calc*.js, loaded the first time this page opens). It knows everything by
+// Pokémon Showdown's names: data/sd.json gives each Pokémon's, and moves, abilities and items are matched by name
+// with the punctuation dropped. The game picked top right decides the generation's rules. A side is shaped like a
+// team member ({p, a, it, l, n, iv, ev, mv}); the attacker's mv are the moves shown. Kept on the device as pdex.dc.
+const NOCALC = new Set([19, 24, 30, 31, 32]); // Let's Go, Legends: Arceus and Z-A, Champions: rules the calculator doesn't have
+let CALC = null, calcP = null, SD = null;
+function loadCalc() {
+  const js = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.append(s); });
+  return calcP || (calcP = Promise.all([js('vendor/calc-data.min.js').then(() => js('vendor/calc.min.js')), getJSON('data/sd.json')]).then(([, sd]) => { SD = sd; CALC = window.calc; }, e => { calcP = null; throw e; }));
+}
+const CNAMES = new Map(); // generation -> the calculator's own spelling of each name, by id
+function calcNames(g) {
+  let t = CNAMES.get(g);
+  if (!t) { const by = xs => new Map(xs.map(n => [CALC.toID(n), n])); CNAMES.set(g, t = {ab: by(CALC.ABILITIES[g]), it: by(CALC.ITEMS[g]), mv: by(Object.keys(CALC.MOVES[g]))}); }
+  return t;
+}
+const side0 = () => ({p: 0, a: 0, it: 0, mv: []});
+const DC = (o => ({a: Object.assign(side0(), o.a), d: Object.assign(side0(), o.d), f: Object.assign({dbl: false, w: '', t: '', rf: false, ls: false, crit: false}, o.f)}))(store.get('dc', {}) || {});
+const saveDC = () => store.set('dc', DC);
+// A side as the calculator's Pokémon, or null when it has no such Pokémon in this generation.
+function calcMon(G, s, vg) {
+  const e = byId.get(s.p), T = calcNames(vg.g), o = {level: s.l || S.lvl};
+  let id = e && SD[e.i]; if (!id) return null;
+  if (id === 'aegislash') id = 'aegislashshield';
+  if (!G.species.get(id) && /gmax$/.test(id)) { id = id.slice(0, -4); o.isDynamaxed = true; } // Gigantamax: the base Pokémon, Dynamaxed
+  const sp = G.species.get(id); if (!sp) return null;
+  if (hasSpread(vg)) { const x = spreadOf(s), st = a => ({hp: a[0], atk: a[1], def: a[2], spa: a[3], spd: a[4], spe: a[5]}); Object.assign(o, {level: x.l, nature: META.nat[x.n][0], ivs: st(x.iv), evs: st(x.ev)}); }
+  const ab = abById.get(s.a || (pokeAbils(e, null, vg.g)[0] || [0])[0]), abn = ab && T.ab.get(CALC.toID(ab.n)); if (abn) o.ability = abn;
+  const it = itById.get(s.it), itn = it && T.it.get(CALC.toID(it.n)); if (itn) o.item = itn;
+  return new CALC.Pokemon(G, sp.name, o);
+}
+function calcRow(G, A, D, mv, vg, field) { // one move's result: {lo, hi, hp, ko} or {no: why}
+  if (mv.c === 1) return {no: 'Status move'};
+  const name = calcNames(vg.g).mv.get(CALC.toID(mv.n)); if (!name) return {no: 'Not in the calculator'};
+  try {
+    const r = CALC.calculate(G, A, D, new CALC.Move(G, name, {isCrit: DC.f.crit}), field), [lo, hi] = r.range(), hp = r.defender.maxHP();
+    let ko = ''; try { ko = hi ? r.kochance().text : ''; } catch (e) {}
+    return {lo, hi, hp, ko: hi ? ko : 'No effect', bk: hi ? calcBreak(r, vg, mv.i) : ''};
+  } catch (e) { return {no: 'Can’t be worked out'}; }
+}
+// How a result comes about, for the Breakdown under each move. The library only hands back the finished numbers,
+// so this lays out the standard formula with the values that are certain (level, power, the two stats, and the
+// usual multipliers) and compares its answer with the library's. Whatever is left over is shown as "Other", with
+// the items and abilities the library says took part. Formulas are MathML, which browsers draw themselves.
+const M = {
+  n: x => `<mn>${x}</mn>`, t: x => `<mtext>${x}</mtext>`, o: x => `<mo>${x}</mo>`, row: (...xs) => `<mrow>${xs.join('')}</mrow>`,
+  frac: (a, b) => `<mfrac>${a}${b}</mfrac>`, wrap: x => `<math display="block">${x}</math>`
+};
+const mathDamage = (lv, pw, at, df, tail) => M.wrap(M.row(M.o('('), M.frac(M.row(M.o('('), M.frac(M.row(M.n(2), M.o('×'), lv), M.n(5)), M.o('+'), M.n(2), M.o(')'), M.o('×'), pw, M.o('×'), M.frac(at, df)), M.n(50)), M.o('+'), M.n(2), M.o(')'), tail));
+function calcBreak(r, vg, id) {
+  const mv = r.move, d = r.rawDesc, F = r.field, g = vg.g, fix = x => +x.toFixed(2);
+  const rolls = Array.isArray(r.damage) ? (Array.isArray(r.damage[0]) ? r.damage[0] : r.damage) : null, hits = Array.isArray(r.damage) && Array.isArray(r.damage[0]) ? r.damage.length : 1;
+  const line = (k, v, note) => `<div><span>${k}</span><b>${v}</b>${note ? `<i>${esc(note)}</i>` : ''}</div>`;
+  if (!rolls) return `<details class="bk" data-bk="${id}"><summary>Breakdown</summary><div class="bkt">${line('Fixed damage', r.damage, 'This move ignores stats and type.')}</div></details>`;
+  const phys = mv.category === 'Physical', from = mv.overrideOffensivePokemon === 'target' ? r.defender : r.attacker;
+  const ak = mv.overrideOffensiveStat || (phys ? 'atk' : 'spa'), dk = mv.overrideDefensiveStat || (phys ? 'def' : 'spd'), SN = {atk: 'Attack', def: 'Defense', spa: 'Sp. Atk', spd: 'Sp. Def', spe: 'Speed'};
+  const L = r.attacker.level, P = d.moveBP || mv.bp, At = from.stats[ak], Df = r.defender.stats[dk];
+  const base = Math.floor(Math.floor(Math.floor(2 * L / 5 + 2) * P * At / Df) / 50) + 2;
+  const tid = n => +Object.keys(META.types).find(k => META.types[k] === n), mt = tid(mv.type);
+  const mods = []; // [label, multiplier, note]
+  if (F.gameType === 'Doubles' && /^allAdjacent/.test(mv.target || '')) mods.push(['Targets', .75, 'Hits more than one Pokémon']);
+  const w = F.weather, wx = w === 'Sun' ? {Fire: 1.5, Water: .5} : w === 'Rain' ? {Water: 1.5, Fire: .5} : {};
+  if (wx[mv.type]) mods.push(['Weather', wx[mv.type], w]);
+  if (mv.isCrit) mods.push(['Critical hit', g >= 6 ? 1.5 : 2, '']);
+  if (r.attacker.types.includes(mv.type)) mods.push(['STAB', 1.5, `${mv.type} move from a ${mv.type} type`]);
+  const eff = mt ? r.defender.types.reduce((f, ty) => f * (tid(ty) ? factor(mt, tid(ty), g) : 1), 1) : 1;
+  if (eff !== 1) mods.push(['Type', eff, `${mv.type} against ${r.defender.types.join(' / ')}`]);
+  const scr = !mv.isCrit && (phys ? F.defenderSide.isReflect : F.defenderSide.isLightScreen);
+  if (scr) mods.push([phys ? 'Reflect' : 'Light Screen', F.gameType === 'Doubles' ? fix(2 / 3) : .5, '']);
+  const known = mods.reduce((f, m) => f * m[1], 1), max = rolls[rolls.length - 1], other = max / (base * known);
+  const who = [d.attackerAbility, d.attackerItem, d.defenderAbility, d.defenderItem, d.terrain && d.terrain + ' Terrain', d.isBurned && 'Burn', d.isHelpingHand && 'Helping Hand'].filter(Boolean).join(', ');
+  // The sixteen random rolls as ticks along a line from the lowest to the highest; a tick is taller when more
+  // than one roll lands on it, and tapping one shows its amount.
+  const count = new Map(); for (const x of rolls) count.set(x, (count.get(x) || 0) + 1);
+  const span = max - rolls[0], ticks = [...count].map(([x, n]) => `<button class="rt" data-roll="${x}" data-n="${n}" style="left:${span ? (x - rolls[0]) / span * 100 : 50}%" aria-label="${x} damage, ${n} of 16 rolls"><i style="height:${12 + (n - 1) * 5}px"></i></button>`).join('');
+  if (Math.abs(other - 1) > .03) mods.push(['Other', '≈ × ' + fix(other), who || 'Effects the calculator applied']);
+  return `<details class="bk" data-bk="${id}"><summary>Breakdown</summary>
+    <div class="bkm"><p>Base damage, then each multiplier below in turn:</p>${mathDamage(M.t('Level'), M.t('Power'), M.t('Attack'), M.t('Defense'), '')}
+    ${mathDamage(M.n(L), M.n(P), M.n(At), M.n(Df), M.row(M.o('='), M.n(base)))}</div>
+    <div class="bkt">${line('Level', L, r.attacker.name)}${line('Power', P, mv.name)}${line('Attack', At, `${from.name}’s ${SN[ak]}`)}${line('Defense', Df, `${r.defender.name}’s ${SN[dk]}`)}
+    ${line('Base damage', base, 'Each division rounds down')}${line('Random', '× 0.85–1', 'One of 16 equally likely rolls')}${mods.map(([k, v, n]) => line(k, typeof v === 'number' ? '× ' + v : v, n)).join('')}
+    ${line('Damage', rolls[0] === max ? max : `${rolls[0]}–${max}`, hits > 1 ? `Each of ${hits} hits` : '')}</div>
+    <div class="rl"><div class="rla">${ticks}</div><div class="rle"><span>${rolls[0]}</span><b></b><span>${max}</span></div></div></details>`;
+}
+async function showCalc() {
+  const vg = vgById.get(S.vg || 25), head = `<div class="pad"><h1>Damage</h1><div class="mut sm">${esc(vgName(vg.i))}</div></div>`;
+  if (NOCALC.has(vg.i)) { view.innerHTML = head + `<div class="notice">No calculator for ${esc(vgName(vg.i))}</div>`; return; }
+  view.innerHTML = head + '<div class="load">Loading…</div>';
+  let det = null;
+  try { await Promise.all([loadCalc(), loadItems().catch(() => {})]); } catch (e) {
+    if (curHash === 'calc') { view.innerHTML = head + '<div class="empty">No connection · <a href="#calc" id="retry" style="text-decoration:underline">Retry</a></div>'; $('#retry').onclick = ev => { ev.preventDefault(); showCalc(); }; }
+    return;
+  }
+  const atk = byId.get(DC.a.p);
+  if (atk) try { det = (await shard(atk.s)).p[atk.i]; } catch (e) {} // for the attacker's move list; without it every move is offered
+  if (curHash !== 'calc') return;
+  const G = CALC.Generations.get(vg.g), g = vg.g, inGame = gameSet(vg.i), ok = e => inGame ? inGame.has(e.i) : e.g <= g;
+  const A = atk ? calcMon(G, DC.a, vg) : null, D = byId.get(DC.d.p) ? calcMon(G, DC.d, vg) : null, F = DC.f;
+  const field = new CALC.Field({gameType: F.dbl && g >= 3 ? 'Doubles' : 'Singles', weather: g >= 2 && F.w ? (F.w === 'Snow' && g < 9 ? 'Hail' : F.w) : undefined, terrain: g >= 6 && F.t ? F.t : undefined, defenderSide: {isReflect: F.rf, isLightScreen: F.ls}});
+  const card = (k, label) => {
+    const s = DC[k], e = byId.get(s.p), mon = k === 'a' ? A : D;
+    if (!e) return `<div class="dc"><div class="dch">${label}</div><button class="tadd" data-pick="${k}" style="margin:0;width:100%">＋ Pokémon</button></div>`;
+    const ab = abById.get(s.a || (pokeAbils(e, null, g)[0] || [0])[0]), it = itById.get(s.it), sp = hasSpread(vg) ? spreadOf(s) : null;
+    const evs = sp ? sp.ev.map((v, i) => v ? `${v} ${STATS[i]}` : '').filter(Boolean).join(' / ') : '';
+    return `<div class="dc" data-side="${k}" role="button" tabindex="0"><div class="dch">${label}</div><div class="tm">${spr(e.x, false)}<div class="tmi"><b>${esc(e.n)}</b><div class="ts">${pokeTypes(e, null, g).map(tb).join('')}</div></div><span class="abn">${ab && g >= 3 ? esc(ab.n) : ''}${it ? `<br>${esc(it.n)}` : ''}</span></div>
+      <div class="how">${mon ? `Lv ${sp ? sp.l : s.l || S.lvl}${sp ? ` · ${esc(META.nat[sp.n][0])}${evs ? ' · ' + esc(evs) : ''}` : ''}` : `Not in the calculator for ${esc(vgName(vg.i))}`}</div></div>`;
+  };
+  const row = id => {
+    const mv = mvG(id, vg.i), r = A && D ? calcRow(G, A, D, mv, vg, field) : {no: ''}, pc = x => Math.round(x / r.hp * 1000) / 10;
+    return `<div class="dr"><div class="drh"><a href="#m${id}"><b>${esc(mv.n)}</b></a>${tb(mv.t)}<button class="rm" data-unmv="${id}" aria-label="Remove ${esc(mv.n)}">×</button></div>
+      ${r.no !== undefined ? `<div class="how">${esc(r.no)}</div>` : `<div class="drv"><b>${pc(r.lo)}–${pc(r.hi)}%</b><span>${r.lo}–${r.hi} of ${r.hp} HP</span></div>
+      <div class="drb"><i style="left:${Math.min(100, pc(r.lo))}%;width:${Math.max(1, Math.min(100, pc(r.hi)) - Math.min(100, pc(r.lo)))}%"></i><u style="width:${Math.min(100, pc(r.lo))}%"></u></div><div class="how">${esc(r.ko)}</div>${(r.bk || '').replace('<details', S.bk && S.bk.has(String(id)) ? '<details open' : '<details')}`}</div>`;
+  };
+  const mvs = DC.a.mv.filter(id => mvById.has(id)), tog = (k, l) => `<button class="chip ${F[k] ? 'on' : ''}" data-ft="${k}" aria-pressed="${!!F[k]}">${l}</button>`;
+  const one = (k, opts) => opts.map(([v, l]) => `<button class="chip ${F[k] === v ? 'on' : ''}" data-fo="${k}" data-v="${v}" aria-pressed="${F[k] === v}">${l}</button>`).join('');
+  view.innerHTML = `${head}<div class="dcs">${card('a', 'Attacker')}<button class="fbtn dir dsw" id="dswap" aria-label="Swap attacker and defender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>${card('d', 'Defender')}</div>
+  <h2>Moves <small>${mvs.length}/4</small></h2>${mvs.map(row).join('')}
+  ${atk && mvs.length < 4 ? '<button class="tadd" id="dmv">＋ Move</button>' : ''}${!atk ? '<div class="txt mut">Choose an attacker first</div>' : ''}
+  <h2>Field</h2>
+  ${g >= 3 ? `<div class="seg pg">${[[false, 'Singles'], [true, 'Doubles']].map(([v, l]) => `<button class="${F.dbl === v ? 'on' : ''}" data-dbl="${v ? 1 : ''}" aria-pressed="${F.dbl === v}">${l}</button>`).join('')}</div>` : ''}
+  ${g >= 2 ? `<div class="wrap" style="padding:8px 14px 2px">${one('w', [['Sun', 'Sun'], ['Rain', 'Rain'], ['Sand', 'Sandstorm'], ['Snow', g >= 9 ? 'Snow' : 'Hail']])}</div>` : ''}
+  ${g >= 6 ? `<div class="wrap" style="padding:6px 14px 2px">${one('t', [['Electric', 'Electric Terrain'], ['Grassy', 'Grassy Terrain'], ['Psychic', 'Psychic Terrain'], ['Misty', 'Misty Terrain']])}</div>` : ''}
+  <div class="wrap" style="padding:6px 14px 2px">${tog('rf', 'Reflect')}${tog('ls', 'Light Screen')}${tog('crit', 'Critical hit')}</div>`;
+  const again = () => { saveDC(); keep(showCalc); };
+  const learn = new Set(((det && det.mv[vg.i]) || []).map(x => x[0]));
+  const pickMon = k => { // every Pokémon in the game, or one from a team with its set (the current team first)
+    const cur = curTeam(), mem = [...TM.list].sort((a, b) => (b === cur) - (a === cur)).flatMap(tm => tm.m.filter(m => byId.has(m.p) && ok(byId.get(m.p))).map(m => ({m, tm})));
+    const line = m => [itById.get(m.it) && itById.get(m.it).n, hasSpread(vg) && m.n && META.nat[m.n] ? META.nat[m.n][0] : ''].filter(Boolean).join(' · ');
+    const rows = [...IDX.filter(ok).map(e => ({g: 'all', i: e.i, x: e.x, n: e.n, s: `${pad(e.s)} · ${pokeTypes(e, null, g).map(tname).join(' / ')}`})),
+      ...mem.map(({m, tm}, i) => ({g: 'team', i: -1 - i, x: byId.get(m.p).x, n: byId.get(m.p).n, s: [tm.n, line(m)].filter(Boolean).join(' · ')}))];
+    pickFrom(k === 'a' ? 'Attacker' : 'Defender', rows, id => {
+      closeSheet(); if (!id) return;
+      DC[k] = id < 0 ? Object.assign(side0(), JSON.parse(JSON.stringify(mem[-1 - id].m)), {mv: (mem[-1 - id].m.mv || []).slice(0, 4)}) : Object.assign(side0(), {p: id});
+      again();
+    }, [['all', 'Pokémon'], ['team', 'Teams']]);
+  };
+  view.onclick = e => {
+    const sm = e.target.closest('.bk summary'); if (sm) { const dt = sm.parentNode; setTimeout(() => { S.bk = S.bk || new Set(); dt.open ? S.bk.add(dt.dataset.bk) : S.bk.delete(dt.dataset.bk); }); return; } // stays open through redraws
+    const rt = e.target.closest('.rt'); if (rt) { const rl = rt.closest('.rl'); rl.querySelectorAll('.rt').forEach(x => x.classList.toggle('on', x === rt)); rl.querySelector('.rle b').textContent = rt.dataset.roll + (rt.dataset.n > 1 ? ` ×${rt.dataset.n}` : ''); return; }
+    if (e.target.closest('.bk')) return;
+    const pk = e.target.closest('[data-pick]'); if (pk) return pickMon(pk.dataset.pick);
+    const un = e.target.closest('[data-unmv]'); if (un) { DC.a.mv = DC.a.mv.filter(x => x !== +un.dataset.unmv); return again(); }
+    if (e.target.closest('a[href]')) return;
+    const sd = e.target.closest('[data-side]'); if (sd) return openSide(sd.dataset.side, vg, again, pickMon);
+    if (e.target.closest('#dswap')) { [DC.a, DC.d] = [DC.d, DC.a]; return again(); }
+    if (e.target.closest('#dmv')) {
+      const L = movesNow().filter(m => genOK(m) && m.c !== 1 && !DC.a.mv.includes(m.i)).sort((a, b) => learn.has(b.i) - learn.has(a.i) || a.n.localeCompare(b.n));
+      return pickFrom('Moves', L.map(m => ({i: m.i, n: m.n, s: `${learn.has(m.i) ? 'Learns · ' : ''}${tname(m.t)} · ${CAT[m.c]}${m.p ? ' · ' + m.p : ''}`})), id => { closeSheet(); if (id) { DC.a.mv = [...DC.a.mv.filter(x => mvById.has(x)), id].slice(0, 4); again(); } });
+    }
+    const dbl = e.target.closest('[data-dbl]'); if (dbl) { F.dbl = !!dbl.dataset.dbl; return again(); }
+    const ft = e.target.closest('[data-ft]'); if (ft) { F[ft.dataset.ft] = !F[ft.dataset.ft]; return again(); }
+    const fo = e.target.closest('[data-fo]'); if (fo) { F[fo.dataset.fo] = F[fo.dataset.fo] === fo.dataset.v ? '' : fo.dataset.v; return again(); }
+  };
+}
+// One side's sheet: ability, held item and stat spread, as on a team member.
+function openSide(k, vg, again, pickMon) {
+  const s = DC[k], e = byId.get(s.p), g = vg.g, abs = pokeAbils(e, null, g), B = baseStats(e, g), sp = hasSpread(vg) ? spreadOf(s) : null;
+  openSheet(`<div class="fsh"><a class="mini" href="#p${e.i}">${spr(e.x, false)}<h3>${esc(e.n)}</h3></a><button class="fsx" data-x aria-label="Close">×</button></div>
+  <div class="fsb ed"><div id="ea"></div><div id="ei"></div><div id="esp"></div></div>
+  <div class="fsf"><button class="rs" data-chg>Change</button><button class="ap" data-x>Done</button></div>`, 'fs tall mid');
+  const el = $('#sheetIn'), cur = () => { const ids = abs.map(a => a[0]); return ids.includes(s.a) ? s.a : ids[0] || 0; };
+  const drawA = () => { $('#ea').innerHTML = abs.length ? '<div class="gg">Ability</div>' + abs.map(([a, h]) => { const x = abById.get(a), on = a === cur(); return `<button class="opt ${on ? 'on' : ''}" data-ab="${a}" aria-pressed="${on}"><b>${esc(x.n)}${h ? ' <span class="tag">Hidden</span>' : ''}</b><span>${esc(x.e || x.f || '')}</span></button>`; }).join('') : ''; };
+  const drawI = () => { if (g < 2) return; const it = itById.get(s.it); $('#ei').innerHTML = `<div class="gg">Item</div><div class="wrap">${it ? `<button class="chip on" data-unit aria-label="Remove item">${esc(it.n)}<i>×</i></button>` : '<button class="chip" data-additem>+ Item</button>'}</div>`; };
+  $('#esp').innerHTML = sp ? '<div class="gg">Stats</div>' + spreadHtml(sp, B, e) : `<div class="gg">Level</div><div class="spt"><label>Level<input type="number" inputmode="numeric" min="1" max="100" data-lv value="${s.l || S.lvl}"></label></div>`;
+  el.oninput = ev => {
+    if (sp && ev.target.dataset.sp) { spreadInput(sp, ev.target, B, e); Object.assign(s, {l: sp.l, n: sp.n, iv: sp.iv.slice(), ev: sp.ev.slice()}); }
+    else if (ev.target.dataset.lv !== undefined) s.l = Math.max(1, Math.min(100, parseInt(ev.target.value, 10) || 1));
+    else return;
+    saveDC();
+  };
+  el.onclick = ev => {
+    if (ev.target.closest('[data-x],a[href]')) { closeSheet(); return again(); }
+    if (ev.target.closest('[data-chg]')) return pickMon(k);
+    const ab = ev.target.closest('[data-ab]'); if (ab) { s.a = +ab.dataset.ab; saveDC(); return drawA(); }
+    if (ev.target.closest('[data-unit]')) { s.it = 0; saveDC(); return drawI(); }
+    if (ev.target.closest('[data-additem]') && ITEMS) {
+      const names = calcNames(g).it, cut = x => x.length > 90 ? x.slice(0, 89).trimEnd() + '…' : x; // only items the calculator knows: the rest change nothing
+      pickFrom('Items', ITEMS.list.filter(x => heldIn(x, vg) && names.has(CALC.toID(x.n))).sort(itemSort).map(x => ({i: x.i, n: x.n, s: cut(x.e || x.f || '')})), id => { if (id) { s.it = id; saveDC(); } openSide(k, vg, again, pickMon); });
+    }
+  };
+  drawA(); drawI();
 }
 
 /* ---------- compare ---------- */
@@ -2017,13 +2254,32 @@ function openCmpPicker() {
 function notFound() { view.innerHTML = '<div class="empty">Not found · <a href="#pokemon" style="text-decoration:underline">Home</a></div>'; }
 
 /* ---------- router ---------- */
+// The bottom bar. A group (Data, Tools) takes the name and icon of the page being shown when it is one of its own.
+const GICON = new Map([...document.querySelectorAll('.grp')].map(g => [g, g.querySelector('button svg').outerHTML]));
+const closeNav = () => document.querySelectorAll('.grp').forEach(g => { g.querySelector('.up').hidden = true; g.firstChild.setAttribute('aria-expanded', false); });
+function markNav(tab) {
+  closeNav();
+  document.querySelectorAll('.tabs>a').forEach(a => a.classList.toggle('on', a.dataset.t === tab));
+  for (const [g, icon] of GICON) {
+    const cur = g.querySelector(`.up a[data-t="${tab}"]`), b = g.firstChild;
+    g.classList.toggle('on', !!cur); g.querySelectorAll('.up a').forEach(a => a.classList.toggle('on', a === cur));
+    b.querySelector('svg').outerHTML = cur ? cur.querySelector('svg').outerHTML : icon;
+    b.querySelector('span').textContent = cur ? cur.textContent : g.dataset.n;
+  }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.grp>button'), up = b && b.nextElementSibling, was = up && !up.hidden;
+  closeNav();
+  if (up && !was) { up.hidden = false; b.setAttribute('aria-expanded', true); }
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') closeNav(); });
 async function route(stay) {
   const h = location.hash.slice(1) || 'pokemon';
   if (!stay && curHash) scrollMem[curHash] = sc.scrollTop;
   const y = stay ? sc.scrollTop : (scrollMem[h] || 0);
   curHash = h; view.onclick = null; swipe = null;
-  const tab = /^p\d/.test(h) ? 'pokemon' : /^m\d/.test(h) ? 'moves' : /^a\d/.test(h) ? 'abilities' : /^i\d/.test(h) ? 'items' : h === 'compare' ? 'pokemon' : h;
-  document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === tab));
+  const tab = /^p\d/.test(h) ? 'pokemon' : /^m\d/.test(h) ? 'moves' : /^a\d/.test(h) ? 'abilities' : /^i\d/.test(h) ? 'items' : h;
+  markNav(tab);
   let m;
   if ((m = h.match(/^p(\d+)$/))) await showPokemon(+m[1]);
   else if ((m = h.match(/^m(\d+)$/))) await showMove(+m[1]);
@@ -2035,6 +2291,7 @@ async function route(stay) {
   else if (h === 'types') typesView();
   else if (h === 'teams') await showTeams();
   else if (h === 'compare') await showCompare();
+  else if (h === 'calc') await showCalc();
   else listPokemon();
   requestAnimationFrame(() => { sc.scrollTop = y; });
 }

@@ -71,10 +71,16 @@ an app you can install on your home screen.
   stats side by side, and which members can learn each HM. Teams are kept on the device
   through app and data updates, and the menu has a **Backup** to copy them out
   or restore them.
+- **Damage calculator:** pick an attacker and a defender from every Pokémon
+  or from your teams (or send a team member over with **Damage**), set each one's ability, item, level, nature,
+  IVs and EVs, add up to four moves, and see the damage range and the
+  chance to knock out. Weather, terrain, screens, doubles and critical hits
+  are a tap each, and **Breakdown** under a move shows the formula with its
+  numbers filled in. It follows the rules of the game picked.
 - **Type calculator:** pick one or two types to see weaknesses, resistances,
   immunities, offensive coverage, and which Pokémon have that typing.
 - **Installable and offline:** add it to your home screen, then open the menu
-  (the blue circle) and tap *Save everything for offline* (about 26 MB) to use
+  (the blue circle) and tap *Save everything for offline* (about 27 MB) to use
   any page with no signal. *Update now* in the same menu fetches the newest
   version.
 - **Private:** no accounts, tracking, ads or cookies. Your settings and search
@@ -106,6 +112,8 @@ PokeAPI/sprites (PNG sprites) ──┘
 One thing comes from elsewhere: move flags (contact, sound, slicing and so on)
 are read from [Pokémon Showdown](https://github.com/smogon/pokemon-showdown)'s
 open move table in the same build, because PokéAPI's stop at Sword / Shield.
+The damage calculator's sums are [@smogon/calc](https://github.com/smogon/damage-calc),
+a copy of which is served from `site/vendor/`.
 
 **It updates itself.** Every Monday a GitHub Action checks whether PokéAPI has
 changed. If it has, the action rebuilds the data, commits it and redeploys the
@@ -121,6 +129,7 @@ and how to report data errors.
 | Path | What it is |
 |---|---|
 | `site/` | The website, exactly as deployed. `index.html` is the whole app. |
+| `site/vendor/` | The damage calculator library, [@smogon/calc](https://github.com/smogon/damage-calc) 0.12.0, as published on npm. |
 | `site/fonts/` | The Barlow typeface (Latin subset), so the app loads nothing from other sites. |
 | `site/data/`, `site/img/` | Generated Pokémon data and sprite sheets. Don't edit these by hand. |
 | `scripts/fetch_sources.sh` | Downloads the parts of PokéAPI (and Pokémon Showdown's move table) the build needs. |
@@ -168,6 +177,8 @@ works too: upload the contents of `site/`.
   reproduced in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Move flags** in `site/data/moves.json` are derived from Pokémon Showdown,
   which is MIT-licensed. Its notice is in the same file.
+- **The damage calculator** in `site/vendor/` is @smogon/calc, MIT-licensed;
+  its licence is beside it.
 - **The sprites** in `site/img/` come from PokéAPI's sprite repository. That
   repository is released under CC0, but it states that the images are
   copyright The Pokémon Company.
@@ -186,7 +197,7 @@ taken down promptly.
   behind every page. If Dexter is useful to you, consider supporting PokéAPI
   (see <https://pokeapi.co>).
 - [Pokémon Showdown](https://pokemonshowdown.com) and its contributors, for
-  the move flags.
+  the move flags and the damage calculator.
 - [Serebii.net](https://www.serebii.net), whose Pokédex pages inspired the
   set of sections on each Pokémon page. No Serebii content is used.
 - [Barlow](https://github.com/jpt/barlow) by Jeremy Tribby, the typeface,

@@ -15,6 +15,7 @@ and writes compact JSON shards and sprite sheets into the site folder:
     site/data/avail.json    which Pokémon can be found in / exist in each game
     site/data/hm.json       each game's HMs (for the team builder's HM check)
     site/data/breed.json    egg groups and gender rate per species (for egg move parents)
+    site/data/sd.json       each Pokémon's Pokémon Showdown id (for the damage calculator)
     site/data/items.json    every item: description, effect, cost, TM moves, holders
     site/data/p<N>.json     full details, 16 species per shard
     site/data/files.json    list of all data/img files (offline download)
@@ -49,7 +50,7 @@ os.makedirs(OUT + 'data', exist_ok=True)
 os.makedirs(OUT + 'img', exist_ok=True)
 # Bump when the shape of the data files changes, so installed copies of the
 # app drop their cached data even if PokéAPI itself hasn't changed.
-FORMAT = 8
+FORMAT = 9
 for old in glob.glob(OUT + 'data/*.json') + glob.glob(OUT + 'img/*.png'):
     os.remove(old)  # start clean so no stale shards or sheets are left behind
 
@@ -713,6 +714,49 @@ for key, col in (('lg', 'is_legendary'), ('my', 'is_mythical'), ('bb', 'is_baby'
     avail[key] = runs(sid for sid, s in species.items() if s[col] == '1')  # species ids
 dump('avail', avail)
 dump('hm', {vg: sorted(v) for vg, v in sorted(hms.items())})
+# ---------- names for the damage calculator ----------
+# The calculator (site/vendor/calc*.js, @smogon/calc) knows Pokémon by Pokémon Showdown's ids. Most are PokéAPI's
+# identifier with the punctuation dropped ("raichu-alola" -> "raichualola"); a default form is usually the bare
+# species ("deoxys-normal" -> "deoxys"); some drop trailing words ("ogerpon-wellspring-mask"); SD_FORMS lists the rest.
+SD_FORMS = {
+    'meowstic-female': 'meowsticf', 'indeedee-female': 'indeedeef', 'basculegion-female': 'basculegionf',
+    'oinkologne-female': 'oinkolognef', 'meowstic-male-mega': 'meowsticmmega', 'meowstic-female-mega': 'meowsticfmega',
+    'raticate-totem-alola': 'raticatealolatotem', 'marowak-totem': 'marowakalolatotem',
+    'mimikyu-totem-disguised': 'mimikyutotem', 'mimikyu-totem-busted': 'mimikyubustedtotem',
+    'greninja-battle-bond': 'greninjabond', 'zygarde-50-power-construct': 'zygarde', 'rockruff-own-tempo': 'rockruff',
+    'necrozma-dusk': 'necrozmaduskmane', 'necrozma-dawn': 'necrozmadawnwings',
+    'toxtricity-amped-gmax': 'toxtricitygmax', 'urshifu-single-strike-gmax': 'urshifugmax',
+    'maushold-family-of-three': 'maushold',
+    **{f'minior-{c}-meteor': 'miniormeteor' for c in ('red', 'orange', 'yellow', 'green', 'blue', 'indigo', 'violet')},
+    **{f'minior-{c}': 'minior' for c in ('red', 'orange', 'yellow', 'green', 'blue', 'indigo', 'violet')},  # Showdown's plain Minior is the core
+    **{f'koraidon-{m}': 'koraidon' for m in ('limited-build', 'sprinting-build', 'swimming-build', 'gliding-build')},
+    **{f'miraidon-{m}': 'miraidon' for m in ('low-power-mode', 'drive-mode', 'aquatic-mode', 'glide-mode')},
+}
+sd_species = {}
+with open(os.path.join(SHOWDOWN, 'data', 'pokedex.ts'), encoding='utf-8') as f:
+    for key, body in re.findall(r'^\t(\w+): \{\n(.*?)^\t\},?$', f.read(), re.S | re.M):
+        num = re.search(r'^\t\tnum: (-?\d+)', body, re.M)
+        if num:
+            sd_species[key] = int(num.group(1))
+if sd_species.get('raichualola') != 26 or len(sd_species) < 1200:
+    raise SystemExit('Showdown pokedex.ts: could not read the species list (has its format changed?)')
+sd_out, sd_miss = {}, []
+in_index = {e['i'] for e in index}
+for p in pokemon:
+    pid, ident, sid = int(p['id']), p['identifier'], int(p['species_id'])
+    if pid not in in_index:
+        continue
+    base, parts = sd_key(species[sid]['identifier']), ident.split('-')
+    tries = [SD_FORMS.get(ident), sd_key(ident)] + ([base] if p['is_default'] == '1' else [])
+    tries += [sd_key('-'.join(parts[:k])) for k in range(len(parts) - 1, 0, -1)]
+    hit = next((x for x in tries if x and sd_species.get(x) == sid and (x != base or p['is_default'] == '1' or SD_FORMS.get(ident) == x)), None)
+    if hit:
+        sd_out[pid] = hit
+    else:
+        sd_miss.append(ident)
+dump('sd', sd_out)
+if sd_miss:
+    print('no Showdown name (left out of the damage calculator):', ', '.join(sd_miss))
 # For working out who can pass an egg move on: g: {egg group: name}, s: {species: [[egg groups], gender rate]}
 # (gender rate: eighths that are female; -1 is genderless). Groups 13 and 15 are Ditto and "can't breed".
 breed_s = collections.defaultdict(list)
@@ -761,7 +805,7 @@ for g in vgs:
         meta_out.setdefault('lg', []).append(g['i'])  # games that have a learn index
 dump('meta', meta_out)
 # list of every data/img file, for the app's "save everything for offline" button
-files = sorted(glob.glob('data/*.json', root_dir=OUT)) + sorted(glob.glob('img/*.png', root_dir=OUT))
+files = sorted(glob.glob('data/*.json', root_dir=OUT)) + sorted(glob.glob('img/*.png', root_dir=OUT)) + sorted(glob.glob('vendor/*.js', root_dir=OUT))
 dump('files', [f for f in files if f != 'data/files.json'])
 
 # new cache name so installed copies replace their cached data

@@ -29,7 +29,7 @@ clone https://github.com/PokeAPI/pokeapi.git "$DEST/pokeapi" \
   '/data/v2/csv/*' '/LICENSE.md'
 clone https://github.com/PokeAPI/sprites.git "$DEST/sprites" \
   '/sprites/pokemon/*.png' '/sprites/pokemon/shiny/*.png' '/sprites/items/*.png' '/LICENCE.txt'
-# Pokémon Showdown: only its move table, for move flags (contact, sound, ...) and a few other move
-# properties that PokéAPI doesn't have for newer games.
+# Pokémon Showdown: its move table, for move flags (contact, sound, ...) and a few other move
+# properties that PokéAPI doesn't have for newer games, and its species list, to name Pokémon for the damage calculator.
 clone https://github.com/smogon/pokemon-showdown.git "$DEST/showdown" \
-  '/data/moves.ts' '/LICENSE'
+  '/data/moves.ts' '/data/pokedex.ts' '/LICENSE'

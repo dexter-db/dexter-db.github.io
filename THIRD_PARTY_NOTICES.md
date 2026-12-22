@@ -2,7 +2,8 @@
 
 Dexter's own code is MIT-licensed (see [LICENSE](LICENSE)). Everything in
 `site/data/` and `site/img/` is generated from the third-party material below,
-which keeps its own terms.
+and `site/vendor/` and `site/fonts/` hold third-party files; all of it keeps
+its own terms.
 
 ## Pokémon intellectual property
 
@@ -42,7 +43,8 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 ## Pokémon Showdown move data — `fl` and `k` in `site/data/moves.json`
 
 Move flags (contact, sound, slicing and so on) and the multi-hit, drain,
-recoil, flinch and critical-hit markers are derived from `data/moves.ts` in
+recoil, flinch and critical-hit markers are derived from `data/moves.ts`, and
+the ids in `site/data/sd.json` from `data/pokedex.ts`, in
 [smogon/pokemon-showdown](https://github.com/smogon/pokemon-showdown); the
 upstream commit is recorded under `src.showdown`. Dexter is not affiliated
 with or endorsed by Pokémon Showdown or Smogon.
@@ -51,6 +53,35 @@ with or endorsed by Pokémon Showdown or Smogon.
 The MIT License (MIT)
 
 Copyright (c) 2011-2026 Guangcong Luo and other contributors http://pokemonshowdown.com/
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+## @smogon/calc — `site/vendor/`
+
+`calc.min.js` and `calc-data.min.js` are the browser builds from the
+[@smogon/calc](https://github.com/smogon/damage-calc) npm package, version
+0.12.0, unmodified. Dexter is not affiliated with or endorsed by its authors.
+
+```
+The MIT License (MIT)
+
+Copyright (c) 2013-2025 Honko and other contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
 this software and associated documentation files (the "Software"), to deal in

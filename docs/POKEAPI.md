@@ -71,12 +71,29 @@ be read the way it expects, so a format change there fails loudly like one in
 PokéAPI would. Showdown changes almost daily, so the weekly job doesn't watch
 it: its move table is picked up whenever a build runs.
 
+### The damage calculator
+
+`site/vendor/calc.min.js` and `calc-data.min.js` are the two browser files
+from the [@smogon/calc](https://www.npmjs.com/package/@smogon/calc) npm
+package (`dist/production.min.js` and `dist/data/production.min.js`),
+version 0.12.0, unchanged. They carry their own copy of every generation's
+Pokémon, moves, items and abilities, so the calculator's numbers don't come
+from PokéAPI. The build only has to say which of its Pokémon each of
+Dexter's is: `data/sd.json`, worked out from PokéAPI's identifiers and
+Showdown's `data/pokedex.ts` (`SD_FORMS` in `build_data.py` holds the
+exceptions). Moves, abilities and items are matched by name in the app.
+
+To update the library: replace the two files from a newer release, raise
+`FORMAT` in `build_data.py` so installed copies fetch them again, rebuild,
+and run `node scripts/check_calc.mjs`, which lists anything in Dexter's
+data the calculator doesn't know. The weekly job doesn't do this.
+
 Text comes from the English rows (`local_language_id` 9). Names in other
 languages come from `pokemon_species_names`.
 
 ## What the build produces
 
-`scripts/build_data.py` turns about 75 MB of CSVs and sprites into about 26 MB of
+`scripts/build_data.py` turns about 75 MB of CSVs and sprites into about 27 MB of
 files the app loads as needed:
 
 | File | Contents | When the app loads it |
@@ -92,6 +109,7 @@ files the app loads as needed:
 | `data/learn.json` | For each move, which Pokémon learn it and in which generations | When you open a move |
 | `data/l<game>.json` | One game's learn index: for each move, the Pokémon that learn it there and how (level-up, egg, tutor, machine and so on), packed as runs of rows in `index.json`. The format is described where `build_data.py` writes it | When a move filter is used on the Pokémon list with that game picked |
 | `data/breed.json` | Each species' egg groups and gender rate | When *Breed* is tapped on an egg move |
+| `data/sd.json` | Each Pokémon's Pokémon Showdown id, which is how the damage calculator knows it | When the damage calculator opens |
 | `data/files.json` | List of every data and image file | For "Save everything for offline" |
 | `img/n<N>.png`, `img/s<N>.png` | Sprite sheets, 100 sprites each (normal / shiny) | As sprites appear on screen |
 | `img/i<N>.png` | Item icon sheets, 400 icons each on 64 px cells; items with the same picture share a cell | As icons appear on screen |
@@ -165,6 +183,8 @@ the app.
 
 ## License obligations
 
+- **@smogon/calc:** MIT. Its licence is in `site/vendor/CALC-LICENSE.txt`
+  and noted in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 - **Pokémon Showdown data:** MIT. Its copyright and permission notice are in
   [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 - **PokéAPI data:** under PokéAPI's BSD-style license, Dexter keeps
