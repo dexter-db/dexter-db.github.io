@@ -73,9 +73,10 @@ an app you can install on your home screen.
   or restore them.
 - **Damage calculator:** pick an attacker and a defender from every Pokémon
   or from your teams (or send a team member over with **Damage**), set each one's ability, item, level, nature,
-  IVs and EVs, add up to four moves, and see the damage range and the
-  chance to knock out. Weather, terrain, screens, doubles and critical hits
-  are a tap each, and **Breakdown** under a move shows the formula with its
+  IVs and EVs, plus stat stages, status, Tera type and remaining HP, add up
+  to four moves, and see the damage range and the
+  chance to knock out. Weather, terrain, screens, hazards, Helping Hand, doubles and critical
+  hits are a tap each, and **Breakdown** under a move shows the formula with its
   numbers filled in. It follows the rules of the game picked.
 - **Type calculator:** pick one or two types to see weaknesses, resistances,
   immunities, offensive coverage, and which Pokémon have that typing.
