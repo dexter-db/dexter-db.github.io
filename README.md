@@ -23,8 +23,8 @@ an app you can install on your home screen.
     number and the chosen game's own dex number, gender ratio, height, weight, capture rate, egg
     groups and cycles, growth rate, EV yield and wild held items.
   - **Abilities**, including hidden ones.
-  - **Base stats** with their total, and the lowest and highest real stats
-    at level 50 or 100.
+  - **Base stats** with their total, the lowest and highest real stats
+    at level 50 or 100, and a calculator for any level, nature, IVs and EVs.
   - **Damage taken** from every type, using the selected game's type chart
     (including Gen I–V differences and types that changed).
   - **Evolution chain**, with conditions written out, branches like Eevee's,
@@ -65,7 +65,8 @@ an app you can install on your home screen.
   in the chosen game (all, shared, or the ones that differ), and damage taken
   by type.
 - **Team builder:** save several teams of up to six, each tied to a game. Tap
-  a member to choose its ability and up to four moves, with descriptions. See
+  a member to choose its ability, held item, level, nature, IVs and EVs, and
+  up to four moves, with descriptions. See
   shared weaknesses (abilities such as Levitate counted), type coverage, base
   stats side by side, and which members can learn each HM. Teams are kept on the device
   through app and data updates, and the menu has a **Backup** to copy them out

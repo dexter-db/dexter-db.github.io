@@ -48,7 +48,7 @@ commit it used from each repository in `site/data/meta.json`:
 `item_fling_effect_prose`, `item_game_indices`, `item_names`,
 `item_pocket_names`, `item_prose`, `items`, `location_area_prose`, `location_areas`, `location_names`, `machines`,
 `move_effect_prose`, `move_flavor_text`, `move_meta`, `move_names`,
-`move_target_prose`, `moves`, `pokedex_prose`, `pokemon`, `pokemon_abilities`,
+`move_target_prose`, `moves`, `nature_names`, `natures`, `pokedex_prose`, `pokemon`, `pokemon_abilities`,
 `pokemon_abilities_past`,
 `pokedex_version_groups`, `pokemon_dex_numbers`, `pokemon_egg_groups`, `pokemon_evolution`,
 `pokemon_form_names`, `pokemon_forms`, `pokemon_items`,

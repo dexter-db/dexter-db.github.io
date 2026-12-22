@@ -247,6 +247,18 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .gb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:2px 12px 12px}
 .gv{height:42px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .gv.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.spt{display:flex;gap:8px;padding:6px 16px 4px}
+.spt label{display:flex;flex-direction:column;gap:3px;font:600 12px Barlow,system-ui,sans-serif;color:var(--mut)}.spt label:last-child{flex:1;min-width:0}
+.spt input,.spt select,.spg input{height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.spt input{width:72px;padding:0;text-align:center}.spt select{width:100%;padding:0 8px}
+.spg{display:grid;grid-template-columns:40px 36px minmax(0,1fr) minmax(0,1fr) 52px;gap:6px 8px;align-items:center;padding:6px 16px 2px;font-variant-numeric:tabular-nums}
+.spg .h{font:600 12px Barlow,system-ui,sans-serif;color:var(--mut);text-align:center}.spg .h.r{text-align:right}
+.spg .l{font-weight:600;font-size:15px;color:var(--mut)}.spg .l.up{color:var(--red)}.spg .l.dn{color:light-dark(#1f6fd6,#6aa9ff)}
+.spg .b{font:600 16px 'Barlow Condensed',sans-serif;color:var(--mut);text-align:right}
+.spg input{width:100%;padding:0;text-align:center;font:600 17px 'Barlow Condensed',sans-serif;-moz-appearance:textfield}
+.spg input::-webkit-outer-spin-button,.spg input::-webkit-inner-spin-button,.spt input::-webkit-outer-spin-button,.spt input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.spg .v{font:700 20px 'Barlow Condensed',sans-serif;text-align:right}
+.spg .evsum{grid-column:1/-1;text-align:right;font-size:13px;color:var(--mut);padding-top:2px}.spg .evsum.over{color:var(--red);font-weight:700}
 .fsb .fnote{margin:4px 16px 0;font-size:13px;color:var(--mut)}
 .fsf{flex:none;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .fsf button{height:48px;border-radius:12px;border:0;font-weight:700;font-size:16px;cursor:pointer}
@@ -273,7 +285,7 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .tm b{display:block;font-weight:600;font-size:16px;line-height:1.15}
 .tm select,.tm .abn{flex:none;max-width:112px;font-size:13px}
 .tm select{height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 4px}
-.tm .abn{color:var(--mut);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm .abn{color:var(--mut);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
 .tm .rm{flex:none;width:40px;height:44px;border:0;background:none;color:var(--mut);font-size:24px;line-height:1;cursor:pointer}
 .tadd{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 14px 0;min-height:46px;width:calc(100% - 28px);border-radius:12px;border:2px dashed var(--line);background:none;font-weight:600;font-size:15px;color:var(--mut);cursor:pointer}
 .tdef{display:grid;grid-template-columns:44px repeat(var(--n),minmax(0,1fr)) 36px 36px;gap:3px;padding:0 14px;align-items:center}
@@ -1028,6 +1040,37 @@ function calc(b, lv, iv, ev, nat, hp) {
   const core = Math.floor((2 * b + iv + Math.floor(ev / 4)) * lv / 100);
   return hp ? core + lv + 10 : Math.floor((core + 5) * nat);
 }
+// A stat spread: level, nature, IVs and EVs. The Stats tab keeps one for the visit (S.calc); a team member keeps its
+// own (m.l, m.n, m.iv, m.ev, written once it is edited). Natures are META.nat: {id: [name, raised, lowered]}.
+// Not offered before Gen III (DVs and stat experience) or in the games with another system altogether.
+const NOSPREAD = new Set([19, 24, 32]); // Let's Go (AVs), Legends: Arceus (effort levels), Champions
+const hasSpread = vg => vg.g >= 3 && !NOSPREAD.has(vg.i) && !!META.nat;
+const spread0 = () => ({l: S.lvl, n: 1, iv: [31, 31, 31, 31, 31, 31], ev: [0, 0, 0, 0, 0, 0]});
+const natMul = (n, i) => { const x = META.nat[n]; return !x || x[1] === x[2] ? 1 : i === x[1] ? 1.1 : i === x[2] ? .9 : 1; };
+const spreadStat = (sp, B, i, e) => e.s === 292 && !i ? 1 : calc(B[i], sp.l, sp.iv[i], sp.ev[i], natMul(sp.n, i), !i); // Shedinja's HP is always 1
+const spreadCls = (sp, i) => { const m = natMul(sp.n, i); return m > 1 ? 'l up' : m < 1 ? 'l dn' : 'l'; };
+function spreadHtml(sp, B, e) {
+  const evs = sp.ev.reduce((a, b) => a + b, 0), nats = Object.entries(META.nat).sort((a, b) => a[1][0].localeCompare(b[1][0]));
+  const num = (k, v, max) => `<input type="number" inputmode="numeric" min="0" max="${max}" data-sp="${k}" value="${v}" aria-label="${k.slice(0, 2).toUpperCase()} ${STATN[+k[2]]}">`;
+  return `<div class="spr2" data-spread><div class="spt"><label>Level<input type="number" inputmode="numeric" min="1" max="100" data-sp="l" value="${sp.l}"></label>
+    <label>Nature<select data-sp="n">${nats.map(([k, [n, u, d]]) => `<option value="${k}" ${+k === sp.n ? 'selected' : ''}>${esc(n)}${u !== d ? ` (+${STATS[u]} −${STATS[d]})` : ''}</option>`).join('')}</select></label></div>
+  <div class="spg"><span></span><span class="h">Base</span><span class="h">IV</span><span class="h">EV</span><span class="h r">Stat</span>
+    ${STATS.map((s, i) => `<span class="${spreadCls(sp, i)}" data-lab="${i}">${s}</span><span class="b">${B[i]}</span>${num('iv' + i, sp.iv[i], 31)}${num('ev' + i, sp.ev[i], 252)}<span class="v" data-out="${i}">${spreadStat(sp, B, i, e)}</span>`).join('')}
+    <span class="evsum ${evs > 510 ? 'over' : ''}" data-evt>EVs ${evs} / 510</span></div></div>`;
+}
+// Takes one edited box into the spread, then refreshes the results around it (not the boxes, so typing isn't disturbed).
+function spreadInput(sp, t, B, e) {
+  const k = t.dataset.sp, v = parseInt(t.value, 10) || 0, lim = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+  if (k === 'l') sp.l = lim(v, 1, 100); else if (k === 'n') sp.n = META.nat[v] ? v : 1;
+  else sp[k.slice(0, 2)][+k[2]] = lim(v, 0, k[0] === 'i' ? 31 : 252);
+  spreadPaint(t.closest('[data-spread]'), sp, B, e);
+}
+function spreadPaint(root, sp, B, e) {
+  if (!root) return;
+  for (let i = 0; i < 6; i++) { root.querySelector(`[data-out="${i}"]`).textContent = spreadStat(sp, B, i, e); root.querySelector(`[data-lab="${i}"]`).className = spreadCls(sp, i); }
+  const n = sp.ev.reduce((a, b) => a + b, 0), el = root.querySelector('[data-evt]');
+  el.textContent = `EVs ${n} / 510`; el.classList.toggle('over', n > 510);
+}
 // Gen I and II: DVs (0-15) and stat experience (worth up to 63 points) instead of IVs, EVs and natures.
 function calcOld(b, lv, dv, se, hp) { return Math.floor(((b + dv) * 2 + se) * lv / 100) + (hp ? lv + 10 : 5); }
 function evoHtml(n, cur, ty, gen) { // ty: a Pokémon's types in the game being shown; gen: that game's generation
@@ -1114,7 +1157,8 @@ async function showPokemon(pid) {
       <div class="rng"><span class="h">Level ${lv}</span><span class="h v">Min</span><span class="h v">Max</span>
       ${SI.map(i => { const b = B[i], lo = shed && !i ? 1 : gen < 3 ? calcOld(b, lv, 0, 0, !i) : calc(b, lv, 0, 0, .9, !i), hi = shed && !i ? 1 : gen < 3 ? calcOld(b, lv, 15, 63, !i) : calc(b, lv, 31, 252, 1.1, !i);
         return `<span class="l">${statLab(STATN, i, gen)}</span><span class="v">${lo}</span><span class="v">${hi}</span>`; }).join('')}</div>
-      <p class="note">${gen < 3 ? 'Min: 0 DVs, no stat experience. Max: 15 DVs, full stat experience.' : 'Min: 0 IVs, 0 EVs, hindering nature. Max: 31 IVs, 252 EVs, helpful nature.'}</p>`;
+      <p class="note">${gen < 3 ? 'Min: 0 DVs, no stat experience. Max: 15 DVs, full stat experience.' : 'Min: 0 IVs, 0 EVs, hindering nature. Max: 31 IVs, 252 EVs, helpful nature.'}</p>
+      ${hasSpread(vg) ? `<h2>Calculator</h2><div id="spc">${spreadHtml(S.calc || (S.calc = spread0()), B, e)}</div>` : ''}`;
     }],
     dmg: ['Matchups', () => `${gameLine}<h2>Defense <small>Gen ${ROMAN[gen]} chart</small></h2>${defRows(typesFor(gen), types, gen)}
       <h2>Attack</h2>${types.map(a => `<div class="muh">${tb(a)}</div>${atkRows(typesFor(gen), a, gen)}`).join('')}`],
@@ -1175,6 +1219,7 @@ async function showPokemon(pid) {
   disc.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); disc.onclick(); } };
   $('#cmpb').onclick = ev => { const b = ev.currentTarget, r = toggleCmp(pid); b.classList.toggle('on', r.on); b.setAttribute('aria-pressed', r.on); toast(r.msg, '#compare', 'View'); };
   $('#tplus').onclick = ev => { const r = addToTeam(pid); if (r.ok) ev.currentTarget.textContent = '✓'; toast(r.msg, '#teams', 'View'); };
+  view.oninput = ev => { if (ev.target.dataset.sp && S.calc && ev.target.closest('#spc')) spreadInput(S.calc, ev.target, B, e); };
   view.onclick = ev => {
     const tab = ev.target.closest('[data-tab]'); if (tab) { goTab(tab.dataset.tab); return; }
     if (ev.target.closest('[data-chg]')) { ev.preventDefault(); openGames(); return; }
@@ -1642,7 +1687,7 @@ async function showTeams() {
   <div class="ctrl"><select id="tsel" aria-label="Team">${TM.list.map(t => `<option value="${t.id}" ${t === team ? 'selected' : ''}>${esc(t.n)} · ${t.m.length}/6</option>`).join('')}<option value="+">＋ New team</option></select><button class="fbtn" id="tedit">Edit</button></div>
   <div class="notice" style="background:var(--card);margin-top:0">Game: <b>${esc(vgName(C.vg.i))}</b> · <a href="#" id="tgame" style="text-decoration:underline">change</a></div>
   <div style="margin-top:8px">${C.M.map(x => `<div class="tmw" data-ed="${x.ix}" role="button" tabindex="0"><div class="tm">${spr(x.e.x, false)}<div class="tmi"><b>${esc(x.e.n)}</b><div class="ts">${x.types.map(tb).join('')}</div></div>${
-    x.ab ? `<span class="abn">${esc(abById.get(x.ab).n)}</span>` : ''}<button class="rm" data-rm="${x.ix}" aria-label="Remove ${esc(x.e.n)}">×</button></div>${
+    x.ab || itById.get(team.m[x.ix].it) ? `<span class="abn">${x.ab ? esc(abById.get(x.ab).n) : ''}${itById.get(team.m[x.ix].it) ? `<br>${esc(itById.get(team.m[x.ix].it).n)}` : ''}</span>` : ''}<button class="rm" data-rm="${x.ix}" aria-label="Remove ${esc(x.e.n)}">×</button></div>${
     x.moves.length || x.learn.length ? `<div class="tmv">${x.moves.map(v => `<span class="mvc t${v.t}">${esc(v.n)}</span>`).join('') || '<span class="mvadd">＋ Moves</span>'}</div>` : ''}</div>`).join('')}</div>
   ${room ? `<button class="tadd" id="tadd">＋ Add Pokémon · ${team.m.length}/6</button>` : ''}
   ${n ? `<div class="secnav" style="margin-top:14px"><div class="ptabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-ttab="${k}" class="${k === S.ttab ? 'on' : ''}" aria-selected="${k === S.ttab}">${l}</button>`).join('')}</div></div><div id="tabc" role="tabpanel" style="min-height:60vh">${teamTab(C, S.ttab)}</div>` : ''}`;
@@ -1695,7 +1740,7 @@ function openMember(team, ix, det) {
   const pick = s => { m.mv = [...s, ...(m.mv || []).filter(id => !seen.has(id))]; }; // moves from another game stay stored
   const curAb = () => { const ids = abs.map(a => a[0]); return ids.includes(m.a) ? m.a : ids[0] || 0; };
   openSheet(`<div class="fsh"><a class="mini" href="#p${e.i}">${spr(e.x, false)}<h3>${esc(e.n)}</h3></a><button class="fsx" data-x aria-label="Close">×</button></div>
-  <div class="fsb ed"><div id="ea"></div><div id="es"></div>${L.length ? '<div class="pk" style="border:0;padding-bottom:8px"><input class="tin" id="mq" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-label="Search moves"></div>' : ''}<div id="ml"></div></div>
+  <div class="fsb ed"><div id="ea"></div><div id="ei"></div><div id="esp"></div><div id="es"></div>${L.length ? '<div class="pk" style="border:0;padding-bottom:8px"><input class="tin" id="mq" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-label="Search moves"></div>' : ''}<div id="ml"></div></div>
   <div class="fsf"><button class="rs" data-del>Remove</button><button class="ap" data-x>Done</button></div>`, 'fs tall mid');
   const el = $('#sheetIn'), q = $('#mq');
   const drawA = () => { $('#ea').innerHTML = '<div class="gg">Ability</div>' + (abs.map(([a, h]) => { const x = abById.get(a), on = a === curAb();
@@ -1716,8 +1761,30 @@ function openMember(team, ix, det) {
     else return;
     saveTeams(); if (curHash === 'teams') keep(showTeams);
   };
-  drawA(); drawM();
+  // Held item (from Gen II) and stat spread (see hasSpread).
+  const B = baseStats(e, gen), sp = hasSpread(vg) ? Object.assign(spread0(), m.l ? {l: m.l} : null, m.n ? {n: m.n} : null, Array.isArray(m.iv) && m.iv.length === 6 ? {iv: m.iv.slice()} : null, Array.isArray(m.ev) && m.ev.length === 6 ? {ev: m.ev.slice()} : null) : null;
+  const items = gen >= 2 && !NOSPREAD.has(vg.i) || vg.i === 32;
+  const drawI = () => { if (!items) return; const it = m.it && itById.get(m.it);
+    $('#ei').innerHTML = `<div class="gg">Item</div><div class="wrap">${m.it ? `<button class="chip on" data-unit aria-label="Remove item">${esc(it ? it.n : 'Item')}<i>×</i></button>` : '<button class="chip" data-additem>+ Item</button>'}</div>`; };
+  if (sp) { $('#esp').innerHTML = '<div class="gg">Stats</div>' + spreadHtml(sp, B, e); spreadPaint($('#esp [data-spread]'), sp, B, e); }
+  el.oninput = ev => { if (!sp || !ev.target.dataset.sp) return; spreadInput(sp, ev.target, B, e); Object.assign(m, {l: sp.l, n: sp.n, iv: sp.iv.slice(), ev: sp.ev.slice()}); saveTeams(); };
+  const itemIn = x => { if (x.tm || !HELD.has(x.c)) return false; const k = (ITEMS.vgs || []).indexOf(vg.i); return k >= 0 ? !!(x.v >> k & 1) : x.g <= gen; };
+  const addItem = async () => {
+    try { await loadItems(); } catch (err) { toast('No connection'); return; }
+    const cut = s => s.length > 90 ? s.slice(0, 89).trimEnd() + '…' : s;
+    pickFrom('Items', ITEMS.list.filter(itemIn).sort(itemSort).map(x => ({i: x.i, n: x.n, s: cut(x.e || x.f || '')})), id => { if (id) { m.it = id; saveTeams(); if (curHash === 'teams') keep(showTeams); } openMember(team, ix, det); });
+  };
+  const click = el.onclick;
+  el.onclick = ev => {
+    if (ev.target.closest('[data-additem]')) return addItem();
+    if (ev.target.closest('[data-unit]')) { delete m.it; drawI(); saveTeams(); if (curHash === 'teams') keep(showTeams); return; }
+    click(ev);
+  };
+  if (items && m.it && !ITEMS) loadItems().then(drawI, () => {});
+  drawA(); drawI(); drawM();
 }
+// Item categories a Pokémon can usefully hold (PokéAPI's own "holdable" flag is missing for newer items).
+const HELD = new Set([3, 4, 5, 6, 7, 12, 13, 14, 15, 16, 17, 18, 19, 36, 42, 44, 45, 46]);
 function openPicker(team) {
   const vg = vgById.get(team.vg), inSet = gameSet(vg.i), dataV = AV ? vg.v.filter(v => AV.wild.has(v)) : [];
   const find = dataV.length ? catchFinder(dataV, false) : null;

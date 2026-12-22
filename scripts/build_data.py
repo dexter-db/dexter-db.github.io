@@ -49,7 +49,7 @@ os.makedirs(OUT + 'data', exist_ok=True)
 os.makedirs(OUT + 'img', exist_ok=True)
 # Bump when the shape of the data files changes, so installed copies of the
 # app drop their cached data even if PokéAPI itself hasn't changed.
-FORMAT = 7
+FORMAT = 8
 for old in glob.glob(OUT + 'data/*.json') + glob.glob(OUT + 'img/*.png'):
     os.remove(old)  # start clean so no stale shards or sheets are left behind
 
@@ -696,9 +696,13 @@ for r in rows('type_efficacy'):
     eff.setdefault(int(r['damage_type_id']), {})[int(r['target_type_id'])] = int(r['damage_factor'])
 effp = [[int(r['damage_type_id']), int(r['target_type_id']), int(r['damage_factor']), int(r['generation_id'])] for r in rows('type_efficacy_past')]
 
+# Natures for the stat calculator: {id: [name, raised stat, lowered stat]}, stats numbered as in a Pokémon's `b`
+# (1 Attack ... 5 Speed); the two are the same for a nature that changes nothing.
+nature_names = names('nature_names', 'nature_id')
+natures = {int(r['id']): [nature_names.get(int(r['id']), r['identifier'].title()), int(r['increased_stat_id']) - 1, int(r['decreased_stat_id']) - 1] for r in rows('natures')}
 meta_out = {'types': {k: v for k, v in type_names.items() if k <= 18}, 'vgs': vgs, 'vers': ver_out,
             'methods': {k: v for k, v in method_names.items()}, 'eff': eff, 'effp': effp,
-            'src': SRC, 'dx': vg_dex, 'abil': abil_out, 'exp': {growth_names[int(r['growth_rate_id'])]: int(r['experience']) for r in rows('experience') if r['level'] == '100'}, 'shard': SH, 'per': PER}
+            'src': SRC, 'dx': vg_dex, 'nat': natures, 'abil': abil_out, 'exp': {growth_names[int(r['growth_rate_id'])]: int(r['experience']) for r in rows('experience') if r['level'] == '100'}, 'shard': SH, 'per': PER}
 def dump(name, obj):
     with open(f'{OUT}data/{name}.json', 'w') as f:
         json.dump(obj, f, separators=(',', ':'), ensure_ascii=False)

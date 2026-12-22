@@ -89,7 +89,8 @@ docs/
   while all games are shown) and lists any Pokémon that game doesn't have.
 - **Teams** (`#teams`) are stored in `localStorage` as `pdex.teams`:
   `{v, cur, list: [{id, n, vg, m: [{p, a, mv}]}]}` (format version, name, game,
-  members with Pokémon id, chosen ability and move ids). `teamCalc` works out
+  members with Pokémon id, chosen ability and move ids, and optionally held
+  item `it`, level `l`, nature `n`, and `iv` / `ev` lists of six). `teamCalc` works out
   each member's types, abilities and moves for the team's game, `AB_RULES`
   lists the abilities that change type matchups, `teamTab` draws the Defense,
   Offense, Stats and HMs tabs, and `openMember` is the pop-up that edits one
