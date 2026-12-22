@@ -148,6 +148,7 @@ h2 small{font:500 14px Barlow,system-ui,sans-serif;color:var(--mut)}
 .fl.cur{background:var(--hi)}
 .mv{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:2px 10px;padding:9px 14px;border-bottom:1px solid var(--line);align-items:start;cursor:pointer}
 .mv .lv{font:700 16px 'Barlow Condensed',sans-serif;color:var(--mut);padding-top:1px;font-variant-numeric:tabular-nums}
+.mv .eb{height:28px;padding:0 7px;margin:-2px 0 0 -4px;border-radius:7px;border:1px solid var(--line);background:var(--card);font:600 13px Barlow,system-ui,sans-serif;color:var(--ink);cursor:pointer}
 .mv .mn{font-weight:600;font-size:17px;line-height:1.2}
 .mv .rt{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .mv .ef{grid-column:2/-1;font-size:14px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
@@ -316,6 +317,7 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .two{display:flex;gap:8px}.two .btn{margin:8px 0 0}
 .pk{flex:none;padding:10px 16px 6px;border-bottom:1px solid var(--line)}
 .pk .chk{padding:4px 0 0;min-height:40px}
+#eggl .row{min-height:60px}#eggl .row .spr{width:56px;height:56px}#eggl .lab{flex:none;font-size:13px;font-weight:600;color:var(--mut);text-align:right}
 #pl .row{cursor:pointer}#pl .row.in{opacity:.45}
 #toast{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;gap:14px;align-items:center;max-width:calc(100% - 28px);padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;white-space:nowrap;box-shadow:0 4px 16px #0006}
 #toast[hidden]{display:none}#toast a{text-decoration:underline}
@@ -713,8 +715,8 @@ function rank(name, q) { const n = norm(name); return n === q ? 0 : n.startsWith
 function pokeRow(e, right, note) {
   return `<a class="row" href="#p${e.i}">${spr(e.x, false)}<div class="nm"><span class="num">${pad(e.s)}</span><b>${esc(e.n)}${e.f && e.d !== 0 ? ` <span class="mut sm">${esc(e.f)}</span>` : ''}</b><div class="ts">${typesNow(e).map(tb).join('')}</div>${note ? `<div class="how">${esc(note)}</div>` : ''}</div>${right || ''}</a>`;
 }
-function moveRow(m, lv) {
-  return `<div class="mv" data-go="m${m.i}"><span class="lv">${esc(lv ?? '')}</span><div><div class="mn">${esc(m.n)}</div><div class="ns">${m.p ? 'Pwr ' + m.p : 'Pwr —'} · ${m.a ? 'Acc ' + m.a + '%' : 'Acc —'} · PP ${m.pp ?? '—'}</div></div><div class="rt">${m.t ? tb(m.t) : ''}<span class="cat c${m.c}">${CAT[m.c] || ''}</span></div><div class="ef">${esc(m.e)}</div></div>`;
+function moveRow(m, lv, cell) { // cell: ready-made HTML for the first column, in place of the lv text
+  return `<div class="mv" data-go="m${m.i}"><span class="lv">${cell || esc(lv ?? '')}</span><div><div class="mn">${esc(m.n)}</div><div class="ns">${m.p ? 'Pwr ' + m.p : 'Pwr —'} · ${m.a ? 'Acc ' + m.a + '%' : 'Acc —'} · PP ${m.pp ?? '—'}</div></div><div class="rt">${m.t ? tb(m.t) : ''}<span class="cat c${m.c}">${CAT[m.c] || ''}</span></div><div class="ef">${esc(m.e)}</div></div>`;
 }
 function search(q) {
   const r = $('#res');
@@ -808,20 +810,8 @@ function catchFinder(vers, exact) {
 const LG = new Map(); // game -> {raw: its file, dec: Map(move -> Map(Pokémon -> methods))}
 const LMETH = [[1, 'Level up'], [8, 'TM / HM'], [2, 'Egg'], [4, 'Tutor']];
 const learnVg = () => S.vg && (META.lg || []).includes(S.vg) ? S.vg : 0;
-function loadLearn(P) { // a promise while the data a move filter needs is still to come, else null
-  if (!P.moves.length) return null;
-  const vg = learnVg();
-  if (vg) return LG.has(vg) ? null : getJSON(`data/l${vg}.json`).then(d => { LG.set(vg, {raw: d, dec: new Map()}); });
-  return LEARN ? null : getJSON('data/learn.json').then(d => { LEARN = d; });
-}
-function learners(id) { // Map(Pokémon id -> methods), or null while the data isn't here
-  const vg = learnVg();
-  if (!vg) {
-    if (!LEARN) return null;
-    const bit = S.vg ? 1 << (curGen() - 1) : -1;
-    return new Map((LEARN[id] || []).filter(x => x[1] & bit).map(x => [x[0], -1]));
-  }
-  const g = LG.get(vg); if (!g) return null;
+const loadLG = vg => LG.has(vg) ? Promise.resolve(LG.get(vg)) : getJSON(`data/l${vg}.json`).then(d => { const g = {raw: d, dec: new Map()}; LG.set(vg, g); return g; });
+function lgMove(g, id) { // one move out of a game's learn index: Map(Pokémon id -> methods)
   let m = g.dec.get(id);
   if (!m) {
     m = new Map(); const a = g.raw[id] || [];
@@ -832,6 +822,19 @@ function learners(id) { // Map(Pokémon id -> methods), or null while the data i
     g.dec.set(id, m);
   }
   return m;
+}
+function loadLearn(P) { // a promise while the data a move filter needs is still to come, else null
+  if (!P.moves.length) return null;
+  const vg = learnVg();
+  if (vg) return LG.has(vg) ? null : loadLG(vg);
+  return LEARN ? null : getJSON('data/learn.json').then(d => { LEARN = d; });
+}
+function learners(id) { // Map(Pokémon id -> methods), or null while the data isn't here
+  const vg = learnVg();
+  if (vg) return LG.has(vg) ? lgMove(LG.get(vg), id) : null;
+  if (!LEARN) return null;
+  const bit = S.vg ? 1 << (curGen() - 1) : -1;
+  return new Map((LEARN[id] || []).filter(x => x[1] & bit).map(x => [x[0], -1]));
 }
 function plFilter(P) {
   const find = P.catch.length && AV ? catchFinder(P.catch, P.forms) : null;
@@ -1116,20 +1119,20 @@ async function showPokemon(pid) {
     dmg: ['Matchups', () => `${gameLine}<h2>Defense <small>Gen ${ROMAN[gen]} chart</small></h2>${defRows(typesFor(gen), types, gen)}
       <h2>Attack</h2>${types.map(a => `<div class="muh">${tb(a)}</div>${atkRows(typesFor(gen), a, gen)}`).join('')}`],
     evo: ['Evolution', () => `<h2>Evolution</h2>
-      ${CHAINS[sp.ch] && (CHAINS[sp.ch].e) ? `<div style="padding:0 14px">${evoHtml(CHAINS[sp.ch], e.s, evoTy, gen)}</div>` : '<div class="txt mut">No evolutions</div>'}`],
+      ${CHAINS[sp.ch] && (CHAINS[sp.ch].e) ? `<div style="padding:0 14px">${evoHtml(CHAINS[sp.ch], e.s, evoTy, gen)}</div>` : '<div class="txt mut">No evolutions</div>'}
+      ${forms.length ? `<h2>Forms <small>${forms.length}</small></h2><div class="cards">${forms.map(f => `<a href="#p${f.i}">${spr(f.x, false)}${esc(f.n)}<small>${esc(f.f || '')}</small></a>`).join('')}</div>` : ''}`],
     moves: ['Moves', () => {
       const mvs = det.mv[pk.vg] || [], methods = [...new Set(mvs.map(x => x[1]))].sort((a, b) => ([1, 4, 2, 3].indexOf(a) + 1 || 9) - ([1, 4, 2, 3].indexOf(b) + 1 || 9));
       if (!methods.includes(S.mtab)) S.mtab = methods[0] || 1;
       const mlab = {1: 'Level up', 4: 'TM / HM', 2: 'Egg', 3: 'Tutor'};
       const shownMv = mvs.filter(x => x[1] === S.mtab);
       if (S.mtab === 4) shownMv.sort((a, b) => (a[3] || 'ZZ').localeCompare(b[3] || 'ZZ', undefined, {numeric: true}));
+      const breeds = gen >= 2 && !NOBREED.has(pk.vg) && (META.lg || []).includes(pk.vg);
       const lvLab = x => x[1] === 1 ? (x[2] === 0 ? 'Evo' : x[2]) : x[1] === 4 ? (x[3] || 'TM') : '—';
       return `${pk.fell ? gameLine : ''}<h2>Moves <small>${esc(vgName(pk.vg))}</small></h2>
-      <div class="scroll" style="margin-bottom:6px">${pk.has.slice().sort((a, b) => vgById.get(b).o - vgById.get(a).o).map(v => `<button class="chip ${v === pk.vg ? 'on' : ''}" data-vg="${v}">${esc(VGS[v] || v)}</button>`).join('')}</div>
       <div class="scroll" id="mtabs">${methods.map(mm => `<button class="chip ${mm === S.mtab ? 'on' : ''}" data-mt="${mm}">${esc(mlab[mm] || META.methods[mm])} · ${mvs.filter(x => x[1] === mm).length}</button>`).join('')}</div>
-      <div style="margin-top:6px">${shownMv.map(x => { const mv = mvG(x[0], pk.vg); return mv ? moveRow(mv, lvLab(x)) : ''; }).join('') || '<div class="empty">None</div>'}</div>`;
+      <div style="margin-top:6px">${shownMv.map(x => { const mv = mvG(x[0], pk.vg); return mv ? moveRow(mv, lvLab(x), x[1] === 2 && breeds ? `<button class="eb" data-egg="${x[0]}" aria-label="Parents for ${esc(mv.n)}">Breed</button>` : '') : ''; }).join('') || '<div class="empty">None</div>'}</div>`;
     }],
-    forms: forms.length ? ['Forms', () => `<h2>Forms <small>${forms.length}</small></h2><div class="cards">${forms.map(f => `<a href="#p${f.i}">${spr(f.x, false)}${esc(f.n)}<small>${esc(f.f || '')}</small></a>`).join('')}</div>`] : null
   };
   const keys = Object.keys(TABS).filter(k => TABS[k]);
   view.innerHTML = `
@@ -1178,6 +1181,7 @@ async function showPokemon(pid) {
     const l = ev.target.closest('[data-lvl]'); if (l) { S.lvl = +l.dataset.lvl; store.set('lvl', S.lvl); drawTab(); return; }
     const v = ev.target.closest('[data-vg]'); if (v) { S.vg = +v.dataset.vg; store.set('vg', S.vg); gameBtn(); keep(() => showPokemon(pid)); return; }
     const mt = ev.target.closest('[data-mt]'); if (mt) { S.mtab = +mt.dataset.mt; drawTab(); return; }
+    const eb = ev.target.closest('[data-egg]'); if (eb) { openEgg(pid, +eb.dataset.egg, pk.vg); return; }
     moveClick(ev);
   };
 }
@@ -1738,6 +1742,87 @@ function openPicker(team) {
     if (team.m.length >= 6) closeSheet(); else draw();
   };
   draw();
+}
+
+/* ---------- egg move parents ---------- */
+// Who can pass an egg move to a Pokémon in one game. A parent that learns the move itself (level-up, TM, tutor, or
+// Smeargle's Sketch) is direct; one that only has it as an egg move needs a parent of its own, so those show the
+// shortest chain back to a direct one. Rules: the parent shares an egg group and, from another species, must be the
+// father (so not female-only or genderless); the mother passes egg moves too from Gen VI, which lets a female-only
+// Pokémon hand one to its own kind. A Pokémon knows what its earlier stages learn. In Gen IX a Mirror Herb takes
+// the move from any Pokémon at a picnic, so there every Pokémon that knows it is listed and groups don't matter.
+let BREED = null;
+const SKETCH = 1 << 20, HOW = [[1, 'Level up'], [4, 'Tutor'], [8, 'TM / HM'], [SKETCH, 'Sketch']];
+function eggParents(pid, mid, vg, L, sketch) { // sketch: count Smeargle's Sketch as a way to know the move
+  const T = byId.get(pid), G = vg.g, inGame = gameSet(vg.i), info = s => BREED.s[s] || [[], -1];
+  const real = s => info(s)[0].filter(x => x !== 13 && x !== 15); // 13 Ditto, 15 can't breed
+  const fam = s => { const f = FAM.get(s); return [s, ...(f ? [...f.up, ...f.down] : [])]; };
+  const groups = s => new Set(fam(s).flatMap(real)); // a baby breeds as what it grows into
+  const male = s => info(s)[1] >= 0 && info(s)[1] < 8;
+  const kin = new Set(fam(T.s)), tg = groups(T.s);
+  const eff = new Map(); // Pokémon -> methods, its earlier stages' included
+  for (const e of IDX) {
+    if (inGame ? !inGame.has(e.i) : e.g > G) continue;
+    if (e.d === 0 && !L.has(e.i)) continue; // a form with no move list of its own here
+    let b = L.get(e.i) || 0;
+    for (const s of (FAM.get(e.s) || {up: []}).up) { const a = bySp.get(s); if (a) b |= L.get(a.i) || 0; }
+    if (sketch && e.s === 235 && mid !== 166 && G >= 2) b |= SKETCH;
+    if (b) eff.set(e.i, b);
+  }
+  const share = (s, set) => real(s).some(x => set.has(x));
+  const gives = (e, toKin) => real(e.s).length && (male(e.s) || (G >= 6 && toKin)); // can e be the parent that passes it?
+  const how = b => (HOW.find(h => b & h[0]) || [0, 'Other'])[1];
+  const direct = b => b & ~2;
+  if (G >= 9) {
+    const all = [...eff].filter(([i, b]) => direct(b) && i !== pid).map(([i, b]) => ({e: byId.get(i), how: how(b), near: share(byId.get(i).s, tg) && gives(byId.get(i), kin.has(byId.get(i).s))}));
+    return {tg, herb: true, list: all.sort((a, b) => b.near - a.near || a.e.s - b.e.s || a.e.i - b.e.i)};
+  }
+  // dist: steps from a direct parent; via: the parent one step nearer
+  const dist = new Map(), via = new Map();
+  for (const [i, b] of eff) if (direct(b)) dist.set(i, 0);
+  for (let d = 0, grew = true; grew && d < 6; d++) {
+    grew = false;
+    const from = [...dist].filter(x => x[1] === d).map(x => byId.get(x[0]));
+    for (const [i, b] of eff) {
+      if (dist.has(i) || !(b & 2)) continue;
+      const q = byId.get(i), qg = groups(q.s), qk = new Set(fam(q.s));
+      const p = from.find(p => p.i !== i && share(p.s, qg) && gives(p, qk.has(p.s)));
+      if (p) { dist.set(i, d + 1); via.set(i, p.i); grew = true; }
+    }
+  }
+  const ok = [...dist].map(([i, d]) => ({e: byId.get(i), d, how: how(eff.get(i))})).filter(x => x.e.i !== pid && share(x.e.s, tg) && gives(x.e, kin.has(x.e.s)));
+  const best = Math.min(...ok.map(x => x.d));
+  const path = i => { const out = []; for (let x = via.get(i); x !== undefined; x = via.get(x)) out.push(byId.get(x)); return out; };
+  return {tg, steps: best, list: ok.filter(x => x.d === best).sort((a, b) => HOW.findIndex(h => h[1] === a.how) - HOW.findIndex(h => h[1] === b.how) || a.e.s - b.e.s || a.e.i - b.e.i)
+    .map(x => Object.assign(x, {path: path(x.e.i), end: how(eff.get(path(x.e.i).pop()?.i ?? x.e.i))}))};
+}
+async function openEgg(pid, mid, vgId) {
+  const T = byId.get(pid), vg = vgById.get(vgId), m = mvG(mid, vgId);
+  openSheet(`<div class="fsh"><a class="mini" href="#m${mid}">${spr(T.x, false)}<h3>${esc(m.n)}</h3></a><button class="fsx" data-x aria-label="Close">×</button></div>
+  <div class="fsb" id="eggl"><div class="load">Loading…</div></div>`, 'fs tall');
+  const el = $('#sheetIn'), box = $('#eggl');
+  el.onclick = e => { if (e.target.closest('[data-x],a[href]')) closeSheet(); };
+  let g;
+  try { [g] = await Promise.all([loadLG(vgId), BREED || getJSON('data/breed.json').then(d => { BREED = d; })]); }
+  catch (e) { if (box.isConnected) box.innerHTML = '<div class="empty">No connection</div>'; return; }
+  if (!box.isConnected) return;
+  // Smeargle can Sketch nearly anything, which would make it the answer every time. So the list is worked out
+  // without it, Smeargle is added at the foot when it can be the parent, and it only joins a chain when nothing else can.
+  const L = lgMove(g, mid), CAP = 80;
+  let R = eggParents(pid, mid, vg, L, false);
+  if (!R.herb) {
+    const S2 = eggParents(pid, mid, vg, L, true);
+    if (!R.list.length) R = S2;
+    else { const sm = S2.steps === 0 && S2.list.find(x => x.how === 'Sketch'); if (sm) R.list.push(sm); }
+  }
+  const gl = R.tg.size ? [...R.tg].map(x => BREED.g[x]).join(', ') : '';
+  const rule = R.herb ? 'Any Pokémon that knows the move passes it at a picnic, to one holding a Mirror Herb with a free move slot. Breeding works too.'
+    : vg.g >= 6 ? 'Either parent can pass it. A parent of another species must be the father.' : 'The father must know the move.';
+  const row = x => `<a class="row" href="#p${x.e.i}">${spr(x.e.x, false)}<div class="nm"><b>${esc(x.e.n)}</b>${x.path && x.path.length ? `<div class="how">from ${x.path.map(p => esc(p.n)).join(', from ')} · ${esc(x.end)}</div>` : R.herb && x.near ? '<div class="how">Can also breed</div>' : ''}</div><span class="lab">${x.path && x.path.length ? 'Egg move' : esc(x.how)}</span></a>`;
+  const head = !R.list.length ? '' : R.herb ? 'Knows it' : R.steps ? `Chain · ${R.steps + 1} steps` : 'Parents';
+  box.innerHTML = `<div class="txt sm mut" style="padding-top:12px">Egg move for <b style="color:var(--ink)">${esc(T.n)}</b> · ${esc(vgName(vgId))}${gl ? `<br>Egg groups: ${esc(gl)}` : ''}</div>
+  ${!R.tg.size && !R.herb ? '<div class="empty">Can’t breed</div>' : !R.list.length ? `<div class="empty">No parent in ${esc(vgName(vgId))}</div>` : `<div class="gg">${head} <small>${R.list.length}</small></div><p class="fnote" style="margin-bottom:8px">${rule}</p>
+  ${R.list.slice(0, CAP).map(row).join('')}${R.list.length > CAP ? `<div class="txt mut sm">+${R.list.length - CAP} more</div>` : ''}`}`;
 }
 
 /* ---------- compare ---------- */

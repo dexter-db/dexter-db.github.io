@@ -69,6 +69,11 @@ docs/
   that do), they fall back to `learn.json`, which only knows generations, so
   the learn-method chips are hidden. `listPokemon` waits for the file before
   it draws.
+- **Egg move parents** (`openEgg`, `eggParents`) use the same per-game learn
+  file plus `breed.json`. The rules they apply are written above
+  `eggParents`. Two things PokéAPI can't tell them: egg groups are today's
+  (a few species changed group between games), and whether a move can be
+  Sketched.
 - **Saved on the device** (`localStorage`, prefix `pdex.`): `vg` (chosen game),
   `pl` / `ml` / `il` (list filters, sort and sort direction), `fold` (which
   filter groups are collapsed, per sheet), `ptab` (the open tab on Pokémon pages), `lvl`

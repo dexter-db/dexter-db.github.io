@@ -31,7 +31,8 @@ an app you can install on your home screen.
     and alternate forms (regional, Mega, Gigantamax and more).
   - **Locations and Pokédex entries** for every game.
   - **Moves** by level-up, TM/HM/TR, egg and tutor, for any game the Pokémon
-    appears in.
+    appears in. *Breed* beside an egg move lists the parents that can pass it
+    on in that game, with the shortest chain when no parent learns it directly.
 - **Pick your game**, from Red/Blue to Legends: Z-A and Pokémon Champions.
   Moves, locations, held items and type matchups follow your choice, and
   every list, search and type page shows only what is in that game. Values

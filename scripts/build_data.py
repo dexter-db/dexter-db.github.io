@@ -14,6 +14,7 @@ and writes compact JSON shards and sprite sheets into the site folder:
     site/data/l<game>.json  one game's move -> Pokémon that learn it, and how
     site/data/avail.json    which Pokémon can be found in / exist in each game
     site/data/hm.json       each game's HMs (for the team builder's HM check)
+    site/data/breed.json    egg groups and gender rate per species (for egg move parents)
     site/data/items.json    every item: description, effect, cost, TM moves, holders
     site/data/p<N>.json     full details, 16 species per shard
     site/data/files.json    list of all data/img files (offline download)
@@ -708,6 +709,12 @@ for key, col in (('lg', 'is_legendary'), ('my', 'is_mythical'), ('bb', 'is_baby'
     avail[key] = runs(sid for sid, s in species.items() if s[col] == '1')  # species ids
 dump('avail', avail)
 dump('hm', {vg: sorted(v) for vg, v in sorted(hms.items())})
+# For working out who can pass an egg move on: g: {egg group: name}, s: {species: [[egg groups], gender rate]}
+# (gender rate: eighths that are female; -1 is genderless). Groups 13 and 15 are Ditto and "can't breed".
+breed_s = collections.defaultdict(list)
+for r in rows('pokemon_egg_groups'):
+    breed_s[int(r['species_id'])].append(int(r['egg_group_id']))
+dump('breed', {'g': egg_names, 's': {sid: [sorted(breed_s[sid]), int(species[sid]['gender_rate'])] for sid in sorted(breed_s) if sid in species}})
 dump('items', items_file)
 # Descriptions as each game worded them, fetched only when a game is picked: m / a: {id: [[game order, text], ...]}
 # (left out when there is only the one wording, which moves.json and meta.json already carry), cut: {move: [games]}.
