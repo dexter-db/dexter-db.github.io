@@ -1,7 +1,8 @@
 // Dexter offline cache. scripts/build_data.py rewrites V on every data build.
-const V = 'dexter-f5-8ad6465-d7b009d';
+const V = 'dexter-f7-8ad6465-d7b009d-3ab26d9';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
-  'data/index.json', 'data/meta.json', 'data/moves.json', 'data/chains.json', 'data/avail.json', 'data/hm.json', 'data/items.json', 'data/text.json'];
+  'data/index.json', 'data/meta.json', 'data/moves.json', 'data/chains.json', 'data/avail.json', 'data/hm.json', 'data/items.json', 'data/text.json',
+  ...[400, 500, 600, 700].map(w => `fonts/barlow-${w}.woff2`), ...[500, 600, 700].map(w => `fonts/barlow-condensed-${w}.woff2`)];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
@@ -12,8 +13,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  const font = /(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
-  if (url.origin !== self.location.origin && !font) return;
+  if (url.origin !== self.location.origin) return;
   // The page itself, and anything the app asks for with cache: 'reload' (its Update and Reset
   // buttons): network first so updates arrive, cache when offline.
   const page = req.mode === 'navigate';
@@ -26,7 +26,7 @@ self.addEventListener('fetch', e => {
   }
   // Data, sprites and fonts: cache first, then network (and keep a copy).
   e.respondWith(caches.match(req, {ignoreSearch: true}).then(hit => hit || fetch(req).then(r => {
-    if (r.ok || r.type === 'opaque') { const c = r.clone(); caches.open(V).then(x => x.put(req, c)); }
+    if (r.ok) { const c = r.clone(); caches.open(V).then(x => x.put(req, c)); }
     return r;
   })));
 });

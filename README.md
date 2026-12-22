@@ -19,8 +19,8 @@ an app you can install on your home screen.
   from search are saved as recent searches on your device.
 - **A full page for every Pokémon**, with a tab for each topic (tap a tab or
   swipe left and right):
-  - **Basics:** sprites (tap the picture for the shiny one), names in other languages, national
-    and regional dex numbers, gender ratio, height, weight, capture rate, egg
+  - **Basics:** sprites (tap the picture for the shiny one), national
+    number and the chosen game's own dex number, gender ratio, height, weight, capture rate, egg
     groups and cycles, growth rate, EV yield and wild held items.
   - **Abilities**, including hidden ones.
   - **Base stats** with their total, and the lowest and highest real stats
@@ -41,7 +41,13 @@ an app you can install on your home screen.
   *All games* to browse everything.
 - **Browse and filter:** open *Filters* on the Pokémon list to narrow it by one
   or two types, generation, evolution stage, legendary status and forms, then
-  sort by any stat. Moves filter by type, category and generation, and every
+  sort by any stat. The same sheet finds Pokémon by what they can do: up to
+  four moves they learn (all or any, and with a game picked, by level-up, TM,
+  egg or tutor), an ability, minimum base stats, and the types they resist,
+  are immune to or are weak to. *Filter* on a move or ability page starts
+  the list from that move or ability. Moves filter by type, category, generation, flags (contact, sound,
+  punch, slicing and more) and effect (priority, multi-hit, drain, recoil,
+  flinch, high crit), and every
   ability lists the Pokémon that have it.
 - **Items:** every item with its icon, in-game description, effect, cost and
   Fling power. A TM, HM or TR lists the move it teaches in each game, an
@@ -66,7 +72,7 @@ an app you can install on your home screen.
 - **Type calculator:** pick one or two types to see weaknesses, resistances,
   immunities, offensive coverage, and which Pokémon have that typing.
 - **Installable and offline:** add it to your home screen, then open the menu
-  (the blue circle) and tap *Save everything for offline* (about 24 MB) to use
+  (the blue circle) and tap *Save everything for offline* (about 26 MB) to use
   any page with no signal. *Update now* in the same menu fetches the newest
   version.
 - **Private:** no accounts, tracking, ads or cookies. Your settings and search
@@ -83,7 +89,7 @@ an app you can install on your home screen.
 
 ## Where the data comes from
 
-All Pokémon data and sprites come from [PokéAPI](https://pokeapi.co), a free,
+Nearly all Pokémon data, and every sprite, comes from [PokéAPI](https://pokeapi.co), a free,
 open, community-maintained database. Dexter doesn't scrape any website, and it
 doesn't call PokéAPI's servers while you use it. A build script downloads
 PokéAPI's published data from GitHub, converts it into compact files, and the
@@ -94,6 +100,10 @@ PokeAPI/pokeapi (CSV database) ─┐
                                 ├─ scripts/build_data.py ─→ site/data/*.json, site/img/*.png ─→ GitHub Pages
 PokeAPI/sprites (PNG sprites) ──┘
 ```
+
+One thing comes from elsewhere: move flags (contact, sound, slicing and so on)
+are read from [Pokémon Showdown](https://github.com/smogon/pokemon-showdown)'s
+open move table in the same build, because PokéAPI's stop at Sword / Shield.
 
 **It updates itself.** Every Monday a GitHub Action checks whether PokéAPI has
 changed. If it has, the action rebuilds the data, commits it and redeploys the
@@ -109,8 +119,9 @@ and how to report data errors.
 | Path | What it is |
 |---|---|
 | `site/` | The website, exactly as deployed. `index.html` is the whole app. |
+| `site/fonts/` | The Barlow typeface (Latin subset), so the app loads nothing from other sites. |
 | `site/data/`, `site/img/` | Generated Pokémon data and sprite sheets. Don't edit these by hand. |
-| `scripts/fetch_sources.sh` | Downloads the parts of PokéAPI the build needs. |
+| `scripts/fetch_sources.sh` | Downloads the parts of PokéAPI (and Pokémon Showdown's move table) the build needs. |
 | `scripts/build_data.py` | Builds `site/data` and `site/img` from them. |
 | `.github/workflows/` | `deploy.yml` publishes `site/` to GitHub Pages; `update-data.yml` handles the weekly data refresh. |
 | `docs/` | [Working with PokéAPI](docs/POKEAPI.md) and [Development](docs/DEVELOPMENT.md). |
@@ -153,6 +164,8 @@ works too: upload the contents of `site/`.
 - **The Pokémon data** in `site/data/` is derived from PokéAPI and is
   redistributed under PokéAPI's BSD-style license. That license's notice is
   reproduced in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Move flags** in `site/data/moves.json` are derived from Pokémon Showdown,
+  which is MIT-licensed. Its notice is in the same file.
 - **The sprites** in `site/img/` come from PokéAPI's sprite repository. That
   repository is released under CC0, but it states that the images are
   copyright The Pokémon Company.
@@ -170,7 +183,9 @@ taken down promptly.
 - [PokéAPI](https://pokeapi.co) and its contributors, for the data and sprites
   behind every page. If Dexter is useful to you, consider supporting PokéAPI
   (see <https://pokeapi.co>).
+- [Pokémon Showdown](https://pokemonshowdown.com) and its contributors, for
+  the move flags.
 - [Serebii.net](https://www.serebii.net), whose Pokédex pages inspired the
   set of sections on each Pokémon page. No Serebii content is used.
 - [Barlow](https://github.com/jpt/barlow) by Jeremy Tribby, the typeface,
-  served by Google Fonts.
+  served from `site/fonts/`.

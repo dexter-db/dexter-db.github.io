@@ -30,12 +30,13 @@ Why it works this way:
 |---|---|---|
 | [PokeAPI/pokeapi](https://github.com/PokeAPI/pokeapi) | `data/v2/csv/*.csv`, the full database as CSV files (~60 MB) | Sparse, shallow clone |
 | [PokeAPI/sprites](https://github.com/PokeAPI/sprites) | `sprites/pokemon/*.png` and `sprites/pokemon/shiny/*.png`, the 96×96 game sprites, and `sprites/items/*.png`, the item icons | Sparse, shallow, blob-filtered clone (the full repository is several GB) |
+| [smogon/pokemon-showdown](https://github.com/smogon/pokemon-showdown) | `data/moves.ts`, for move flags and effect filters only (see below) | Sparse, shallow, blob-filtered clone |
 
-`scripts/fetch_sources.sh` makes both clones. The build records the exact
+`scripts/fetch_sources.sh` makes the clones. The build records the exact
 commit it used from each repository in `site/data/meta.json`:
 
 ```json
-"src": {"pokeapi": "de6760b…", "sprites": "c0542f7…", "built": "2026-11-29"}
+"src": {"pokeapi": "de6760b…", "sprites": "c0542f7…", "showdown": "74a9e01…", "built": "2026-11-29"}
 ```
 
 ### CSV tables used
@@ -49,7 +50,7 @@ commit it used from each repository in `site/data/meta.json`:
 `move_effect_prose`, `move_flavor_text`, `move_meta`, `move_names`,
 `move_target_prose`, `moves`, `pokedex_prose`, `pokemon`, `pokemon_abilities`,
 `pokemon_abilities_past`,
-`pokemon_dex_numbers`, `pokemon_egg_groups`, `pokemon_evolution`,
+`pokedex_version_groups`, `pokemon_dex_numbers`, `pokemon_egg_groups`, `pokemon_evolution`,
 `pokemon_form_names`, `pokemon_forms`, `pokemon_items`,
 `pokemon_move_method_prose`, `pokemon_moves`, `pokemon_species`,
 `pokemon_species_flavor_text`, `pokemon_species_names`, `pokemon_stats`,
@@ -57,25 +58,39 @@ commit it used from each repository in `site/data/meta.json`:
 `type_efficacy_past`, `type_names`, `version_groups`, `version_names`,
 `versions`.
 
+### Move flags come from Pokémon Showdown
+
+PokéAPI's `move_flag_map` and `move_meta` tables have nothing for Legends:
+Arceus or Generation IX moves, and no slicing or wind flag at all. So the
+build reads each move's flags, and whether it hits several times, drains,
+has recoil, can flinch or has a raised critical-hit rate, from Showdown's
+`data/moves.ts` (`FLAGS` and `FX` in `build_data.py`). Moves are matched by
+name, then by number. These are the newest games' values: a flag that was
+different in an older game isn't recorded. The build stops if the file can't
+be read the way it expects, so a format change there fails loudly like one in
+PokéAPI would. Showdown changes almost daily, so the weekly job doesn't watch
+it: its move table is picked up whenever a build runs.
+
 Text comes from the English rows (`local_language_id` 9). Names in other
 languages come from `pokemon_species_names`.
 
 ## What the build produces
 
-`scripts/build_data.py` turns about 75 MB of CSVs and sprites into about 24 MB of
+`scripts/build_data.py` turns about 75 MB of CSVs and sprites into about 26 MB of
 files the app loads as needed:
 
 | File | Contents | When the app loads it |
 |---|---|---|
 | `data/index.json` | Every Pokémon and form: number, name, types, base stats, abilities, sprite position | On start (lists, search) |
-| `data/meta.json` | Types, games, type chart (with older-generation exceptions), abilities, source commits | On start |
-| `data/moves.json` | Every move: type, category, power, accuracy, PP, priority, effect | On start |
+| `data/meta.json` | Types, games, each game's regional dexes (`dx`), type chart (with older-generation exceptions), abilities, source commits | On start |
+| `data/moves.json` | Every move: type, category, power, accuracy, PP, priority, effect, flags (`fl`) and effect filters (`k`), both as bit sets | On start |
 | `data/chains.json` | Evolution trees with conditions written out ("Use Thunder Stone") | On start |
 | `data/p<N>.json` | Full details for 16 species and their forms: Pokédex entries, moves per game, encounters per version, held items, and more | When you open one of those Pokémon |
 | `data/avail.json` | For each game version, the Pokémon with a recorded encounter (and which of those are only gifts or trades); for each game, the Pokémon that exist in it; legendary, mythical and baby species | On start (list filters) |
 | `data/hm.json` | Each game's HMs and the moves they teach | On start (team builder) |
 | `data/items.json` | Every item: category, first generation, the Gen III to VII games it is in, cost, newest in-game description, effect, Fling power, the move a TM teaches in each game, wild holders per game, and the Pokémon it evolves | In the background after start (Items tab, search) |
 | `data/learn.json` | For each move, which Pokémon learn it and in which generations | When you open a move |
+| `data/l<game>.json` | One game's learn index: for each move, the Pokémon that learn it there and how (level-up, egg, tutor, machine and so on), packed as runs of rows in `index.json`. The format is described where `build_data.py` writes it | When a move filter is used on the Pokémon list with that game picked |
 | `data/files.json` | List of every data and image file | For "Save everything for offline" |
 | `img/n<N>.png`, `img/s<N>.png` | Sprite sheets, 100 sprites each (normal / shiny) | As sprites appear on screen |
 | `img/i<N>.png` | Item icon sheets, 400 icons each on 64 px cells; items with the same picture share a cell | As icons appear on screen |
@@ -149,6 +164,8 @@ the app.
 
 ## License obligations
 
+- **Pokémon Showdown data:** MIT. Its copyright and permission notice are in
+  [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 - **PokéAPI data:** under PokéAPI's BSD-style license, Dexter keeps
   PokéAPI's copyright notice, conditions and disclaimer in
   [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md), and doesn't use

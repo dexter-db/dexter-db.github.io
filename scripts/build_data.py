@@ -3,6 +3,7 @@
 
 Reads the CSV database from a checkout of https://github.com/PokeAPI/pokeapi
 (data/v2/csv) and the sprite PNGs from https://github.com/PokeAPI/sprites,
+plus move flags from https://github.com/smogon/pokemon-showdown (data/moves.ts),
 and writes compact JSON shards and sprite sheets into the site folder:
 
     site/data/index.json    one row per Pokémon/form, for lists and search
@@ -10,6 +11,7 @@ and writes compact JSON shards and sprite sheets into the site folder:
     site/data/moves.json    every move
     site/data/chains.json   evolution chains with readable conditions
     site/data/learn.json    move -> Pokémon that learn it (by generation)
+    site/data/l<game>.json  one game's move -> Pokémon that learn it, and how
     site/data/avail.json    which Pokémon can be found in / exist in each game
     site/data/hm.json       each game's HMs (for the team builder's HM check)
     site/data/items.json    every item: description, effect, cost, TM moves, holders
@@ -23,6 +25,9 @@ new data. Usage:
 
     python scripts/build_data.py --pokeapi .sources/pokeapi \
         --sprites .sources/sprites --out site
+
+Pokémon Showdown is looked for next to the PokéAPI checkout (.sources/showdown)
+unless --showdown says otherwise.
 """
 import argparse, csv, datetime, glob, hashlib, json, os, re, subprocess, collections
 from PIL import Image
@@ -30,18 +35,20 @@ from PIL import Image
 ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
 ap.add_argument('--pokeapi', required=True, help='checkout of PokeAPI/pokeapi')
 ap.add_argument('--sprites', required=True, help='checkout of PokeAPI/sprites')
+ap.add_argument('--showdown', help='checkout of smogon/pokemon-showdown (default: "showdown" beside --pokeapi)')
 ap.add_argument('--out', default='site', help='site folder to write into')
 args = ap.parse_args()
 
 CSV = os.path.join(args.pokeapi, 'data', 'v2', 'csv') + '/'
 SPR = os.path.join(args.sprites, 'sprites', 'pokemon') + '/'
 ISPR = os.path.join(args.sprites, 'sprites', 'items') + '/'
+SHOWDOWN = args.showdown or os.path.join(os.path.dirname(os.path.abspath(args.pokeapi)), 'showdown')
 OUT = args.out.rstrip('/') + '/'
 os.makedirs(OUT + 'data', exist_ok=True)
 os.makedirs(OUT + 'img', exist_ok=True)
 # Bump when the shape of the data files changes, so installed copies of the
 # app drop their cached data even if PokéAPI itself hasn't changed.
-FORMAT = 5
+FORMAT = 7
 for old in glob.glob(OUT + 'data/*.json') + glob.glob(OUT + 'img/*.png'):
     os.remove(old)  # start clean so no stale shards or sheets are left behind
 
@@ -50,7 +57,7 @@ def git_sha(path):
         return subprocess.check_output(['git', '-C', path, 'rev-parse', 'HEAD'], text=True).strip()
     except Exception:
         return 'unknown'
-SRC = {'pokeapi': git_sha(args.pokeapi), 'sprites': git_sha(args.sprites),
+SRC = {'pokeapi': git_sha(args.pokeapi), 'sprites': git_sha(args.sprites), 'showdown': git_sha(SHOWDOWN),
        'built': datetime.date.today().isoformat()}
 
 def rows(name):
@@ -179,6 +186,11 @@ for r in rows('pokemon_abilities_past'):
 eggs = collections.defaultdict(list)
 for r in rows('pokemon_egg_groups'):
     eggs[int(r['species_id'])].append(egg_names.get(int(r['egg_group_id'])))
+# Which regional dexes each game uses, by the same names as a species' dx list: {game: [dex name, ...]}
+vg_dex = collections.defaultdict(list)
+for r in rows('pokedex_version_groups'):
+    if int(r['pokedex_id']) != 1:
+        vg_dex[int(r['version_group_id'])].append(dex_names.get(int(r['pokedex_id']), r['pokedex_id']))
 dexnum = collections.defaultdict(list)
 for r in rows('pokemon_dex_numbers'):
     d = int(r['pokedex_id'])
@@ -257,12 +269,46 @@ def text_runs(by_vg, skip=None):
             out.append([vg_ord[vg], t])
     return out
 
+# ---------- move flags (Pokémon Showdown) ----------
+# PokéAPI's own flags stop at Sword / Shield and have no slicing or wind flag, so these come from
+# Showdown's move table. They are the newest games' values; older differences aren't recorded.
+# FLAGS and FX give the bit order of a move's `fl` and `k` fields; the app's MFLAG / MFX lists match it.
+FLAGS = ['contact', 'sound', 'punch', 'bite', 'pulse', 'bullet', 'slicing', 'wind', 'powder', 'dance', 'charge',
+         'recharge', 'defrost', 'bypasssub', 'protect', 'reflectable', 'snatch', 'mirror', 'gravity', 'heal']
+FX = [('multi', r'^\t\tmultihit: '), ('drain', r'^\t\tdrain: \['), ('recoil', r'^\t\t(recoil: \[|mindBlownRecoil: true)'),
+      ('flinch', r"volatileStatus: 'flinch'"), ('crit', r'^\t\t(critRatio: [2-9]|willCrit: true)')]
+def sd_key(s):
+    return re.sub(r'[^a-z0-9]', '', s.lower())
+sd_moves, sd_num = {}, {}
+with open(os.path.join(SHOWDOWN, 'data', 'moves.ts'), encoding='utf-8') as f:
+    for key, body in re.findall(r'^\t"?(\w+)"?: \{\n(.*?)^\t\},?$', f.read(), re.S | re.M):
+        fl = re.search(r'^\t\tflags: \{(.*?)\}', body, re.M | re.S)
+        num = re.search(r'^\t\tnum: (-?\d+)', body, re.M)
+        if not fl or not num:
+            raise SystemExit(f'Showdown moves.ts: could not read "{key}" (has its format changed?)')
+        have = set(re.findall(r'(\w+): 1', fl.group(1)))
+        v = [sum(1 << i for i, n in enumerate(FLAGS) if n in have),
+             sum(1 << i for i, (_, rx) in enumerate(FX) if re.search(rx, body, re.M))]
+        sd_moves[key] = v
+        sd_num.setdefault(int(num.group(1)), v)
+# Goes into the offline cache name: it changes when a flag does, not on every Showdown commit.
+sd_hash = hashlib.sha1(json.dumps(sd_moves, sort_keys=True).encode()).hexdigest()[:7]
+def sd_move(mid, identifier):
+    """A move's [flags, effects] from Showdown: by name ("breakneck-blitz--special" is "breakneckblitz"), else by number."""
+    return sd_moves.get(sd_key(identifier.split('--')[0])) or sd_num.get(mid)
+# A changed file format should stop the build, not quietly drop the flags.
+for name, field, bit in (('tackle', 0, 'contact'), ('boomburst', 0, 'sound'), ('aquacutter', 0, 'slicing'),
+                         ('bulletseed', 1, 'multi'), ('gigadrain', 1, 'drain')):
+    names_ = FLAGS if field == 0 else [n for n, _ in FX]
+    if not sd_moves.get(name, [0, 0])[field] & (1 << names_.index(bit)):
+        raise SystemExit(f'Showdown moves.ts: expected {name} to be marked "{bit}"')
+
 def fill_effect(t, chance):
     t = t.replace('$effect_chance', str(chance or ''))
     t = re.sub(r'\[([^\]]*)\]\{[^}]*:([^}]*)\}', lambda m: m.group(1) or m.group(2).replace('-', ' ').title(), t)
     return t
 
-moves_out = []
+moves_out, no_flags = [], []
 for r in rows('moves'):
     mid = int(r['id'])
     if mid >= 10000:
@@ -292,6 +338,12 @@ for r in rows('moves'):
             hist.append([vg_ord[int(c['changed_in_version_group_id'])], d])
     if hist:
         mo['h'] = hist
+    sd = sd_move(mid, r['identifier'])
+    if sd is None:
+        no_flags.append(r['identifier'])
+    else:
+        if sd[0]: mo['fl'] = sd[0]
+        if sd[1]: mo['k'] = sd[1]
     if I(r['effect_id']) in eff_notes:
         mo['x'] = [[o, fill_effect(clean(t), None)] for o, t in sorted(eff_notes[I(r['effect_id'])])]
     moves_out.append(mo)
@@ -645,12 +697,11 @@ effp = [[int(r['damage_type_id']), int(r['target_type_id']), int(r['damage_facto
 
 meta_out = {'types': {k: v for k, v in type_names.items() if k <= 18}, 'vgs': vgs, 'vers': ver_out,
             'methods': {k: v for k, v in method_names.items()}, 'eff': eff, 'effp': effp,
-            'src': SRC, 'abil': abil_out, 'exp': {growth_names[int(r['growth_rate_id'])]: int(r['experience']) for r in rows('experience') if r['level'] == '100'}, 'shard': SH, 'per': PER}
+            'src': SRC, 'dx': vg_dex, 'abil': abil_out, 'exp': {growth_names[int(r['growth_rate_id'])]: int(r['experience']) for r in rows('experience') if r['level'] == '100'}, 'shard': SH, 'per': PER}
 def dump(name, obj):
     with open(f'{OUT}data/{name}.json', 'w') as f:
         json.dump(obj, f, separators=(',', ':'), ensure_ascii=False)
 dump('index', index)
-dump('meta', meta_out)
 dump('moves', moves_out)
 dump('chains', chains_out)
 for key, col in (('lg', 'is_legendary'), ('my', 'is_mythical'), ('bb', 'is_baby')):
@@ -666,6 +717,38 @@ txt_a = {a['i']: text_runs(aflav_all.get(a['i'], {})) for a in abil_out}
 dump('text', {'m': {k: v for k, v in txt_m.items() if len(v) > 1}, 'a': {k: v for k, v in txt_a.items() if len(v) > 1},
               'cut': {m: sorted(v) for m, v in move_cut.items() if m in keep_ids}})
 dump('learn', {m: [[p, g] for p, g in d.items()] for m, d in learn.items()})
+# One file per game: who learns each move there, and how. {move: [methods, [gap, extra, gap, extra, ...], ...]}.
+# `methods` is a bit set of learn methods (bit = method id - 1: 1 level-up, 2 egg, 4 tutor, 8 machine, ...).
+# The list after it is the Pokémon with exactly those methods, as positions in index.json packed into runs:
+# `gap` rows are skipped since the previous run ended, then 1 + `extra` rows in a row learn the move.
+row_of = {e['i']: k for k, e in enumerate(index)}
+by_game = collections.defaultdict(lambda: collections.defaultdict(dict))
+for pid, d in pmoves.items():
+    if pid in row_of:
+        for vg, es in d.items():
+            for e in es:
+                if e[0] in keep_ids:
+                    by_game[vg][e[0]][row_of[pid]] = by_game[vg][e[0]].get(row_of[pid], 0) | (1 << (e[1] - 1))
+def gap_runs(nums):
+    out, prev, s, k = [], -1, sorted(nums), 0
+    while k < len(s):
+        j = k
+        while j + 1 < len(s) and s[j + 1] == s[j] + 1:
+            j += 1
+        out += [s[k] - prev - 1, j - k]
+        prev, k = s[j], j + 1
+    return out
+for g in vgs:
+    out = {}
+    for mid, who in sorted(by_game.get(g['i'], {}).items()):
+        by_bits = collections.defaultdict(list)
+        for row, bits in who.items():
+            by_bits[bits].append(row)
+        out[mid] = [x for bits, rs in sorted(by_bits.items()) for x in (bits, gap_runs(rs))]
+    if out:
+        dump(f"l{g['i']}", out)
+        meta_out.setdefault('lg', []).append(g['i'])  # games that have a learn index
+dump('meta', meta_out)
 # list of every data/img file, for the app's "save everything for offline" button
 files = sorted(glob.glob('data/*.json', root_dir=OUT)) + sorted(glob.glob('img/*.png', root_dir=OUT))
 dump('files', [f for f in files if f != 'data/files.json'])
@@ -674,7 +757,9 @@ dump('files', [f for f in files if f != 'data/files.json'])
 sw = OUT + 'sw.js'
 if os.path.exists(sw):
     t = open(sw, encoding='utf-8').read()
-    t = re.sub(r"const V = '[^']*';", f"const V = 'dexter-f{FORMAT}-{SRC['pokeapi'][:7]}-{SRC['sprites'][:7]}';", t)
+    t = re.sub(r"const V = '[^']*';", f"const V = 'dexter-f{FORMAT}-{SRC['pokeapi'][:7]}-{SRC['sprites'][:7]}-{sd_hash}';", t)
     open(sw, 'w', encoding='utf-8').write(t)
 
+if no_flags:
+    print('moves Showdown does not have (no flags):', ', '.join(no_flags))
 print('pokemon', len(index), 'sprites', k, 'moves', len(moves_out), 'abil', len(abil_out), 'items', len(items_out), 'icons', len(icon_paths), 'shards', len(shards))
