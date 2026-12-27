@@ -84,6 +84,12 @@ an app you can install on your home screen.
   accuracy and evasion stages sit beside the other stat stages. Each side's card
   shows its stats as they stand in battle, with each stage's multiplier, and a move that changes stats
   (Swords Dance, Close Combat, Screech) says so under its result. It follows the rules of the game picked.
+- **Catch calculator:** pick a wild Pokémon, its level, HP and status, and see the
+  chance each Poké Ball in the picked game has of catching it, and how many balls that takes on average.
+  It follows each generation's own capture rules, from Red and Blue to Scarlet and Violet, including
+  the balls that depend on the turn, the place or your own Pokémon, critical captures, and the
+  catch rates and ball bonuses that changed between games. The capture rules are written from the
+  [pret](https://github.com/pret) disassemblies and [The Cave of Dragonflies](https://www.dragonflycave.com/mechanics/)' write-ups.
 - **Type calculator:** pick one or two types to see weaknesses, resistances,
   immunities, offensive coverage, and which Pokémon have that typing.
 - **Installable and offline:** add it to your home screen, then open the menu

@@ -11,7 +11,9 @@ cd site
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000>. It has to be served over HTTP, because
+Then open <http://localhost:8000>. `scripts/dev_server.py` does the same on port 8137 but sends the page and
+the manifest out named "dexter-dev", so a copy installed from it sits beside the real app under its own name;
+the files in `site/` aren't changed. It has to be served over HTTP, because
 browsers block `fetch()` of the data files from `file://`. The service worker
 registers on `localhost` too, so offline behaviour can be tested locally. To
 see code changes, reload with the cache bypassed, or unregister the worker in
@@ -31,7 +33,9 @@ site/                     ← everything that is published
 scripts/
   fetch_sources.sh        ← downloads PokéAPI's CSVs and sprites, and Showdown's move table, into .sources/
   build_data.py           ← turns them into site/data and site/img
+  dev_server.py           ← serves site/ for development as "dexter-dev"
   check_calc.mjs          ← checks the built data against the damage calculator's names
+  check_catch.mjs         ← checks the catch calculator's sums against worked results
   requirements.txt        ← Pillow
 docs/
 .github/workflows/
@@ -42,7 +46,7 @@ docs/
 ## How the app works
 
 - **Routing** uses plain hash names so links can be bookmarked and shared:
-  `#pokemon`, `#moves`, `#abilities`, `#items`, `#types`, `#teams`, `#calc`, `#compare`, `#p179` (Pokémon by PokéAPI id;
+  `#pokemon`, `#moves`, `#abilities`, `#items`, `#types`, `#teams`, `#calc`, `#catch`, `#compare`, `#p179` (Pokémon by PokéAPI id;
   forms use ids above 10000, e.g. `#p10100`), `#m85` (move), `#a9` (ability) and `#i211` (item).
 - **Startup** loads `index.json`, `meta.json`, `moves.json`, `chains.json`,
   `avail.json` and `hm.json`. The last two only feed the game filters and the
@@ -113,6 +117,26 @@ docs/
   `sch` in `moves.json`: Showdown's `boosts`, `self`, `selfBoost` and
   `secondary`, per generation; changes Showdown makes in code, such as Curse
   or Belly Drum, aren't read). The note is information only.
+- **Catch calculator** (`#catch`, `showCatch`) needs no library: `catchBalls`
+  holds each generation's capture routine and returns the chance for every
+  ball in the picked game (`ballsIn`). The rules, their sources and what is
+  left out are written above it. A species' catch rate comes from its detail
+  shard; the handful that were different in older games are in `crAt`.
+  Each ball's row carries its working as lines of label, value and note
+  (`L`), which the Breakdown shows for the ball tapped, under the
+  generation's formula in MathML (`formula` in `showCatch`).
+  The wild Pokémon's HP is worked out from its level with middling IVs,
+  unless **Exact HP** is on and the two numbers are typed in. `throwsOf`
+  turns a ball's chance into the average number of throws and the throws
+  needed for a 50%, 90% and 99% chance of a catch; the Timer and Quick Balls
+  are followed turn by turn, since their chance changes with each throw.
+  A wild encounter under **Locations** on a Pokémon's page is a link here
+  (`data-ct` and its neighbours, read by one click listener) that fills in
+  the level and the place: fishing, surfing, a cave, dark grass. The
+  settings are kept as `pdex.ct`. `scripts/check_catch.mjs` runs the code
+  between the `catch:begin` and `catch:end` markers against results worked
+  out by hand, so run it after changing a rule. Games that catch another way
+  are listed in `NOCATCH`.
 - **The bottom bar** has four tabs; Data and Tools are groups whose pages
   open in a list above them (`markNav`). A group shows the name and icon of
   the page being viewed when it is one of its own.
