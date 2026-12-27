@@ -1,5 +1,5 @@
 // Dexter offline cache. scripts/build_data.py rewrites V on every data build.
-const V = 'dexter-f9-8ad6465-d7b009d-1861354';
+const V = 'dexter-f9-8ad6465-d7b009d-107830a';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'data/index.json', 'data/meta.json', 'data/moves.json', 'data/chains.json', 'data/avail.json', 'data/hm.json', 'data/items.json', 'data/text.json',
   ...[400, 500, 600, 700].map(w => `fonts/barlow-${w}.woff2`), ...[500, 600, 700].map(w => `fonts/barlow-condensed-${w}.woff2`)];

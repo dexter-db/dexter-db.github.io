@@ -322,8 +322,52 @@ sd_crit = {}
 for key, now in crit_gen[9].items():
     old = {g: crit_gen[g][key] for g in range(1, 9) if crit_gen[g].get(key, now) != now}
     if now != 1 or old: sd_crit[key] = [now, old]
+# Stat stages a move changes, per generation, read the same way. Showdown writes them in four places:
+# `boosts` (the move's own effect: on the user when its target is the user or its side, else on the target),
+# `self.boosts` and `selfBoost.boosts` (on the user, after the move), and `secondary` / `secondaries` (a chance,
+# on the target, or on the user when inside `self`). Changes made in code (Curse, Belly Drum, Growth in sun,
+# Acupressure ...) aren't read.
+# sd_stat: {move: [effects in the newest games, {generation: effects where they differ}]};
+# an effect is [0 user | 1 target, chance %, {stat: stages}] with a trailing 1 when it is a secondary effect.
+SC_KEYS = ('boosts', 'self', 'selfBoost', 'secondary', 'secondaries', 'target')
+def sc_parts(body):
+    """The raw text of each of a move's top-level properties that bear on stat changes (only those present)."""
+    out = {}
+    for k in SC_KEYS:
+        m = re.search(r'^\t\t%s: (?:\{\n(.*?)^\t\t\}|\[\n(.*?)^\t\t\]|([^\n{\[]*)),?$' % k, body, re.M | re.S)
+        if m: out[k] = next(x for x in m.groups() if x is not None)
+    return out
+def sc_boosts(txt):
+    return {k: int(v) for k, v in re.findall(r'(\w+): (-?\d+)', txt)}
+def sc_effects(parts):
+    out = []
+    if parts.get('boosts', '').strip() and 'null' not in parts['boosts']:
+        to_user = re.search(r'"(self|allySide|allies|adjacentAllyOrSelf|adjacentAlly)"', parts.get('target', ''))
+        out.append([0 if to_user else 1, 100, sc_boosts(parts['boosts'])])
+    for k in ('self', 'selfBoost'):
+        m = re.search(r'^\t\t\tboosts: \{(.*?)\}', parts.get(k, ''), re.M | re.S)
+        if m: out.append([0, 100, sc_boosts(m.group(1))])
+    for txt in (parts.get('secondary', ''), parts.get('secondaries', '')):
+        for ch, own_side, b in re.findall(r'chance: (\d+),\s*(self: \{\s*)?boosts: \{(.*?)\}', txt, re.S):
+            out.append([0 if own_side else 1, int(ch), sc_boosts(b), 1])
+    return [e for e in out if e[2]]
+sc_gen = {}
+def sc_read(path, base):
+    cur = {k: dict(v) for k, v in base.items()}
+    with open(path, encoding='utf-8') as f:
+        for key, body in re.findall(r'^\t"?(\w+)"?: \{\n(.*?)^\t\},?$', f.read(), re.S | re.M):
+            cur.setdefault(key, {}).update(sc_parts(body))
+    return cur
+sc_gen[9] = sc_read(os.path.join(SHOWDOWN, 'data', 'moves.ts'), {})
+for g in range(8, 0, -1):
+    sc_gen[g] = sc_read(os.path.join(SHOWDOWN, 'data', 'mods', f'gen{g}', 'moves.ts'), sc_gen[g + 1])
+sd_stat = {}
+for key in sc_gen[9]:
+    now = sc_effects(sc_gen[9][key])
+    old = {g: e for g in range(1, 9) for e in [sc_effects(sc_gen[g].get(key, {}))] if e != now}
+    if now or old: sd_stat[key] = [now, old]
 # Goes into the offline cache name: it changes when a flag does, not on every Showdown commit.
-sd_hash = hashlib.sha1(json.dumps([sd_moves, sd_crit], sort_keys=True).encode()).hexdigest()[:7]
+sd_hash = hashlib.sha1(json.dumps([sd_moves, sd_crit, sd_stat], sort_keys=True).encode()).hexdigest()[:7]
 def sd_move(mid, identifier):
     """A move's [flags, effects] from Showdown: by name ("breakneck-blitz--special" is "breakneckblitz"), else by number."""
     return sd_moves.get(sd_key(identifier.split('--')[0])) or sd_num.get(mid)
@@ -379,6 +423,11 @@ for r in rows('moves'):
     if cr:
         if cr[0] != 1: mo['cr'] = cr[0]
         if cr[1]: mo['crh'] = cr[1]
+    sc = sd_stat.get(sd_key(r['identifier'].split('--')[0]))
+    if sc:
+        if sc[0]: mo['sc'] = sc[0]
+        old = {g: e for g, e in sc[1].items() if g >= int(r['generation_id'])}  # only the generations the move was in
+        if old: mo['sch'] = old
     if I(r['effect_id']) in eff_notes:
         mo['x'] = [[o, fill_effect(clean(t), None)] for o, t in sorted(eff_notes[I(r['effect_id'])])]
     moves_out.append(mo)

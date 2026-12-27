@@ -78,8 +78,12 @@ an app you can install on your home screen.
   chance to knock out. Weather, terrain, screens, hazards, Helping Hand, doubles and critical
   hits are a tap each, and **Breakdown** under a move shows the formula with its
   numbers filled in. Each move also shows its chance to hit, its chance of a
-  critical hit and the damage to expect from one use with both counted in;
-  accuracy and evasion stages sit beside the other stat stages. It follows the rules of the game picked.
+  critical hit, the damage to expect from one use, and the odds of a knockout within one, two or more uses,
+  counting misses, critical hits, the number of hits of a multi-hit move and turns lost to paralysis or confusion.
+  It says who moves first, and handles Z-Moves, Dynamax, abilities that need switching on, and the rarer field effects;
+  accuracy and evasion stages sit beside the other stat stages. Each side's card
+  shows its stats as they stand in battle, with each stage's multiplier, and a move that changes stats
+  (Swords Dance, Close Combat, Screech) says so under its result. It follows the rules of the game picked.
 - **Type calculator:** pick one or two types to see weaknesses, resistances,
   immunities, offensive coverage, and which Pokémon have that typing.
 - **Installable and offline:** add it to your home screen, then open the menu

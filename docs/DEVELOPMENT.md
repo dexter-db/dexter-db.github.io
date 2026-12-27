@@ -81,14 +81,38 @@ docs/
   library's own Pokémon (`calcMon`) and asks it for each move's result
   (`calcRow`). The two sides and the field are kept as `pdex.dc`. Games whose
   battle rules the library doesn't have are listed in `NOCALC`.
-- **Chance to hit and to crit** (`hitChance`, `critChance`) are Dexter's own,
-  since the library only works out damage. The rules for each generation are
-  written above `hitChance`, with what is left out. A move's accuracy comes
-  from `mvAt`; its critical-hit ratio per generation is `cr` / `crh` in
-  `moves.json`, read from Showdown's `data/mods/gen<N>/moves.ts`. `calcRow`
-  runs the library with and without a critical hit and mixes the two into
-  the Expected figure. One-hit KO moves and status moves never reach the
-  library: they only get a chance to hit.
+- **Odds** are Dexter's own, since the library only works out damage.
+  `hitChance`, `critChance` and `actChance` (a turn lost to paralysis,
+  sleep, freeze, confusion or infatuation) follow the picked generation;
+  the rules, and what is left out, are written above `hitChance`. A move's
+  accuracy comes from `mvAt`; its critical-hit ratio per generation is
+  `cr` / `crh` in `moves.json`, read from Showdown's
+  `data/mods/gen<N>/moves.ts`.
+- **One use of a move is a spread of outcomes** (`calcRow`): a Map of damage
+  to chance. The library is run with and without a critical hit, once for
+  each number of hits a 2-5 hit move can make (`hitCounts`); the rolls are
+  added hit by hit (`dConv`), and misses and lost turns go in as zero.
+  Expected damage is that spread's average, capped at the target's HP, and
+  the KO odds for 1, 2, 3 ... uses are the spread added to itself (`koBy`),
+  after entry hazards (`hazards`). The library's own KO sentence is shown
+  only when nothing of ours contradicts it (it assumes every hit lands).
+  One-hit KO moves and status moves never reach the library. Gen I's three
+  always-crit moves get their ordinary damage from a stand-in move
+  (`G1PROXY`).
+- **Turn order** (`turnOrder`) reads both Speeds from a library result,
+  which has stages, paralysis, items, abilities and Tailwind in them, then
+  applies Trick Room and the move's priority. It feeds Zoom Lens.
+- **Settings the library takes** are passed straight through: per side in
+  `calcMon` (ability active, Dynamax, Z-Moves, gender, allies fainted) and
+  per field in `showCalc` (the More group under Field).
+- **Stat stages** are set in each side's sheet: a Stage column in the stat
+  table (`spreadHtml`'s fourth argument), or a row of pickers in games
+  without IVs and EVs, plus Accuracy and Evasion. Each card on the page
+  shows the six stats with their stages applied and the multiplier. A move
+  row notes the stages the move itself changes (`statChanges`, from `sc` /
+  `sch` in `moves.json`: Showdown's `boosts`, `self`, `selfBoost` and
+  `secondary`, per generation; changes Showdown makes in code, such as Curse
+  or Belly Drum, aren't read). The note is information only.
 - **The bottom bar** has four tabs; Data and Tools are groups whose pages
   open in a list above them (`markNav`). A group shows the name and icon of
   the page being viewed when it is one of its own.

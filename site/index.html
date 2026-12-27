@@ -260,6 +260,7 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .spt input{width:72px;padding:0;text-align:center}.spt.eq label{flex:1;min-width:0}.spt.eq input{width:100%}
 .mins.bo{grid-template-columns:repeat(7,minmax(0,1fr))}.mins.bo select{width:100%;height:40px;padding:0 2px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px 'Barlow Condensed',sans-serif;text-align:center;text-align-last:center}.spt select{width:100%;padding:0 8px}
 .spg{display:grid;grid-template-columns:40px 36px minmax(0,1fr) minmax(0,1fr) 52px;gap:6px 8px;align-items:center;padding:6px 16px 2px;font-variant-numeric:tabular-nums}
+.spg.sg{grid-template-columns:34px 30px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:6px}.spg select{width:100%;height:40px;padding:0 2px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 17px 'Barlow Condensed',sans-serif;text-align:center;text-align-last:center}
 .spg .h{font:600 12px Barlow,system-ui,sans-serif;color:var(--mut);text-align:center}.spg .h.r{text-align:right}
 .spg .l{font-weight:600;font-size:15px;color:var(--mut)}.spg .l.up{color:var(--red)}.spg .l.dn{color:light-dark(#1f6fd6,#6aa9ff)}
 .spg .b{font:600 16px 'Barlow Condensed',sans-serif;color:var(--mut);text-align:right}
@@ -354,7 +355,11 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .drw em{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 1.5px var(--bg)}
 .dlg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}.dlg span{display:inline-flex;align-items:center;gap:5px}.dlg b{color:var(--ink);font-weight:600}
 .dlg i{width:10px;height:10px;border-radius:3px;background:var(--red)}.dlg .k2{background:var(--crit)}.dlg .k3{width:3px;height:13px;border-radius:2px;background:var(--ink);margin:0 3px}
-.dhp{color:var(--ink);font-weight:600}
+.dhl{margin-top:4px;font-size:13px;font-variant-numeric:tabular-nums}.dhl .drw{margin-top:6px}.dhl p{display:flex;justify-content:space-between;margin:1px 0 0;color:var(--mut)}.dhl b{color:var(--ink);font-weight:600}.dhl i{font-style:normal}
+.dord{padding:8px 16px 0;font-size:14px}.dord span{color:var(--mut);font-size:13px;margin-left:6px}
+.dko{display:flex;align-items:stretch;gap:6px;margin-top:6px;font-variant-numeric:tabular-nums}.dko>span{flex:none;width:34px;align-self:center;font-size:12px;font-weight:600;color:var(--mut)}.dko div{flex:1;min-width:0;padding:5px 8px 4px;border-radius:8px;background:var(--card)}.dko b{display:block;font:700 18px/1.15 'Barlow Condensed',sans-serif}.dko i{display:block;font-style:normal;font-size:12px;font-weight:600;color:var(--mut)}
+.fmore{margin:10px 14px 0}.fmore .gg{font:700 12px Barlow,system-ui,sans-serif;color:var(--mut);padding:8px 14px 2px;text-transform:uppercase;letter-spacing:.04em}.fmore small{font-weight:400;color:var(--mut)}
+.dst{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin-top:8px;text-align:center;font-variant-numeric:tabular-nums}.dst div{padding:4px 0 3px;border-radius:8px;background:var(--card)}.dst span{display:block;font-size:12px;font-weight:600;color:var(--mut)}.dst b{display:block;font:700 17px/1.15 'Barlow Condensed',sans-serif}.dst i{display:block;font-style:normal;font-size:12px;font-weight:600;line-height:1.1}.dst .up i,.dst .up b{color:var(--red)}.dst .dn i,.dst .dn b{color:light-dark(#1f6fd6,#6aa9ff)}
 .bk{margin-top:8px;border:1px solid var(--line);border-radius:10px}
 .bk summary{padding:9px 12px;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer}
 .bk[open] summary{border-bottom:1px solid var(--line)}
@@ -363,13 +368,15 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .bkt div{display:grid;grid-template-columns:104px 84px minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)}
 .bkt div:last-child{border-bottom:0}.bkt span{font-size:14px;font-weight:600;color:var(--mut)}
 .bkt b{font:700 18px 'Barlow Condensed',sans-serif}.bkt i{font-style:normal;font-size:13px;color:var(--mut)}
-.rl{padding:0 24px 10px;margin-top:-4px}
-.rla{position:relative;height:32px;border-bottom:2px solid var(--line)}
-.rt{position:absolute;bottom:-2px;width:22px;height:34px;margin-left:-11px;padding:0;border:0;background:none;cursor:pointer}
-.rt i{position:absolute;left:50%;bottom:0;width:3px;margin-left:-1.5px;border-radius:2px 2px 0 0;background:var(--mut)}
-.rt.on i{width:5px;margin-left:-2.5px;background:var(--red)}
-.rle{display:flex;justify-content:space-between;align-items:baseline;min-height:24px;margin:6px -12px 0;font:600 15px 'Barlow Condensed',sans-serif;color:var(--mut);font-variant-numeric:tabular-nums}
-.rle b{font-size:19px;font-weight:700;color:var(--red)}
+.rl{padding:6px 24px 12px}
+.rla{position:relative;border-bottom:2px solid var(--line)}
+.rt{position:absolute;bottom:0;top:0;width:20px;margin-left:-10px;padding:0 0 3px;border:0;background:none;cursor:pointer;display:flex;flex-direction:column-reverse;align-items:center;gap:2px}
+.rt i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--mut)}.rt.ko i{background:var(--red)}
+.rt.on i{background:var(--ink)}.rt.on.ko i{background:var(--ink);box-shadow:0 0 0 2px var(--red)}
+.rla em{position:absolute;top:-4px;bottom:-6px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink);pointer-events:none}
+.rla u{position:absolute;top:-4px;bottom:-6px;width:0;border-left:2px dashed var(--red);margin-left:-1px;pointer-events:none}
+.rle{display:flex;justify-content:space-between;align-items:baseline;min-height:24px;margin:8px -12px 0;font:600 15px 'Barlow Condensed',sans-serif;color:var(--mut);font-variant-numeric:tabular-nums}
+.rle b{font-size:19px;font-weight:700;color:var(--ink)}.rl .dlg{margin:2px -12px 0}
 #eggl .row{min-height:60px}#eggl .row .spr{width:56px;height:56px}#eggl .lab{flex:none;font-size:13px;font-weight:600;color:var(--mut);text-align:right}
 #pl .row{cursor:pointer}#pl .row.in{opacity:.45}
 #toast{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;gap:14px;align-items:center;max-width:calc(100% - 28px);padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;white-space:nowrap;box-shadow:0 4px 16px #0006}
@@ -1103,13 +1110,13 @@ const natMul = (n, i) => { const x = META.nat[n]; return !x || x[1] === x[2] ? 1
 const spreadOf = m => Object.assign(spread0(), m.l ? {l: m.l} : null, m.n ? {n: m.n} : null, Array.isArray(m.iv) && m.iv.length === 6 ? {iv: m.iv.slice()} : null, Array.isArray(m.ev) && m.ev.length === 6 ? {ev: m.ev.slice()} : null); // a member's or calculator side's spread
 const spreadStat = (sp, B, i, e) => e.s === 292 && !i ? 1 : calc(B[i], sp.l, sp.iv[i], sp.ev[i], natMul(sp.n, i), !i); // Shedinja's HP is always 1
 const spreadCls = (sp, i) => { const m = natMul(sp.n, i); return m > 1 ? 'l up' : m < 1 ? 'l dn' : 'l'; };
-function spreadHtml(sp, B, e) {
+function spreadHtml(sp, B, e, stg) { // stg: a list of six stat stages, for a Stage column (the damage calculator's sheet)
   const evs = sp.ev.reduce((a, b) => a + b, 0), nats = Object.entries(META.nat).sort((a, b) => a[1][0].localeCompare(b[1][0]));
   const num = (k, v, max) => `<input type="number" inputmode="numeric" min="0" max="${max}" data-sp="${k}" value="${v}" aria-label="${k.slice(0, 2).toUpperCase()} ${STATN[+k[2]]}">`;
   return `<div class="spr2" data-spread><div class="spt"><label>Level<input type="number" inputmode="numeric" min="1" max="100" data-sp="l" value="${sp.l}"></label>
     <label>Nature<select data-sp="n">${nats.map(([k, [n, u, d]]) => `<option value="${k}" ${+k === sp.n ? 'selected' : ''}>${esc(n)}${u !== d ? ` (+${STATS[u]} −${STATS[d]})` : ''}</option>`).join('')}</select></label></div>
-  <div class="spg"><span></span><span class="h">Base</span><span class="h">IV</span><span class="h">EV</span><span class="h r">Stat</span>
-    ${STATS.map((s, i) => `<span class="${spreadCls(sp, i)}" data-lab="${i}">${s}</span><span class="b">${B[i]}</span>${num('iv' + i, sp.iv[i], 31)}${num('ev' + i, sp.ev[i], 252)}<span class="v" data-out="${i}">${spreadStat(sp, B, i, e)}</span>`).join('')}
+  <div class="spg ${stg ? 'sg' : ''}"><span></span><span class="h">Base</span><span class="h">IV</span><span class="h">EV</span>${stg ? '<span class="h">Stage</span>' : ''}<span class="h r">Stat</span>
+    ${STATS.map((s, i) => `<span class="${spreadCls(sp, i)}" data-lab="${i}">${s}</span><span class="b">${B[i]}</span>${num('iv' + i, sp.iv[i], 31)}${num('ev' + i, sp.ev[i], 252)}${!stg ? '' : !i ? '<span></span>' : `<select data-bt="bo${i}" aria-label="${STATN[i]} stage">${[6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map(n => `<option value="${n}" ${n === (stg[i] || 0) ? 'selected' : ''}>${n ? (n > 0 ? '+' : '') + n : '–'}</option>`).join('')}</select>`}<span class="v" data-out="${i}">${spreadStat(sp, B, i, e)}</span>`).join('')}
     <span class="evsum ${evs > 510 ? 'over' : ''}" data-evt>EVs ${evs} / 510</span></div></div>`;
 }
 // Takes one edited box into the spread, then refreshes the results around it (not the boxes, so typing isn't disturbed).
@@ -1960,7 +1967,7 @@ async function openEgg(pid, mid, vgId) {
 // in battle: bo (stat stages, indexed like base stats), st (status), te (Tera type) and hp (percent of HP left).
 // Kept on the device as pdex.dc.
 const STATUS = [['', 'Healthy'], ['brn', 'Burned'], ['par', 'Paralyzed'], ['psn', 'Poisoned'], ['tox', 'Badly poisoned'], ['slp', 'Asleep'], ['frz', 'Frozen']];
-const hasTera = vg => [25, 26, 27].includes(vg.i);
+const hasTera = vg => [25, 26, 27].includes(vg.i), canMax = vg => [20, 21, 22].includes(vg.i), canZ = vg => [17, 18].includes(vg.i);
 const stage = n => (n > 0 ? '+' : '') + n;
 const NOCALC = new Set([19, 24, 30, 31, 32]); // Let's Go, Legends: Arceus and Z-A, Champions: rules the calculator doesn't have
 let CALC = null, calcP = null, SD = null;
@@ -1990,7 +1997,16 @@ function calcMon(G, s, vg) {
   const bo = s.bo || []; o.boosts = {atk: bo[1] || 0, def: bo[2] || 0, spa: bo[3] || 0, spd: bo[4] || 0, spe: bo[5] || 0};
   if (s.st) o.status = s.st;
   if (s.te && hasTera(vg)) o.teraType = tname(s.te);
-  const mon = new CALC.Pokemon(G, sp.name, o);
+  if (s.on && vg.g >= 3) o.abilityOn = true;
+  if (s.af && vg.g >= 9) o.alliesFainted = s.af;
+  if (s.gd && vg.g >= 2) o.gender = s.gd;
+  if (s.dm && canMax(vg)) o.isDynamaxed = true;
+  if (s.z && canZ(vg) && !/ Z$/.test(o.item || '')) o.item = 'Normalium Z'; // a Z-Move needs its crystal held, whichever one: the library only checks that there is one
+  let mon = new CALC.Pokemon(G, sp.name, o);
+  if (s.on && /^(Protosynthesis|Quark Drive)$/.test(o.ability || '')) { // switched on without sun or terrain: it raises the highest stat, stages counted
+    const m = n => n >= 0 ? (2 + n) / 2 : 2 / (2 - n), v = k => mon.rawStats[k] * m(o.boosts[k] || 0);
+    o.boostedStat = ['atk', 'def', 'spa', 'spd', 'spe'].reduce((b, k) => v(k) > v(b) ? k : b, 'atk'); mon = new CALC.Pokemon(G, sp.name, o);
+  }
   return s.hp > 0 && s.hp < 100 ? new CALC.Pokemon(G, sp.name, Object.assign(o, {curHP: Math.max(1, Math.floor(mon.maxHP() * s.hp / 100))})) : mon;
 }
 // ---- chance to hit and to crit ----
@@ -2002,15 +2018,15 @@ function calcMon(G, s, vg) {
 //   Gen III+ the two stages are added into one (accuracy − evasion, within ±6), and accuracy is a percentage.
 //   Crit stages: 1/16, 1/8, 1/4, 1/3, 1/2 through Gen V; 1/16, 1/8, 1/2, always in Gen VI; 1/24 first from Gen VII.
 // Wonder Skin only touches status moves, which get a chance to hit and nothing else.
-// Left out: Focus Energy and other one-turn effects, Zoom Lens, Micle Berry, fog, Tangled Feet, and targets
+// Left out: Micle Berry, Lock-On and the like, and targets
 // that are underground or in the air.
 const ACC1 = [25, 28, 33, 40, 50, 66, 100, 150, 200, 250, 300, 350, 400], ACC2 = [33, 36, 43, 50, 60, 75, 100, 133, 166, 200, 233, 266, 300];
 const OHKO = new Set(['fissure', 'guillotine', 'horndrill', 'sheercold']);
 const CRITS = g => g === 2 ? [17 / 256, 1 / 8, 1 / 4, 85 / 256, 1 / 2] : g <= 5 ? [1 / 16, 1 / 8, 1 / 4, 1 / 3, 1 / 2] : g === 6 ? [1 / 16, 1 / 8, 1 / 2, 1] : [1 / 24, 1 / 8, 1 / 2, 1];
-const pct = x => (x > 0 && x < .001 ? '<0.1' : x < 1 && x > .999 ? '>99.9' : Math.round(x * 1000) / 10) + '%';
+const pct = x => (x > 0 && x < .001 ? '<0.1' : x < 1 - 1e-6 && x > .999 ? '>99.9' : Math.round(x * 1000) / 10) + '%';
 const abOf = x => CALC.toID(x.ability || ''), itOf = x => CALC.toID(x.item || ''), BREAK = ['moldbreaker', 'teravolt', 'turboblaze'];
 // m: the library's move; mv: Dexter's, as it is in the picked game (for its accuracy). -> {p: 0-1, why: [notes]}
-function hitChance(g, A, D, m, mv, field) {
+function hitChance(g, A, D, m, mv, field, opt = {}) {
   const id = CALC.toID(m.name), aa = abOf(A), da = BREAK.includes(aa) ? '' : abOf(D), w = field.weather || '', why = [];
   const sure = t => ({p: 1, why: [t]}), none = t => ({p: 0, why: [t]});
   if (g >= 4 && (aa === 'noguard' || abOf(D) === 'noguard')) return sure('No Guard');
@@ -2042,6 +2058,9 @@ function hitChance(g, A, D, m, mv, field) {
   if (g >= 3 && aa === 'hustle' && m.category === 'Physical') mods.push([.8, 'Hustle']);
   if (g >= 5 && aa === 'victorystar') mods.push([1.1, 'Victory Star']);
   if (g >= 4 && itOf(A) === 'widelens') mods.push([1.1, 'Wide Lens']);
+  if (g >= 4 && itOf(A) === 'zoomlens' && opt.second) mods.push([1.2, 'Zoom Lens, moving second']);
+  if (g >= 4 && da === 'tangledfeet' && DC.d.cf) mods.push([.5, 'Tangled Feet']);
+  if (g === 4 && DC.f.fog) mods.push([.6, 'Fog']);
   if (g >= 3 && da === 'sandveil' && /Sand/.test(w)) mods.push([.8, 'Sand Veil']);
   if (g >= 4 && da === 'snowcloak' && /Hail|Snow/.test(w)) mods.push([.8, 'Snow Cloak']);
   if (g >= 3 && dit === 'brightpowder') mods.push([.9, 'Bright Powder']);
@@ -2068,61 +2087,163 @@ function critChance(g, A, D, m, id) {
   if (g >= 3 && (da === 'battlearmor' || da === 'shellarmor')) return {p: 0, why: [D.ability]};
   if (ratio >= 9) return {p: 1, why: ['Always a critical hit']};
   if (g >= 7 && aa === 'merciless' && /psn|tox/.test(D.status || '')) return {p: 1, why: ['Merciless against a poisoned target']};
-  if (g === 1) { const b = A.species.baseStats.spe, t = Math.min(255, Math.floor(b / 2) * (ratio > 1 ? 8 : 1)); return {p: t / 256, why: [`Base Speed ${b}${ratio > 1 ? ', high-crit move' : ''}`]}; }
+  const fe = !!DC.a.fe; // Focus Energy: +2 stages (+1 in Gen II); in Gen I it quarters the chance by mistake
+  if (g === 1) { const b = A.species.baseStats.spe, t = Math.min(255, Math.floor(Math.floor(b / 2) / (fe ? 4 : 1)) * (ratio > 1 ? 8 : 1)); return {p: t / 256, why: [`Base Speed ${b}${ratio > 1 ? ', high-crit move' : ''}${fe ? ', quartered by Focus Energy' : ''}`]}; }
   let n = ratio - 1; if (n) why.push(`High-crit move +${n}`);
+  if (fe) { n += g === 2 ? 1 : 2; why.push(`Focus Energy +${g === 2 ? 1 : 2}`); }
   if (g >= 4 && aa === 'superluck') { n++; why.push('Super Luck +1'); }
   if (ai === 'scopelens' || ai === 'razorclaw') { n++; why.push(`${A.item} +1`); }
   if ((ai === 'leek' || ai === 'stick') && /^(farfetchd|sirfetchd)/.test(sp) || ai === 'luckypunch' && sp === 'chansey') { n += 2; why.push(`${A.item} +2`); }
   const T = CRITS(g); if (!why.length) why.push('Base rate');
   return {p: T[Math.min(n, T.length - 1)], why};
 }
-const avg = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
-// A result's average damage, hit by hit. With `cap` (the target's HP), a single hit counts no roll for more than that.
-function hitMeans(r, cap = Infinity) {
-  const d = r.damage; if (!Array.isArray(d)) return [Math.min(d, cap)];
-  if (!Array.isArray(d[0]) && !(r.move.hits > 1)) return [avg(d.map(x => Math.min(x, cap)))];
-  if (Array.isArray(d[0])) return d.map(avg);
-  const n = r.move.hits > 1 && r.range()[1] === d[d.length - 1] * r.move.hits ? r.move.hits : 1;
-  return Array(n).fill(avg(d));
+// ---- stat changes a move makes ----
+// From moves.json: `sc` is the newest games' list, `sch` a generation's where it differed. Each effect is
+// [0 user | 1 target, chance %, {stat: stages}, 1 if it is a secondary effect]. The holder's ability can turn it
+// around (Contrary), double it (Simple) or stop it (Clear Body and the like, against drops from the other side);
+// Sheer Force drops secondary effects, and Shield Dust and Covert Cloak stop the ones aimed at their holder;
+// Serene Grace doubles a chance. They are shown as a note under the move;
+// the stages themselves are set in each side's sheet. -> [{who, chance, st, text, off: why it does nothing}]
+// SC_EXTRA: the ones Showdown writes as code, by hand.
+const SC_EXTRA = {curse: [[0, 100, {atk: 1, def: 1, spe: -1}]], bellydrum: [[0, 100, {atk: 6}]], stockpile: [[0, 100, {def: 1, spd: 1}]], filletaway: [[0, 100, {atk: 2, spa: 2, spe: 2}]],
+  clangoroussoul: [[0, 100, {atk: 1, def: 1, spa: 1, spd: 1, spe: 1}]], noretreat: [[0, 100, {atk: 1, def: 1, spa: 1, spd: 1, spe: 1}]], tidyup: [[0, 100, {atk: 1, spe: 1}]],
+  strengthsap: [[1, 100, {atk: -1}]], skullbash: [[0, 100, {def: 1}]], meteorbeam: [[0, 100, {spa: 1}]], electroshot: [[0, 100, {spa: 1}]]};
+const SCK = {atk: 1, def: 2, spa: 3, spd: 4, spe: 5}, SCN = {accuracy: 'Acc', evasion: 'Eva'};
+function statChanges(id, g, A, D) {
+  const src = mvById.get(id) || {}, sid = CALC.toID(src.n || ''), sun = sid === 'growth' && g >= 5 && /Sun/.test(DC.f.w || '');
+  let list = src.sch && src.sch[g] ? src.sch[g] : src.sc || SC_EXTRA[sid] || [];
+  if (sid === 'curse' && g >= 2 && A.types.includes('Ghost')) list = [];
+  if (sun) list = [[0, 100, {atk: 2, spa: 2}]];
+  const aa = abOf(A), da = BREAK.includes(aa) ? '' : abOf(D);
+  return list.map(([who, ch, raw, sec]) => {
+    const ab = who ? da : aa, st = {}; let off = '';
+    for (const k in raw) { let n = raw[k]; if (g >= 5 && ab === 'contrary') n = -n; if (g >= 4 && ab === 'simple') n *= 2; st[k] = n; }
+    if (g === 1 && st.spa !== undefined) st.spd = st.spa; // one Special stat
+    if (sec && g >= 5 && aa === 'sheerforce') off = 'Sheer Force';
+    else if (sec && who && g >= 3 && da === 'shielddust') off = 'Shield Dust';
+    else if (sec && who && g >= 9 && itOf(D) === 'covertcloak') off = 'Covert Cloak';
+    else if (who && g >= 3 && ['clearbody', 'whitesmoke', 'fullmetalbody'].includes(abOf(D)) && (da || abOf(D) === 'fullmetalbody')) { if (Object.values(st).every(n => n < 0)) off = D.ability; else for (const k in st) if (st[k] < 0) delete st[k]; }
+    if (sec && g >= 3 && aa === 'serenegrace') ch = Math.min(100, ch * 2);
+    const names = Object.keys(st).filter(k => !(g === 1 && k === 'spd' && st.spa !== undefined)).map(k => `${stage(st[k])} ${SCN[k] || statLab(STATS, SCK[k], g)}`);
+    return {who, chance: ch, st, off, text: `${who ? 'Target' : 'User'} ${names.join(', ')}${ch < 100 ? ` · ${ch}%` : ''}`};
+  });
 }
-function calcRow(G, A, D, mv, vg, field) { // one move's result: {lo, hi, hp, ko, ...} or {no: why}
-  const name = calcNames(vg.g).mv.get(CALC.toID(mv.n)), g = vg.g;
+// ---- damage as a spread of outcomes ----
+// One use of a move is a Map of damage -> chance. Hits are added together by convolution, so the number of hits,
+// a critical hit on any one of them, a miss, and a turn lost to paralysis all end up in the same spread, and the
+// chance to knock out in one or several uses is read straight off it.
+const dAdd = (m, k, p) => { if (p > 0) m.set(k, (m.get(k) || 0) + p); return m; };
+const dOne = x => new Map([[x, 1]]);
+const dUni = xs => { const o = new Map(); for (const x of xs) dAdd(o, x, 1 / xs.length); return o; };
+const dMix = parts => { const o = new Map(); for (const [w, d] of parts) for (const [x, p] of d) dAdd(o, x, w * p); return o; }; // [[weight, spread], ...]
+const dConv = (a, b, cap = Infinity) => { const o = new Map(); for (const [x, p] of a) for (const [y, q] of b) dAdd(o, Math.min(cap, x + y), p * q); return o; };
+const dMean = (d, cap = Infinity) => { let t = 0; for (const [x, p] of d) t += Math.min(x, cap) * p; return t; };
+// A result's rolls, one list per hit.
+function hitRolls(r) {
+  const d = r.damage; if (!Array.isArray(d)) return [[d]];
+  if (Array.isArray(d[0])) return d;
+  return Array(r.move.hits > 1 && r.range()[1] === d[d.length - 1] * r.move.hits ? r.move.hits : 1).fill(d);
+}
+// How many times a 2-5 hit move lands: [[hits, chance], ...]. Evenly weighted 2 and 3 through Gen IV (3/8 each, 1/8
+// for 4 and 5), then 35% / 35% / 15% / 15%. Skill Link is always five; Loaded Dice is four or five.
+function hitCounts(g, A, data) {
+  if (!Array.isArray(data.multihit) || data.multihit[0] !== 2 || data.multihit[1] !== 5) return null;
+  if (abOf(A) === 'skilllink') return [[5, 1]];
+  if (itOf(A) === 'loadeddice') return [[4, .5], [5, .5]];
+  return g <= 4 ? [[2, 3 / 8], [3, 3 / 8], [4, 1 / 8], [5, 1 / 8]] : [[2, .35], [3, .35], [4, .15], [5, .15]];
+}
+// The chance the attacker gets to move at all. Sleep is taken as not moving (Sleep Talk and Snore aside).
+function actChance(g, A, mv) {
+  const st = A.status || '', id = CALC.toID(mv.n), why = []; let p = 1;
+  if (st === 'par') { p *= .75; why.push('Paralysis: 25% to lose the turn'); }
+  if (st === 'slp' && id !== 'sleeptalk' && id !== 'snore') { p = 0; why.push('Asleep'); }
+  if (st === 'frz' && !((mv.fl || 0) >> 12 & 1)) { const t = g === 1 ? 0 : g === 2 ? .1 : .2; p *= t; why.push(t ? `Frozen: ${t * 100}% to thaw` : 'Frozen'); }
+  if (DC.a.cf) { const hurt = g >= 7 ? 1 / 3 : .5; p *= 1 - hurt; why.push(`Confusion: ${g >= 7 ? '33' : '50'}% to hit itself`); }
+  if (DC.a.at && g >= 2) { p *= .5; why.push('Infatuation: 50% to lose the turn'); }
+  return {p, why};
+}
+// Who moves first, against a move of ordinary priority: true, false, or null for a Speed tie. The two Speeds come
+// from the library, which has already applied stages, paralysis, items, abilities and Tailwind.
+function turnOrder(g, X, A, mv, m) {
+  const aa = abOf(A), id = CALC.toID(mv.n); let pr = mv.pr || 0;
+  if (g >= 5 && aa === 'prankster' && mv.c === 1) pr++;
+  if (g >= 6 && aa === 'galewings' && m && m.type === 'Flying' && (g === 6 || A.curHP() === A.maxHP())) pr++;
+  if (g >= 7 && aa === 'triage' && (mv.k || 0) >> 1 & 1) pr += 3;
+  if (id === 'grassyglide' && X.terrain === 'Grassy') pr++;
+  if (pr) return {first: pr > 0, pr};
+  return {first: X.sa === X.sd ? null : X.tr ? X.sa < X.sd : X.sa > X.sd, pr: 0};
+}
+// What the target loses to entry hazards before the first hit.
+function hazards(g, D, field) {
+  const S = field.defenderSide, tid = n => +Object.keys(META.types).find(k => META.types[k] === n);
+  if (itOf(D) === 'heavydutyboots' || abOf(D) === 'magicguard') return 0;
+  let t = 0; const hp = D.maxHP();
+  if (S.isSR && g >= 4) t += Math.floor(hp * D.types.reduce((f, ty) => f * (tid(ty) ? factor(tid('Rock'), tid(ty), g) : 1), 1) / 8);
+  const up = !field.isGravity && itOf(D) !== 'ironball' && (D.types.includes('Flying') || abOf(D) === 'levitate' || itOf(D) === 'airballoon');
+  if (S.spikes && !up) t += Math.floor(hp / [8, 8, 6, 4][S.spikes]);
+  return t;
+}
+// Gen I: the library always makes these three a critical hit. Their ordinary damage comes from another move of the same type, given their power.
+const G1PROXY = {slash: 'Pound', razorleaf: 'Vine Whip', crabhammer: 'Surf'};
+function calcRow(G, A, D, mv, vg, field, X) { // one move's result: {lo, hi, hp, ko, ...} or {no: why}
+  const name = calcNames(vg.g).mv.get(CALC.toID(mv.n)), g = vg.g, id = CALC.toID(mv.n);
+  const ord = turnOrder(g, X, A, mv, name ? new CALC.Move(G, name) : null), opt = {second: ord.first === false};
   if (mv.c === 1) { // no damage, but one aimed at the target can still miss
-    let H; if (mv.a != null) try { H = hitChance(g, A, D, {name: mv.n, category: 'Status'}, mv, field); } catch (e) {}
-    return {no: 'Status move', H};
+    let H; if (mv.a != null) try { H = hitChance(g, A, D, {name: mv.n, category: 'Status'}, mv, field, opt); } catch (e) {}
+    return {no: 'Status move', H, ord};
   }
   if (!name) return {no: 'Not in the calculator'};
   const line = (k, v, note) => `<div><span>${k}</span><b>${v}</b>${note ? `<i>${esc(note)}</i>` : ''}</div>`;
+  // The chance to knock out within 1, 2, 3 ... uses: the spread added to itself, stopping at the target's HP.
+  const koBy = (U, hp) => { const out = []; let cum = dOne(0); for (let k = 1; k <= 8; k++) { cum = dConv(cum, U, hp); const p = Math.min(1, (cum.get(hp) || 0) + 1e-9); if (p > 1e-6) out.push([k, p]); if (p > .9995 || out.length === 4) break; } return out; };
   try {
-    if (OHKO.has(CALC.toID(name))) { // the library has no damage for these: they either miss or take everything
+    const act = actChance(g, A, mv), haz = hazards(g, D, field), left = Math.max(0, D.curHP() - haz);
+    if (OHKO.has(id)) { // the library has no damage for these: they either miss or take everything
       const m = new CALC.Move(G, name), tid = n => +Object.keys(META.types).find(k => META.types[k] === n), mt = tid(m.type);
-      const eff = D.types.reduce((f, ty) => f * (tid(ty) ? factor(mt, tid(ty), g) : 1), 1), ice = CALC.toID(name) === 'sheercold' && g >= 7 && D.types.includes('Ice');
-      const H = !eff || ice ? {p: 0, why: ['No effect']} : CALC.toID(name) === 'fissure' && g >= 3 && abOf(D) === 'levitate' && !BREAK.includes(abOf(A)) && !field.isGravity ? {p: 0, why: ['Levitate']} : hitChance(g, A, D, m, mv, field);
-      return {hp: D.maxHP(), left: D.curHP(), ohko: true, H, ko: H.p ? 'One-hit KO when it hits' : H.why[0]};
+      const eff = D.types.reduce((f, ty) => f * (tid(ty) ? factor(mt, tid(ty), g) : 1), 1), ice = id === 'sheercold' && g >= 7 && D.types.includes('Ice');
+      const H = !eff || ice ? {p: 0, why: ['No effect']} : id === 'fissure' && g >= 3 && abOf(D) === 'levitate' && !BREAK.includes(abOf(A)) && !field.isGravity ? {p: 0, why: ['Levitate']} : hitChance(g, A, D, m, mv, field, opt);
+      const p = H.p * act.p;
+      return {hp: D.maxHP(), left: D.curHP(), ohko: true, H, act, ord, kos: left && p ? koBy(new Map([[0, 1 - p], [left, p]]), left) : [], ko: H.p ? 'One-hit KO when it hits' : H.why[0]};
     }
-    const run = crit => CALC.calculate(G, A, D, new CALC.Move(G, name, {isCrit: crit}), field);
-    const r = run(DC.f.crit), [lo, hi] = r.range(), hp = r.defender.maxHP();
-    let ko = ''; try { ko = hi ? r.kochance().text : ''; } catch (e) {}
-    if (!hi) return {lo, hi, hp, left: r.defender.curHP(), ko: 'No effect', bk: ''};
-    // Expected damage: the chance to hit, times the average roll with critical hits mixed in at their rate.
-    const H = hitChance(g, r.attacker, r.defender, r.move, mv, field), fixed = !Array.isArray(r.damage);
-    const C = fixed ? {p: 0, why: ['Fixed damage']} : critChance(g, r.attacker, r.defender, r.move, mv.i);
-    let rc = r; if (!fixed && !DC.f.crit) try { rc = run(true); } catch (e) {}
-    const left = r.defender.curHP(), raw = hitMeans(r)[0], base = hitMeans(r, left), crit = hitMeans(rc, left), each = base.map((x, i) => (1 - C.p) * x + C.p * (crit.length === base.length ? crit[i] : x));
-    // A move that checks accuracy before every hit stops at its first miss. A 2-5 hit move is shown at three
-    // hits, which is the average through Gen IV; from Gen V the average is 3.1.
-    const perHit = r.move.multiaccuracy && each.length > 1 && abOf(r.attacker) !== 'skilllink', data = G.moves.get(CALC.toID(name)) || {};
-    const many = g >= 5 && each.length === 3 && Array.isArray(data.multihit) && data.multihit[1] === 5 ? 3.1 / 3 : 1;
-    // Damage past the target's remaining HP isn't counted: a sure knockout that hits 90% of the time is worth 90% of that HP.
-    const all = (perHit ? each.reduce((t, x, i) => t + x * H.p ** (i + 1), 0) : H.p * each.reduce((a, b) => a + b, 0)) * many, exp = Math.min(all, H.p * left);
-    const capped = exp < all || each.length === 1 && base[0] < raw;
-    // The chance one use knocks the target out, for a plain single hit.
-    const k1 = x => { try { const k = x.kochance(); return k.n === 1 ? (k.chance === undefined ? 0 : k.chance) : 0; } catch (e) { return 0; } };
-    const ko1 = each.length === 1 ? H.p * ((1 - C.p) * k1(r) + C.p * k1(rc)) : 0;
-    const more = line('Hit', pct(H.p), H.why.join(' · ')) + (fixed ? '' : line('Crit', pct(C.p), C.why.join(' · ') + (C.p > 0 && C.p < 1 && crit.length === base.length && crit[0] !== base[0] ? ` · ${Math.round(crit.reduce((a, b) => a + b, 0))} on average when it does` : '')))
-      + line('Expected', Math.round(exp * 10) / 10, (perHit ? 'Average per use. Each hit checks accuracy, and a miss ends the move.' : many > 1 ? 'Average per use, counting misses and critical hits, at 3.1 hits' : 'Average per use, counting misses and critical hits') + (capped ? ` · Capped at the target’s ${left} HP` : ''));
-    const cr = rc !== r && C.p > 0 ? rc.range() : null;
-    return {lo, hi, hp, left, ko, H, C, exp, ko1, fixed, clo: cr && cr[0], chi: cr && cr[1], bk: calcBreak(r, vg, mv.i, more)};
+    const data = G.moves.get(id) || {}, special = DC.a.z && canZ(vg) ? 'Z' : DC.a.dm && canMax(vg) ? 'Max' : '';
+    const counts = special ? null : hitCounts(g, A, data), proxy = g === 1 && G1PROXY[id];
+    const run = (crit, hits) => {
+      const o = {isCrit: crit}; if (hits) o.hits = hits; if (special === 'Z') o.useZ = true; if (special === 'Max') o.useMax = true;
+      if (DC.a.mu && itOf(A) === 'metronome') o.timesUsedWithMetronome = DC.a.mu;
+      if (proxy && !crit) return CALC.calculate(G, A, D, new CALC.Move(G, proxy, Object.assign(o, {overrides: {basePower: data.basePower}})), field);
+      return CALC.calculate(G, A, D, new CALC.Move(G, name, o), field);
+    };
+    const shown = counts ? (counts.find(c => c[0] === 3) || counts[0])[0] : 0, r = run(DC.f.crit, shown), hp = r.defender.maxHP();
+    let ko = ''; try { ko = r.range()[1] ? r.kochance().text : ''; } catch (e) {}
+    if (!r.range()[1]) return {lo: 0, hi: 0, hp, left: D.curHP(), ko: r.rawDesc && r.rawDesc.isProtected ? 'Protected' : 'No effect', bk: '', ord};
+    const fixed = !Array.isArray(r.damage);
+    const H = special ? {p: 1, why: [`${special === 'Z' ? 'Z-Moves' : 'Max Moves'} never miss`]} : hitChance(g, r.attacker, r.defender, {name, category: r.move.category}, mv, field, opt);
+    const C = fixed ? {p: 0, why: ['Fixed damage']} : critChance(g, r.attacker, r.defender, r.move, special ? 0 : mv.i);
+    const perHit = r.move.multiaccuracy && hitRolls(r).length > 1 && abOf(r.attacker) !== 'skilllink';
+    // One spread per possible number of hits, then all of them weighed together.
+    let lo = Infinity, hi = 0, clo = Infinity, chi = 0; const per = []; // per: [hits, chance, lowest, highest, crit lowest, crit highest, its spread] for each number of hits
+    const parts = (counts || [[0, 1]]).map(([n, w]) => {
+      const r0 = n === shown && !DC.f.crit ? r : C.p < 1 ? run(false, n) : null, r1 = n === shown && DC.f.crit ? r : C.p > 0 ? run(true, n) : null;
+      const a = hitRolls(r0 || r1), b = r1 ? hitRolls(r1) : a, [l, h] = (DC.f.crit ? r1 : r0 || r1).range(); lo = Math.min(lo, l); hi = Math.max(hi, h); const row = [n, w, l, h, 0, 0]; per.push(row);
+      if (r1 && r0 && C.p > 0) { const [cl, ch] = r1.range(); clo = Math.min(clo, cl); chi = Math.max(chi, ch); row[4] = cl; row[5] = ch; }
+      const each = a.map((xs, i) => dMix([[1 - C.p, dUni(xs)], [C.p, dUni(b.length === a.length ? b[i] : xs)]]));
+      if (!perHit) return [w, row[6] = dMix([[1 - H.p, dOne(0)], [H.p, each.reduce((t, x) => dConv(t, x), dOne(0))]])];
+      // A move that checks accuracy before every hit stops at its first miss.
+      const ends = []; let cum = dOne(0), reach = 1;
+      for (const x of each) { ends.push([reach * (1 - H.p), cum]); reach *= H.p; cum = dConv(cum, x); }
+      return [w, row[6] = dMix([...ends, [reach, cum]])];
+    });
+    const U = dMix([[1 - act.p, dOne(0)], [act.p, dMix(parts)]]), cur = r.defender.curHP(), exp = dMean(U, cur), kos = left ? koBy(U, left) : [];
+    const critAvg = chi ? Math.round((clo + chi) / 2) : 0;
+    let rec = ''; try { const x = r.recoil().recoil, y = r.recovery().recovery, f = v => Array.isArray(v) ? v : [v, v], rg = (a, b) => a === b ? a : `${a}–${b}`, mx = r.attacker.maxHP();
+      const [a, b] = f(x); if (b > 0) rec = `Recoil ${rg(Math.round(a * mx / 100), Math.round(b * mx / 100))} HP`;
+      const [c, d] = f(y); if (d > 0) rec += `${rec ? ' · ' : ''}Heals ${rg(c, d)} HP`; } catch (e) {}
+    const hitsNote = counts && counts.length > 1 ? counts.map(([n, w]) => `${n} hits ${pct(w)}`).join(' · ') : counts ? `Always ${counts[0][0]} hits` : '';
+    const more = line('Hit', pct(H.p), H.why.join(' · ')) + (fixed ? '' : line('Crit', pct(C.p), C.why.join(' · ') + (critAvg && C.p < 1 ? ` · about ${critAvg} when it does` : '')))
+      + (act.p < 1 ? line('Moves', pct(act.p), act.why.join(' · ')) : '') + (hitsNote ? line('Hits', counts.length > 1 ? `${counts[0][0]}–${counts[counts.length - 1][0]}` : counts[0][0], hitsNote + (counts.length > 1 ? ` · the sums above are for ${shown}` : '')) : '')
+      + line('Expected', Math.round(exp * 10) / 10, `Average per use, counting ${[H.p < 1 ? 'misses' : '', 'critical hits', counts && counts.length > 1 ? 'the number of hits' : '', act.p < 1 ? 'lost turns' : ''].filter(Boolean).join(', ')}. No more than the target’s ${cur} HP is counted.${perHit ? ' Each hit checks accuracy, and a miss ends the move.' : ''}`);
+    if (H.p < 1 || act.p < 1 || (counts && counts.length > 1) || perHit) ko = ''; // it assumes every hit lands; the KO odds below don't
+    return {lo, hi, hp, left: cur, ko, H, C, act, ord, exp, kos, haz, fixed, rec, hitsNote, per: per.length > 1 ? per.map(x => [...x.slice(0, 6), act.p * dMean(x[6], cur)]) : null, as: r.move.name !== name && !proxy ? r.move.name : '', clo: chi ? clo : 0, chi, bk: calcBreak(r, vg, mv.i, more, proxy ? name : '')};
   } catch (e) { return {no: 'Can’t be worked out'}; }
 }
 // How a result comes about, for the Breakdown under each move. The library only hands back the finished numbers,
@@ -2134,7 +2255,7 @@ const M = {
   frac: (a, b) => `<mfrac>${a}${b}</mfrac>`, wrap: x => `<math display="block">${x}</math>`
 };
 const mathDamage = (lv, pw, at, df, tail) => M.wrap(M.row(M.o('('), M.frac(M.row(M.o('('), M.frac(M.row(M.n(2), M.o('×'), lv), M.n(5)), M.o('+'), M.n(2), M.o(')'), M.o('×'), pw, M.o('×'), M.frac(at, df)), M.n(50)), M.o('+'), M.n(2), M.o(')'), tail));
-function calcBreak(r, vg, id, more = '') {
+function calcBreak(r, vg, id, more = '', label = '') {
   const mv = r.move, d = r.rawDesc, F = r.field, g = vg.g, fix = x => +x.toFixed(2);
   const rolls = Array.isArray(r.damage) ? (Array.isArray(r.damage[0]) ? r.damage[0] : r.damage) : null, hits = Array.isArray(r.damage) && Array.isArray(r.damage[0]) ? r.damage.length : 1;
   const line = (k, v, note) => `<div><span>${k}</span><b>${v}</b>${note ? `<i>${esc(note)}</i>` : ''}</div>`;
@@ -2143,7 +2264,11 @@ function calcBreak(r, vg, id, more = '') {
   const ak = mv.overrideOffensiveStat || (phys ? 'atk' : 'spa'), dk = mv.overrideDefensiveStat || (phys ? 'def' : 'spd'), SN = {atk: 'Attack', def: 'Defense', spa: 'Sp. Atk', spd: 'Sp. Def', spe: 'Speed'};
   // The library's stats already have stat stages in them (+1 is ×1.5, +2 is ×2 ...; -1 is ×2/3 ...); rawStats don't.
   const ab = from.boosts[ak] || 0, db = r.defender.boosts[dk] || 0, raw = (m, k) => (m.rawStats || m.stats)[k];
-  const L = r.attacker.level, P = d.moveBP || mv.bp, At = from.stats[ak], Df = r.defender.stats[dk];
+  const L = r.attacker.level, P = d.moveBP || mv.bp, stg = n => n >= 0 ? (2 + n) / 2 : 2 / (2 - n);
+  // Through Gen IV the library keeps stages out of its stats and applies them inside its sum, so they are put in here
+  // (not on a critical hit, which ignores some or all of them in those games: that difference stays under Other).
+  const withStage = (m, k, n) => n && !mv.isCrit && m.stats[k] === raw(m, k) ? Math.max(1, Math.floor(raw(m, k) * stg(n))) : m.stats[k];
+  const At = withStage(from, ak, ab), Df = withStage(r.defender, dk, db);
   const base = Math.floor(Math.floor(Math.floor(2 * L / 5 + 2) * P * At / Df) / 50) + 2;
   const tid = n => +Object.keys(META.types).find(k => META.types[k] === n), mt = tid(mv.type);
   const mods = []; // [label, multiplier, note]
@@ -2162,18 +2287,23 @@ function calcBreak(r, vg, id, more = '') {
   if (scr) mods.push([(phys ? F.defenderSide.isReflect : F.defenderSide.isLightScreen) ? (phys ? 'Reflect' : 'Light Screen') : 'Aurora Veil', F.gameType === 'Doubles' ? fix(2 / 3) : .5, '']);
   const known = mods.reduce((f, m) => f * m[1], 1), max = rolls[rolls.length - 1], other = max / (base * known);
   const who = [d.attackerAbility, d.attackerItem, d.defenderAbility, d.defenderItem, d.terrain && d.terrain + ' Terrain'].filter(Boolean).join(', ');
-  // The sixteen random rolls as ticks along a line from the lowest to the highest; a tick is taller when more
-  // than one roll lands on it, and tapping one shows its amount.
+  // The random rolls as dots along a line from the lowest to the highest: one dot per roll, stacked where rolls
+  // land on the same amount; tapping a stack shows its amount and chance. A mark stands at the average. When the
+  // target's HP falls inside the range (single hits only), a line stands there and the rolls that reach it are red.
   const count = new Map(); for (const x of rolls) count.set(x, (count.get(x) || 0) + 1);
-  const span = max - rolls[0], ticks = [...count].map(([x, n]) => `<button class="rt" data-roll="${x}" data-n="${n}" style="left:${span ? (x - rolls[0]) / span * 100 : 50}%" aria-label="${x} damage, ${n} of 16 rolls"><i style="height:${12 + (n - 1) * 5}px"></i></button>`).join('');
+  const span = max - rolls[0], pos = x => span ? (x - rolls[0]) / span * 100 : 50, tall = Math.max(...count.values()), mean = rolls.reduce((a, b) => a + b, 0) / rolls.length;
+  const hpLeft = r.defender.curHP(), koLine = hits === 1 && hpLeft > rolls[0] && hpLeft <= max, koN = hits === 1 ? rolls.filter(x => x >= hpLeft).length : 0;
+  const ticks = [...count].map(([x, n]) => `<button class="rt ${koN && x >= hpLeft ? 'ko' : ''}" data-roll="${x}" data-p="${pct(n / rolls.length)}" style="left:${pos(x)}%" aria-label="${x} damage, ${pct(n / rolls.length)} of rolls">${'<i></i>'.repeat(n)}</button>`).join('');
+  const plot = `<div class="rl"><div class="rla" style="height:${tall * 11 + 8}px">${ticks}<em style="left:${pos(mean)}%"></em>${koLine ? `<u style="left:${pos(hpLeft)}%"></u>` : ''}</div><div class="rle"><span>${rolls[0]}</span><b></b><span>${max}</span></div>
+    <div class="dlg"><span><i class="k3"></i>Average <b>${Math.round(mean * 10) / 10}</b></span>${koLine ? `<span><i class="k1"></i>KO at ${hpLeft} HP <b>${pct(koN / rolls.length)}</b></span>` : ''}</div></div>`;
   if (Math.abs(other - 1) > .03) mods.push(['Other', '≈ × ' + fix(other), who || 'Effects the calculator applied']);
   return `<details class="bk" data-bk="${id}"><summary>Breakdown</summary>
     <div class="bkm"><p>Base damage, then each multiplier below in turn:</p>${mathDamage(M.t('Level'), M.t('Power'), M.t('Attack'), M.t('Defense'), '')}
     ${mathDamage(M.n(L), M.n(P), M.n(At), M.n(Df), M.row(M.o('='), M.n(base)))}</div>
-    <div class="bkt">${line('Level', L, r.attacker.name)}${line('Power', P, mv.name)}${line('Attack', At, `${from.name}’s ${SN[ak]}${ab && raw(from, ak) !== At ? ` at ${stage(ab)} (from ${raw(from, ak)})` : ''}`)}${line('Defense', Df, `${r.defender.name}’s ${SN[dk]}${db && raw(r.defender, dk) !== Df ? ` at ${stage(db)} (from ${raw(r.defender, dk)})` : ''}`)}
+    <div class="bkt">${line('Level', L, r.attacker.name)}${line('Power', P, label || mv.name)}${line('Attack', At, `${from.name}’s ${SN[ak]}${ab && raw(from, ak) !== At ? ` at ${stage(ab)} (from ${raw(from, ak)})` : ''}`)}${line('Defense', Df, `${r.defender.name}’s ${SN[dk]}${db && raw(r.defender, dk) !== Df ? ` at ${stage(db)} (from ${raw(r.defender, dk)})` : ''}`)}
     ${line('Base damage', base, 'Each division rounds down')}${line('Random', '× 0.85–1', 'One of 16 equally likely rolls')}${mods.map(([k, v, n]) => line(k, typeof v === 'number' ? '× ' + v : v, n)).join('')}
     ${line('Damage', rolls[0] === max ? max : `${rolls[0]}–${max}`, hits > 1 ? `Each of ${hits} hits` : '')}${more}</div>
-    <div class="rl"><div class="rla">${ticks}</div><div class="rle"><span>${rolls[0]}</span><b></b><span>${max}</span></div></div></details>`;
+    ${plot}</details>`;
 }
 async function showCalc() {
   const vg = vgById.get(S.vg || 25), head = `<div class="pad"><h1>Damage</h1><div class="mut sm">${esc(vgName(vg.i))}</div></div>`;
@@ -2189,43 +2319,75 @@ async function showCalc() {
   if (curHash !== 'calc') return;
   const G = CALC.Generations.get(vg.g), g = vg.g, inGame = gameSet(vg.i), ok = e => inGame ? inGame.has(e.i) : e.g <= g;
   const A = atk ? calcMon(G, DC.a, vg) : null, D = byId.get(DC.d.p) ? calcMon(G, DC.d, vg) : null, F = DC.f;
-  const field = new CALC.Field({gameType: F.dbl && g >= 3 ? 'Doubles' : 'Singles', weather: g >= 2 && F.w ? (F.w === 'Snow' && g < 9 ? 'Hail' : F.w) : undefined, terrain: g >= 6 && F.t ? F.t : undefined, isGravity: F.gv && g >= 4, attackerSide: {isHelpingHand: F.hh && F.dbl && g >= 3}, defenderSide: {isReflect: F.rf, isLightScreen: F.ls, isAuroraVeil: F.av && g >= 7, isSR: F.sr && g >= 4, spikes: g >= 2 ? F.sp || 0 : 0}});
-  const state = s => [...(s.bo || []).map((v, i) => v ? `${stage(v)} ${STATS[i]}` : ''), s.acc ? `${stage(s.acc)} Acc` : '', s.eva ? `${stage(s.eva)} Eva` : '', (STATUS.find(x => x[0] === s.st && x[0]) || [])[1], s.te && hasTera(vg) ? 'Tera ' + tname(s.te) : ''].filter(Boolean).join(' · ');
+  const dbl = F.dbl && g >= 3, WX = {Snow: g < 9 ? 'Hail' : 'Snow'};
+  const field = new CALC.Field({gameType: dbl ? 'Doubles' : 'Singles', weather: g >= 2 && F.w && (g >= 6 || !/ /.test(F.w)) ? WX[F.w] || F.w : undefined, terrain: g >= 6 && F.t ? F.t : undefined, isGravity: F.gv && g >= 4,
+    isMagicRoom: F.mr && g >= 5, isWonderRoom: F.wr && g >= 5, isFairyAura: F.fa && g >= 6, isDarkAura: F.da && g >= 6, isAuraBreak: F.ab && g >= 6,
+    isSwordOfRuin: F.r1 && g >= 9, isBeadsOfRuin: F.r2 && g >= 9, isTabletsOfRuin: F.r3 && g >= 9, isVesselOfRuin: F.r4 && g >= 9,
+    attackerSide: {isHelpingHand: F.hh && dbl, isTailwind: F.twa && g >= 4, isBattery: F.bt && dbl && g >= 7, isPowerSpot: F.ps && dbl && g >= 8, isSteelySpirit: F.ss && dbl && g >= 8, isFlowerGift: F.fla && dbl && g >= 4},
+    defenderSide: Object.assign({isReflect: F.rf, isLightScreen: F.ls, isAuroraVeil: F.av && g >= 7, isSR: F.sr && g >= 4, spikes: g >= 2 ? F.sp || 0 : 0, isTailwind: F.twd && g >= 4, isFriendGuard: F.fg && dbl && g >= 5, isFlowerGift: F.fld && dbl && g >= 4,
+      isProtected: F.pt && (canZ(vg) || canMax(vg)), isSeeded: !!F.sd, isSaltCured: F.sl && g >= 9, isForesight: F.fs && g >= 2, isSwitching: F.sw && g >= 2 ? 'out' : undefined}, F.gm && canMax(vg) ? {[F.gm]: true} : {})});
+  // The two Speeds as the library has them after stages, paralysis, items, abilities and Tailwind, for the turn order.
+  let X = {tr: F.tr && g >= 4, terrain: field.terrain}; if (A && D) try { const pr = CALC.calculate(G, A, D, new CALC.Move(G, 'Pound'), field); X.sa = pr.attacker.stats.spe; X.sd = pr.defender.stats.spe; } catch (e) {}
+  const first = X.sa === undefined ? '' : `<div class="dord">${X.sa === X.sd ? 'Speed tie' : `<b>${esc(byId.get((X.tr ? X.sa < X.sd : X.sa > X.sd) ? DC.a.p : DC.d.p).n)}</b> moves first`} <span>Speed ${X.sa} against ${X.sd}${X.tr ? ' · Trick Room' : ''}</span></div>`;
+  const state = s => [s.on && g >= 3 ? 'Ability active' : '', s.dm && canMax(vg) ? 'Dynamax' : '', s.z && canZ(vg) ? 'Z-Moves' : '', s.fe ? 'Focus Energy' : '', s.cf ? 'Confused' : '', s.at && g >= 2 ? 'Infatuated' : '', s.af && g >= 9 ? `${s.af} fainted` : '', s.acc ? `${stage(s.acc)} Acc` : '', s.eva ? `${stage(s.eva)} Eva` : '', (STATUS.find(x => x[0] === s.st && x[0]) || [])[1], s.te && hasTera(vg) ? 'Tera ' + tname(s.te) : ''].filter(Boolean).join(' · ');
+  // Each stat as it stands in battle: the stat with its stage applied, and the stage's multiplier (+1 is ×1.5, +2 is ×2 ...; -1 is ×0.67, -2 is ×0.5 ...).
+  const stats = (s, mon) => `<div class="dst">${[0, 1, 2, 3, 4, 5].filter(i => !(g < 2 && i === 4)).map(i => {
+    const n = i ? (s.bo || [])[i] || 0 : 0, m = n >= 0 ? (2 + n) / 2 : 2 / (2 - n), raw = i ? mon.rawStats[['hp', 'atk', 'def', 'spa', 'spd', 'spe'][i]] : mon.maxHP();
+    return `<div class="${n > 0 ? 'up' : n < 0 ? 'dn' : ''}"><span>${statLab(STATS, i, g)}</span><b>${i ? Math.floor(raw * m) : mon.curHP() < raw ? mon.curHP() + '/' + raw : raw}</b>${n ? `<i>×${+m.toFixed(2)}</i>` : ''}</div>`;
+  }).join('')}</div>`;
   const card = (k, label) => {
     const s = DC[k], e = byId.get(s.p), mon = k === 'a' ? A : D;
     if (!e) return `<div class="dc"><div class="dch">${label}</div><button class="tadd" data-pick="${k}" style="margin:0;width:100%">＋ Pokémon</button></div>`;
     const ab = abById.get(s.a || (pokeAbils(e, null, g)[0] || [0])[0]), it = itById.get(s.it), sp = hasSpread(vg) ? spreadOf(s) : null;
     const evs = sp ? sp.ev.map((v, i) => v ? `${v} ${STATS[i]}` : '').filter(Boolean).join(' / ') : '';
     return `<div class="dc" data-side="${k}" role="button" tabindex="0"><div class="dch">${label}</div><div class="tm">${spr(e.x, false)}<div class="tmi"><b>${esc(e.n)}</b><div class="ts">${pokeTypes(e, null, g).map(tb).join('')}</div></div><span class="abn">${ab && g >= 3 ? esc(ab.n) : ''}${it ? `<br>${esc(it.n)}` : ''}</span></div>
-      <div class="how">${mon ? `<b class="dhp">${mon.curHP() < mon.maxHP() ? mon.curHP() + ' / ' : ''}${mon.maxHP()} HP</b> · Lv ${sp ? sp.l : s.l || S.lvl}${sp ? ` · ${esc(META.nat[sp.n][0])}${evs ? ' · ' + esc(evs) : ''}` : ''}` : `Not in the calculator for ${esc(vgName(vg.i))}`}</div>
-      ${mon && state(s) ? `<div class="how" style="color:var(--ink)">${esc(state(s))}</div>` : ''}</div>`;
+      <div class="how">${mon ? `Lv ${sp ? sp.l : s.l || S.lvl}${sp ? ` · ${esc(META.nat[sp.n][0])}${evs ? ' · ' + esc(evs) : ''}` : ''}` : `Not in the calculator for ${esc(vgName(vg.i))}`}</div>
+      ${mon && state(s) ? `<div class="how" style="color:var(--ink)">${esc(state(s))}</div>` : ''}${mon ? stats(s, mon) : ''}</div>`;
   };
   const dx = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
   const row = id => {
-    const mv = mvG(id, vg.i), r = A && D ? calcRow(G, A, D, mv, vg, field) : {no: ''};
+    const mv = mvG(id, vg.i), r = A && D ? calcRow(G, A, D, mv, vg, field, X) : {no: ''};
     // The bar is the target's HP. On it: the range of damage, the range of a critical hit, and a mark at the expected damage.
     const at = x => Math.min(100, x / r.left * 100), band = (tag, a, b) => `<${tag} style="left:${Math.min(99, at(a))}%;width:${Math.max(1, at(b) - Math.min(99, at(a)))}%"></${tag}>`;
-    const rng = (a, b) => a === b ? a : `${a}–${b}`, of = () => `<span>of ${r.left} HP</span>`, e1 = x => Math.round(x * 10) / 10;
-    const body = r.no !== undefined ? `<div class="how">${esc(r.no)}</div>${r.H ? `<div class="dx">${dx('Hit', pct(r.H.p))}</div><div class="how">${esc(r.H.why.join(' · '))}</div>` : ''}`
-      : r.ohko ? `<div class="drv"><b>${r.H.p ? r.left : 0}</b>${of()}</div><div class="how">${esc(r.ko)}</div><div class="dx">${dx('Hit', pct(r.H.p))}${dx('KO', pct(r.H.p))}</div><div class="how">${esc(r.H.why.join(' · '))}</div>`
+    const rng = (a, b) => a === b ? a : `${a}–${b}`, of = () => `<span>of ${r.left} HP</span>`, e1 = x => Math.round(x * 10) / 10, how = t => t ? `<div class="how">${esc(t)}</div>` : '';
+    const scl = A && D ? statChanges(id, g, A, D) : [], scs = scl.map(c => how(c.text + (c.off ? ` · stopped by ${c.off}` : ''))).join('');
+    // A move's other effect and its chance (burn, flinch ...); stat changes have their own line above.
+    const fx = () => { if (!mv.ec || scl.length || !mv.e || !A || !D) return ''; const aa = abOf(A), off = g >= 5 && aa === 'sheerforce' ? 'Sheer Force' : g >= 3 && !BREAK.includes(aa) && abOf(D) === 'shielddust' ? 'Shield Dust' : g >= 9 && itOf(D) === 'covertcloak' ? 'Covert Cloak' : '';
+      return how(`${mv.e.replace(/\.$/, '')} · ${off ? 'stopped by ' + off : Math.min(100, mv.ec * (g >= 3 && aa === 'serenegrace' ? 2 : 1)) + '%'}`); };
+    const order = r.ord && r.ord.pr ? how(`Priority ${stage(r.ord.pr)} · moves ${r.ord.first ? 'first' : 'last'}`) : '';
+    const kos = r.kos && r.kos.length ? `<div class="dko"><span>KO</span>${r.kos.map(([k, p]) => `<div><b>${pct(p)}</b><i>${k === 1 ? '1 use' : k + ' uses'}</i></div>`).join('')}</div>` : '';
+    const tiles = r.H ? `<div class="dx">${dx('Hit', pct(r.H.p))}${r.fixed || r.ohko || !r.C ? '' : dx('Crit', pct(r.C.p))}${r.act && r.act.p < 1 ? dx('Moves', pct(r.act.p)) : ''}</div>` : '';
+    const notes = () => how(r.as ? `Used as ${r.as}` : '') + (r.per ? '' : how(r.hitsNote)) + how(r.rec) + order + scs + fx() + how(r.act && r.act.p < 1 ? r.act.why.join(' · ') : '');
+    const body = r.no !== undefined ? `<div class="how">${esc(r.no)}</div>${tiles}${r.H ? how(r.H.why.join(' · ')) : ''}${order}${scs}`
+      : r.ohko ? `<div class="drv"><b>${r.H.p ? r.left : 0}</b>${of()}</div>${how(r.ko)}${tiles}${kos}${how(r.H.why.join(' · '))}${notes()}`
       : `<div class="drv"><b>${rng(r.lo, r.hi)}</b>${of()}</div>
       <div class="drw"><div class="drb">${r.hi ? `<u style="width:${at(r.lo)}%"></u>${r.chi ? band('s', r.clo, r.chi) : ''}${band('i', r.lo, r.hi)}` : ''}</div>${r.H ? `<em style="left:${at(r.exp)}%"></em>` : ''}</div>
       ${r.H ? `<div class="dlg"><span><i class="k1"></i>Damage <b>${rng(r.lo, r.hi)}</b></span>${r.chi ? `<span><i class="k2"></i>Crit <b>${rng(r.clo, r.chi)}</b></span>` : ''}<span><i class="k3"></i>Expected <b>${e1(r.exp)}</b></span></div>` : ''}
-      <div class="how">${esc(r.ko)}</div>${r.H ? `<div class="dx">${dx('Hit', pct(r.H.p))}${r.fixed ? '' : dx('Crit', pct(r.C.p))}${r.ko1 > 0 ? dx('KO', pct(r.ko1)) : ''}</div>` : ''}${(r.bk || '').replace('<details', S.bk && S.bk.has(String(id)) ? '<details open' : '<details')}`;
+      ${r.per ? `<div class="dhl">${r.per.map(([n, w, l, h, cl, ch, ex]) => `<div class="drw"><div class="drb"><u style="width:${at(l)}%"></u>${ch ? band('s', cl, ch) : ''}${band('i', l, h)}</div><em style="left:${at(ex)}%"></em></div><p><span>${n} hits <b>${rng(l, h)}</b>${ch ? ` · Crit <b>${rng(cl, ch)}</b>` : ''} · Expected <b>${e1(ex)}</b></span><i>${pct(w)}</i></p>`).join('')}</div>` : ''}
+      ${how(r.ko)}${tiles}${kos}${r.H ? notes() : ''}${(r.bk || '').replace('<details', S.bk && S.bk.has(String(id)) ? '<details open' : '<details')}`;
     return `<div class="dr"><div class="drh"><a href="#m${id}"><b>${esc(mv.n)}</b></a>${tb(mv.t)}<button class="rm" data-unmv="${id}" aria-label="Remove ${esc(mv.n)}">×</button></div>
       ${body}</div>`;
   };
   const mvs = DC.a.mv.filter(id => mvById.has(id)), tog = (k, l) => `<button class="chip ${F[k] ? 'on' : ''}" data-ft="${k}" aria-pressed="${!!F[k]}">${l}</button>`;
   const one = (k, opts) => opts.map(([v, l]) => `<button class="chip ${F[k] === v ? 'on' : ''}" data-fo="${k}" data-v="${v}" aria-pressed="${F[k] === v}">${l}</button>`).join('');
-  view.innerHTML = `${head}<div class="dcs">${card('a', 'Attacker')}<button class="fbtn dir dsw" id="dswap" aria-label="Swap attacker and defender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>${card('d', 'Defender')}</div>
+  view.innerHTML = `${head}<div class="dcs">${card('a', 'Attacker')}<button class="fbtn dir dsw" id="dswap" aria-label="Swap attacker and defender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>${card('d', 'Defender')}</div>${first}
   <h2>Moves <small>${mvs.length}/4</small></h2>${mvs.map(row).join('')}
   ${atk && mvs.length < 4 ? '<button class="tadd" id="dmv">＋ Move</button>' : ''}${!atk ? '<div class="txt mut">Choose an attacker first</div>' : ''}
   <h2>Field</h2>
   ${g >= 3 ? `<div class="seg pg">${[[false, 'Singles'], [true, 'Doubles']].map(([v, l]) => `<button class="${F.dbl === v ? 'on' : ''}" data-dbl="${v ? 1 : ''}" aria-pressed="${F.dbl === v}">${l}</button>`).join('')}</div>` : ''}
-  ${g >= 2 ? `<div class="wrap" style="padding:8px 14px 2px">${one('w', [['Sun', 'Sun'], ['Rain', 'Rain'], ['Sand', 'Sandstorm'], ['Snow', g >= 9 ? 'Snow' : 'Hail']])}</div>` : ''}
+  ${g >= 2 ? `<div class="wrap" style="padding:8px 14px 2px">${one('w', [['Sun', 'Sun'], ['Rain', 'Rain'], ['Sand', 'Sandstorm'], ['Snow', g >= 9 ? 'Snow' : 'Hail'], ...(g >= 6 ? [['Harsh Sunshine', 'Harsh sun'], ['Heavy Rain', 'Heavy rain'], ['Strong Winds', 'Strong winds']] : [])])}</div>` : ''}
   ${g >= 6 ? `<div class="wrap" style="padding:6px 14px 2px">${one('t', [['Electric', 'Electric Terrain'], ['Grassy', 'Grassy Terrain'], ['Psychic', 'Psychic Terrain'], ['Misty', 'Misty Terrain']])}</div>` : ''}
-  <div class="wrap" style="padding:6px 14px 2px">${tog('rf', 'Reflect')}${tog('ls', 'Light Screen')}${g >= 7 ? tog('av', 'Aurora Veil') : ''}${F.dbl && g >= 3 ? tog('hh', 'Helping Hand') : ''}${g >= 4 ? tog('gv', 'Gravity') : ''}${tog('crit', 'Critical hit')}</div>
-  ${g >= 2 ? `<div class="wrap" style="padding:6px 14px 2px">${g >= 4 ? tog('sr', 'Stealth Rock') : ''}<button class="chip ${F.sp ? 'on' : ''}" data-spk aria-label="Spikes, ${F.sp || 0} of 3 layers">Spikes${F.sp ? ' ×' + F.sp : ''}</button></div>` : ''}`;
+  <div class="wrap" style="padding:6px 14px 2px">${tog('rf', 'Reflect')}${tog('ls', 'Light Screen')}${g >= 7 ? tog('av', 'Aurora Veil') : ''}${dbl ? tog('hh', 'Helping Hand') : ''}${g >= 4 ? tog('gv', 'Gravity') : ''}${g >= 4 ? tog('tr', 'Trick Room') : ''}${tog('crit', 'Critical hit')}</div>
+  ${g >= 2 ? `<div class="wrap" style="padding:6px 14px 2px">${g >= 4 ? tog('sr', 'Stealth Rock') : ''}<button class="chip ${F.sp ? 'on' : ''}" data-spk aria-label="Spikes, ${F.sp || 0} of 3 layers">Spikes${F.sp ? ' ×' + F.sp : ''}</button></div>` : ''}
+  ${(() => { // the rarer ones, folded away: [key, label, shown when]
+    const grp = (t, xs) => { const h = xs.filter(x => x[2]).map(x => tog(x[0], x[1])).join(''); return h ? `<div class="gg">${t}</div><div class="wrap" style="padding:2px 14px 6px">${h}</div>` : ''; };
+    const h = grp('Attacker’s side', [['twa', 'Tailwind', g >= 4], ['bt', 'Battery', dbl && g >= 7], ['ps', 'Power Spot', dbl && g >= 8], ['ss', 'Steely Spirit', dbl && g >= 8], ['fla', 'Flower Gift', dbl && g >= 4]])
+      + grp('Defender’s side', [['twd', 'Tailwind', g >= 4], ['fg', 'Friend Guard', dbl && g >= 5], ['fld', 'Flower Gift', dbl && g >= 4], ['pt', 'Protect', canZ(vg) || canMax(vg)], ['sw', 'Switching out', g >= 2], ['sd', 'Leech Seed', true], ['sl', 'Salt Cure', g >= 9], ['fs', 'Foresight', g >= 2]])
+      + (canMax(vg) ? `<div class="gg">G-Max on the defender’s side</div><div class="wrap" style="padding:2px 14px 6px">${one('gm', [['steelsurge', 'Steelsurge'], ['vinelash', 'Vine Lash'], ['wildfire', 'Wildfire'], ['cannonade', 'Cannonade'], ['volcalith', 'Volcalith']])}</div>` : '')
+      + grp('Whole field', [['mr', 'Magic Room', g >= 5], ['wr', 'Wonder Room', g >= 5], ['fog', 'Fog', g === 4], ['fa', 'Fairy Aura', g >= 6], ['da', 'Dark Aura', g >= 6], ['ab', 'Aura Break', g >= 6], ['r1', 'Sword of Ruin', g >= 9], ['r2', 'Beads of Ruin', g >= 9], ['r3', 'Tablets of Ruin', g >= 9], ['r4', 'Vessel of Ruin', g >= 9]]);
+    const n = ['twa', 'bt', 'ps', 'ss', 'fla', 'twd', 'fg', 'fld', 'pt', 'sw', 'sd', 'sl', 'fs', 'gm', 'mr', 'wr', 'fog', 'fa', 'da', 'ab', 'r1', 'r2', 'r3', 'r4'].filter(k => F[k]).length;
+    return h ? `<details class="bk fmore" ${S.fmore ? 'open' : ''}><summary>More${n ? ` <small>${n} on</small>` : ''}</summary>${h}</details>` : '';
+  })()}`;
   const again = () => { saveDC(); keep(showCalc); };
   const learn = new Set(((det && det.mv[vg.i]) || []).map(x => x[0]));
   const pickMon = k => { // every Pokémon in the game, or one from a team with its set (the current team first)
@@ -2240,9 +2402,10 @@ async function showCalc() {
     }, [['all', 'Pokémon'], ['team', 'Teams']]);
   };
   view.onclick = e => {
+    const fm = e.target.closest('.fmore summary'); if (fm) { setTimeout(() => { S.fmore = fm.parentNode.open; }); return; }
     const sm = e.target.closest('.bk summary'); if (sm) { const dt = sm.parentNode; setTimeout(() => { S.bk = S.bk || new Set(); dt.open ? S.bk.add(dt.dataset.bk) : S.bk.delete(dt.dataset.bk); }); return; } // stays open through redraws
-    const rt = e.target.closest('.rt'); if (rt) { const rl = rt.closest('.rl'); rl.querySelectorAll('.rt').forEach(x => x.classList.toggle('on', x === rt)); rl.querySelector('.rle b').textContent = rt.dataset.roll + (rt.dataset.n > 1 ? ` ×${rt.dataset.n}` : ''); return; }
-    if (e.target.closest('.bk')) return;
+    const rt = e.target.closest('.rt'); if (rt) { const rl = rt.closest('.rl'); rl.querySelectorAll('.rt').forEach(x => x.classList.toggle('on', x === rt)); rl.querySelector('.rle b').textContent = `${rt.dataset.roll} · ${rt.dataset.p}`; return; }
+    if (e.target.closest('.bk:not(.fmore)')) return;
     const pk = e.target.closest('[data-pick]'); if (pk) return pickMon(pk.dataset.pick);
     const un = e.target.closest('[data-unmv]'); if (un) { DC.a.mv = DC.a.mv.filter(x => x !== +un.dataset.unmv); return again(); }
     if (e.target.closest('a[href]')) return;
@@ -2267,15 +2430,17 @@ function openSide(k, vg, again, pickMon) {
   const el = $('#sheetIn'), cur = () => { const ids = abs.map(a => a[0]); return ids.includes(s.a) ? s.a : ids[0] || 0; };
   const drawA = () => { $('#ea').innerHTML = abs.length ? '<div class="gg">Ability</div>' + abs.map(([a, h]) => { const x = abById.get(a), on = a === cur(); return `<button class="opt ${on ? 'on' : ''}" data-ab="${a}" aria-pressed="${on}"><b>${esc(x.n)}${h ? ' <span class="tag">Hidden</span>' : ''}</b><span>${esc(x.e || x.f || '')}</span></button>`; }).join('') : ''; };
   const drawI = () => { if (g < 2) return; const it = itById.get(s.it); $('#ei').innerHTML = `<div class="gg">Item</div><div class="wrap">${it ? `<button class="chip on" data-unit aria-label="Remove item">${esc(it.n)}<i>×</i></button>` : '<button class="chip" data-additem>+ Item</button>'}</div>`; };
-  $('#esp').innerHTML = sp ? '<div class="gg">Stats</div>' + spreadHtml(sp, B, e) : `<div class="gg">Level</div><div class="spt"><label>Level<input type="number" inputmode="numeric" min="1" max="100" data-lv value="${s.l || S.lvl}"></label></div>`;
+  $('#esp').innerHTML = sp ? '<div class="gg">Stats</div>' + spreadHtml(sp, B, e, s.bo || []) : `<div class="gg">Level</div><div class="spt"><label>Level<input type="number" inputmode="numeric" min="1" max="100" data-lv value="${s.l || S.lvl}"></label></div>`;
   const bo = () => s.bo || (s.bo = [0, 0, 0, 0, 0, 0]), sel = (k, opts, cur) => `<select data-bt="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   $('#ebt').innerHTML = `<div class="gg">Battle</div>
-    <div class="mins bo">${[1, 2, 3, 4, 5].map(i => `<label><span>${statLab(STATS, i, g)}</span>${sel('bo' + i, [6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map(n => [n, n ? stage(n) : '–']), (s.bo || [])[i] || 0)}</label>`).join('')}${[['acc', 'Acc'], ['eva', 'Eva']].map(([f, l]) => `<label><span>${l}</span>${sel(f, [6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map(n => [n, n ? stage(n) : '–']), s[f] || 0)}</label>`).join('')}</div>
+    <div class="mins bo" style="grid-template-columns:repeat(${sp ? 2 : 7},minmax(0,1fr))">${(sp ? [] : [1, 2, 3, 4, 5]).map(i => `<label><span>${statLab(STATS, i, g)}</span>${sel('bo' + i, [6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map(n => [n, n ? stage(n) : '–']), (s.bo || [])[i] || 0)}</label>`).join('')}${[['acc', sp ? 'Accuracy' : 'Acc'], ['eva', sp ? 'Evasion' : 'Eva']].map(([f, l]) => `<label><span>${l}</span>${sel(f, [6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map(n => [n, n ? stage(n) : '–']), s[f] || 0)}</label>`).join('')}</div>
+    <div class="wrap" style="padding:8px 16px 4px">${[['on', 'Ability active', g >= 3], ['dm', 'Dynamax', canMax(vg)], ['z', 'Z-Moves', canZ(vg)], ['fe', 'Focus Energy', true], ['cf', 'Confused', true], ['at', 'Infatuated', g >= 2]].filter(x => x[2]).map(([f, l]) => `<button class="chip ${s[f] ? 'on' : ''}" data-bf="${f}" aria-pressed="${!!s[f]}">${l}</button>`).join('')}</div>
+    ${g >= 2 ? `<div class="spt eq"><label>Gender${sel('gd', [['', '–'], ['M', 'Male'], ['F', 'Female'], ['N', 'None']], s.gd || '')}</label>${g >= 9 ? `<label>Allies fainted${sel('af', [0, 1, 2, 3, 4, 5].map(n => [n, n]), s.af || 0)}</label>` : ''}${(itById.get(s.it) || {}).n === 'Metronome' ? `<label>Uses in a row${sel('mu', [0, 1, 2, 3, 4, 5].map(n => [n, n]), s.mu || 0)}</label>` : ''}</div>` : ''}
     <div class="spt eq"><label>Status${sel('st', STATUS, s.st || '')}</label>${hasTera(vg) ? `<label>Tera type${sel('te', [[0, 'None'], ...typesFor(9).map(ty => [ty, esc(tname(ty))])], s.te || 0)}</label>` : ''}
     <label>HP %<input type="number" inputmode="numeric" min="1" max="100" data-bt="hp" value="${s.hp > 0 && s.hp < 100 ? s.hp : 100}"></label></div>`;
   el.oninput = ev => {
     const bt = ev.target.dataset.bt, v = ev.target.value;
-    if (bt) { if (bt === 'st') s.st = v; else if (bt === 'te') s.te = +v; else if (bt === 'acc' || bt === 'eva') s[bt] = +v; else if (bt === 'hp') s.hp = Math.max(1, Math.min(100, parseInt(v, 10) || 100)); else bo()[+bt.slice(2)] = +v; saveDC(); return; }
+    if (bt) { if (bt === 'st' || bt === 'gd') s[bt] = v; else if (bt === 'af' || bt === 'mu') s[bt] = +v; else if (bt === 'te') s.te = +v; else if (bt === 'acc' || bt === 'eva') s[bt] = +v; else if (bt === 'hp') s.hp = Math.max(1, Math.min(100, parseInt(v, 10) || 100)); else bo()[+bt.slice(2)] = +v; saveDC(); return; }
     if (sp && ev.target.dataset.sp) { spreadInput(sp, ev.target, B, e); Object.assign(s, {l: sp.l, n: sp.n, iv: sp.iv.slice(), ev: sp.ev.slice()}); }
     else if (ev.target.dataset.lv !== undefined) s.l = Math.max(1, Math.min(100, parseInt(ev.target.value, 10) || 1));
     else return;
@@ -2284,6 +2449,7 @@ function openSide(k, vg, again, pickMon) {
   el.onclick = ev => {
     if (ev.target.closest('[data-x],a[href]')) { closeSheet(); return again(); }
     if (ev.target.closest('[data-chg]')) return pickMon(k);
+    const bf = ev.target.closest('[data-bf]'); if (bf) { s[bf.dataset.bf] = !s[bf.dataset.bf]; bf.classList.toggle('on', !!s[bf.dataset.bf]); bf.setAttribute('aria-pressed', !!s[bf.dataset.bf]); return saveDC(); }
     const ab = ev.target.closest('[data-ab]'); if (ab) { s.a = +ab.dataset.ab; saveDC(); return drawA(); }
     if (ev.target.closest('[data-unit]')) { s.it = 0; saveDC(); return drawI(); }
     if (ev.target.closest('[data-additem]') && ITEMS) {
