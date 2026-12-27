@@ -81,6 +81,14 @@ docs/
   library's own Pokémon (`calcMon`) and asks it for each move's result
   (`calcRow`). The two sides and the field are kept as `pdex.dc`. Games whose
   battle rules the library doesn't have are listed in `NOCALC`.
+- **Chance to hit and to crit** (`hitChance`, `critChance`) are Dexter's own,
+  since the library only works out damage. The rules for each generation are
+  written above `hitChance`, with what is left out. A move's accuracy comes
+  from `mvAt`; its critical-hit ratio per generation is `cr` / `crh` in
+  `moves.json`, read from Showdown's `data/mods/gen<N>/moves.ts`. `calcRow`
+  runs the library with and without a critical hit and mixes the two into
+  the Expected figure. One-hit KO moves and status moves never reach the
+  library: they only get a chance to hit.
 - **The bottom bar** has four tabs; Data and Tools are groups whose pages
   open in a list above them (`markNav`). A group shows the name and icon of
   the page being viewed when it is one of its own.

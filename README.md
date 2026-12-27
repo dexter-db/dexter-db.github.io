@@ -77,7 +77,9 @@ an app you can install on your home screen.
   to four moves, and see the damage range and the
   chance to knock out. Weather, terrain, screens, hazards, Helping Hand, doubles and critical
   hits are a tap each, and **Breakdown** under a move shows the formula with its
-  numbers filled in. It follows the rules of the game picked.
+  numbers filled in. Each move also shows its chance to hit, its chance of a
+  critical hit and the damage to expect from one use with both counted in;
+  accuracy and evasion stages sit beside the other stat stages. It follows the rules of the game picked.
 - **Type calculator:** pick one or two types to see weaknesses, resistances,
   immunities, offensive coverage, and which Pokémon have that typing.
 - **Installable and offline:** add it to your home screen, then open the menu

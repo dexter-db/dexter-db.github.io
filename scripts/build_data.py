@@ -274,6 +274,7 @@ def text_runs(by_vg, skip=None):
 # ---------- move flags (Pokémon Showdown) ----------
 # PokéAPI's own flags stop at Sword / Shield and have no slicing or wind flag, so these come from
 # Showdown's move table. They are the newest games' values; older differences aren't recorded.
+# (The critical-hit ratio below is the exception: that is read for every generation.)
 # FLAGS and FX give the bit order of a move's `fl` and `k` fields; the app's MFLAG / MFX lists match it.
 FLAGS = ['contact', 'sound', 'punch', 'bite', 'pulse', 'bullet', 'slicing', 'wind', 'powder', 'dance', 'charge',
          'recharge', 'defrost', 'bypasssub', 'protect', 'reflectable', 'snatch', 'mirror', 'gravity', 'heal']
@@ -293,8 +294,36 @@ with open(os.path.join(SHOWDOWN, 'data', 'moves.ts'), encoding='utf-8') as f:
              sum(1 << i for i, (_, rx) in enumerate(FX) if re.search(rx, body, re.M))]
         sd_moves[key] = v
         sd_num.setdefault(int(num.group(1)), v)
+# Critical-hit ratio, per generation. Showdown's is 1 for an ordinary move, 2 or more for a high-crit one, and
+# `willCrit` for one that always crits (kept here as CRIT_ALWAYS). The main table is the newest games; each
+# data/mods/gen<N>/moves.ts lists what differed in generation N, and a generation without its own entry takes
+# the next one's. sd_crit: {move: [ratio in the newest games, {generation: ratio where it differs}]}.
+CRIT_ALWAYS = 9
+def crit_of(body):
+    w = re.search(r'^\t\twillCrit: (true|false)', body, re.M)
+    c = re.search(r'^\t\tcritRatio: (\d+)', body, re.M)
+    if w and w.group(1) == 'true': return CRIT_ALWAYS
+    if c: return int(c.group(1))
+    return 1 if w else None  # "willCrit: false" takes an always-crit away
+crit_gen = {9: {}}
+with open(os.path.join(SHOWDOWN, 'data', 'moves.ts'), encoding='utf-8') as f:
+    for key, body in re.findall(r'^\t"?(\w+)"?: \{\n(.*?)^\t\},?$', f.read(), re.S | re.M):
+        crit_gen[9][key] = crit_of(body) or 1
+for g in range(8, 0, -1):
+    crit_gen[g] = dict(crit_gen[g + 1])
+    path = os.path.join(SHOWDOWN, 'data', 'mods', f'gen{g}', 'moves.ts')
+    if not os.path.exists(path):
+        raise SystemExit(f'Missing {path}: run scripts/fetch_sources.sh again')
+    with open(path, encoding='utf-8') as f:
+        for key, body in re.findall(r'^\t"?(\w+)"?: \{\n(.*?)^\t\},?$', f.read(), re.S | re.M):
+            c = crit_of(body)
+            if c is not None: crit_gen[g][key] = c
+sd_crit = {}
+for key, now in crit_gen[9].items():
+    old = {g: crit_gen[g][key] for g in range(1, 9) if crit_gen[g].get(key, now) != now}
+    if now != 1 or old: sd_crit[key] = [now, old]
 # Goes into the offline cache name: it changes when a flag does, not on every Showdown commit.
-sd_hash = hashlib.sha1(json.dumps(sd_moves, sort_keys=True).encode()).hexdigest()[:7]
+sd_hash = hashlib.sha1(json.dumps([sd_moves, sd_crit], sort_keys=True).encode()).hexdigest()[:7]
 def sd_move(mid, identifier):
     """A move's [flags, effects] from Showdown: by name ("breakneck-blitz--special" is "breakneckblitz"), else by number."""
     return sd_moves.get(sd_key(identifier.split('--')[0])) or sd_num.get(mid)
@@ -346,6 +375,10 @@ for r in rows('moves'):
     else:
         if sd[0]: mo['fl'] = sd[0]
         if sd[1]: mo['k'] = sd[1]
+    cr = sd_crit.get(sd_key(r['identifier'].split('--')[0]))
+    if cr:
+        if cr[0] != 1: mo['cr'] = cr[0]
+        if cr[1]: mo['crh'] = cr[1]
     if I(r['effect_id']) in eff_notes:
         mo['x'] = [[o, fill_effect(clean(t), None)] for o, t in sorted(eff_notes[I(r['effect_id'])])]
     moves_out.append(mo)

@@ -26,7 +26,7 @@
    PICTURE: big pixel sprite inside a lens disc tinted by the Pokémon's own type.
    COLOUR and TYPE: Pokédex red housing, white screen (graphite at night), the 18 type colours as accents; Barlow + Barlow Condensed numerals.
    LAYOUT: one column for a phone: top bar with search, a tab per topic on each Pokémon page, filters in a bottom sheet, bottom tab bar; widens to 760px. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--card:light-dark(#f2f3f5,#1c1f24);--line:light-dark(#e1e3e8,#2a2e35);--ink:light-dark(#16181c,#eceef2);--mut:light-dark(#5d6470,#9aa2ae);--red:#dc1f2e;--redd:#a3121e;--hi:light-dark(#fff4c2,#3a3313)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--card:light-dark(#f2f3f5,#1c1f24);--line:light-dark(#e1e3e8,#2a2e35);--ink:light-dark(#16181c,#eceef2);--mut:light-dark(#5d6470,#9aa2ae);--red:#dc1f2e;--redd:#a3121e;--hi:light-dark(#fff4c2,#3a3313);--crit:light-dark(#d98a00,#f0b429)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;height:100%}
@@ -258,7 +258,7 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .spt label{display:flex;flex-direction:column;gap:3px;font:600 12px Barlow,system-ui,sans-serif;color:var(--mut)}.spt label:last-child{flex:1;min-width:0}
 .spt input,.spt select,.spg input{height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
 .spt input{width:72px;padding:0;text-align:center}.spt.eq label{flex:1;min-width:0}.spt.eq input{width:100%}
-.mins.bo{grid-template-columns:repeat(5,minmax(0,1fr))}.mins.bo select{width:100%;height:40px;padding:0 2px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px 'Barlow Condensed',sans-serif;text-align:center;text-align-last:center}.spt select{width:100%;padding:0 8px}
+.mins.bo{grid-template-columns:repeat(7,minmax(0,1fr))}.mins.bo select{width:100%;height:40px;padding:0 2px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px 'Barlow Condensed',sans-serif;text-align:center;text-align-last:center}.spt select{width:100%;padding:0 8px}
 .spg{display:grid;grid-template-columns:40px 36px minmax(0,1fr) minmax(0,1fr) 52px;gap:6px 8px;align-items:center;padding:6px 16px 2px;font-variant-numeric:tabular-nums}
 .spg .h{font:600 12px Barlow,system-ui,sans-serif;color:var(--mut);text-align:center}.spg .h.r{text-align:right}
 .spg .l{font-weight:600;font-size:15px;color:var(--mut)}.spg .l.up{color:var(--red)}.spg .l.dn{color:light-dark(#1f6fd6,#6aa9ff)}
@@ -347,8 +347,14 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .drh{display:flex;align-items:center;gap:8px}.drh a{flex:1;min-width:0}.drh b{font-weight:600;font-size:17px}
 .drh .rm{flex:none;width:36px;height:36px;margin:-6px -8px -6px 0;border:0;background:none;font-size:22px;color:var(--mut);cursor:pointer}
 .drv{display:flex;align-items:baseline;gap:10px;margin-top:2px}.drv b{font:700 24px/1.1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}.drv span{font-size:13px;color:var(--mut)}
-.drb{position:relative;height:10px;border-radius:5px;background:var(--card);overflow:hidden;margin-top:6px}
-.drb u{position:absolute;left:0;top:0;bottom:0;background:var(--red)}.drb i{position:absolute;top:0;bottom:0;background:var(--red);opacity:.45}
+.dx{display:flex;gap:6px;margin-top:8px}.dx div{flex:1;min-width:0;padding:5px 8px 4px;border-radius:8px;background:var(--card)}.dx span{display:block;font-size:12px;font-weight:600;color:var(--mut)}.dx b{font:700 18px/1.15 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.drw{position:relative;margin-top:8px;padding:3px 0}
+.drb{position:relative;height:12px;border-radius:6px;background:var(--card);overflow:hidden}
+.drb u{position:absolute;left:0;top:0;bottom:0;background:var(--red);opacity:.3}.drb i{position:absolute;top:0;bottom:0;background:var(--red)}.drb s{position:absolute;top:0;bottom:0;background:var(--crit)}
+.drw em{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 1.5px var(--bg)}
+.dlg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}.dlg span{display:inline-flex;align-items:center;gap:5px}.dlg b{color:var(--ink);font-weight:600}
+.dlg i{width:10px;height:10px;border-radius:3px;background:var(--red)}.dlg .k2{background:var(--crit)}.dlg .k3{width:3px;height:13px;border-radius:2px;background:var(--ink);margin:0 3px}
+.dhp{color:var(--ink);font-weight:600}
 .bk{margin-top:8px;border:1px solid var(--line);border-radius:10px}
 .bk summary{padding:9px 12px;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer}
 .bk[open] summary{border-bottom:1px solid var(--line)}
@@ -1969,7 +1975,7 @@ function calcNames(g) {
   return t;
 }
 const side0 = () => ({p: 0, a: 0, it: 0, mv: []});
-const DC = (o => ({a: Object.assign(side0(), o.a), d: Object.assign(side0(), o.d), f: Object.assign({dbl: false, w: '', t: '', rf: false, ls: false, av: false, sr: false, sp: 0, hh: false, crit: false}, o.f)}))(store.get('dc', {}) || {});
+const DC = (o => ({a: Object.assign(side0(), o.a), d: Object.assign(side0(), o.d), f: Object.assign({dbl: false, w: '', t: '', rf: false, ls: false, av: false, sr: false, sp: 0, hh: false, crit: false, gv: false}, o.f)}))(store.get('dc', {}) || {});
 const saveDC = () => store.set('dc', DC);
 // A side as the calculator's Pokémon, or null when it has no such Pokémon in this generation.
 function calcMon(G, s, vg) {
@@ -1987,13 +1993,136 @@ function calcMon(G, s, vg) {
   const mon = new CALC.Pokemon(G, sp.name, o);
   return s.hp > 0 && s.hp < 100 ? new CALC.Pokemon(G, sp.name, Object.assign(o, {curHP: Math.max(1, Math.floor(mon.maxHP() * s.hp / 100))})) : mon;
 }
-function calcRow(G, A, D, mv, vg, field) { // one move's result: {lo, hi, hp, ko} or {no: why}
-  if (mv.c === 1) return {no: 'Status move'};
-  const name = calcNames(vg.g).mv.get(CALC.toID(mv.n)); if (!name) return {no: 'Not in the calculator'};
+// ---- chance to hit and to crit ----
+// The library works out damage only, so these two are Dexter's own, by generation:
+//   Gen I    accuracy is out of 255 and checked against 0-255, so everything but a never-miss move can miss 1 time
+//            in 256; accuracy and evasion stages apply one after the other, with the same ratios as other stats.
+//            Critical hits come from base Speed (÷2, ×8 for a high-crit move, out of 256).
+//   Gen II   the stage ratios become thirds, still one after the other; 255 always hits; BrightPowder takes 20 off.
+//   Gen III+ the two stages are added into one (accuracy − evasion, within ±6), and accuracy is a percentage.
+//   Crit stages: 1/16, 1/8, 1/4, 1/3, 1/2 through Gen V; 1/16, 1/8, 1/2, always in Gen VI; 1/24 first from Gen VII.
+// Wonder Skin only touches status moves, which get a chance to hit and nothing else.
+// Left out: Focus Energy and other one-turn effects, Zoom Lens, Micle Berry, fog, Tangled Feet, and targets
+// that are underground or in the air.
+const ACC1 = [25, 28, 33, 40, 50, 66, 100, 150, 200, 250, 300, 350, 400], ACC2 = [33, 36, 43, 50, 60, 75, 100, 133, 166, 200, 233, 266, 300];
+const OHKO = new Set(['fissure', 'guillotine', 'horndrill', 'sheercold']);
+const CRITS = g => g === 2 ? [17 / 256, 1 / 8, 1 / 4, 85 / 256, 1 / 2] : g <= 5 ? [1 / 16, 1 / 8, 1 / 4, 1 / 3, 1 / 2] : g === 6 ? [1 / 16, 1 / 8, 1 / 2, 1] : [1 / 24, 1 / 8, 1 / 2, 1];
+const pct = x => (x > 0 && x < .001 ? '<0.1' : x < 1 && x > .999 ? '>99.9' : Math.round(x * 1000) / 10) + '%';
+const abOf = x => CALC.toID(x.ability || ''), itOf = x => CALC.toID(x.item || ''), BREAK = ['moldbreaker', 'teravolt', 'turboblaze'];
+// m: the library's move; mv: Dexter's, as it is in the picked game (for its accuracy). -> {p: 0-1, why: [notes]}
+function hitChance(g, A, D, m, mv, field) {
+  const id = CALC.toID(m.name), aa = abOf(A), da = BREAK.includes(aa) ? '' : abOf(D), w = field.weather || '', why = [];
+  const sure = t => ({p: 1, why: [t]}), none = t => ({p: 0, why: [t]});
+  if (g >= 4 && (aa === 'noguard' || abOf(D) === 'noguard')) return sure('No Guard');
+  let aS = DC.a.acc || 0, eS = DC.d.eva || 0;
+  if (OHKO.has(id)) {
+    if (g === 1) { if (D.stats.spe > A.stats.spe) return none('Fails against a faster target'); }
+    else if (D.level > A.level) return none('Fails against a higher level');
+    if (g >= 3 && da === 'sturdy') return none('Sturdy');
+    if (g === 2) return {p: Math.min(255, 76 + 2 * (A.level - D.level)) / 256, why: ['30%, plus 2 in 256 for each level above the target']};
+    if (g >= 3) { const b = id === 'sheercold' && g >= 7 && !A.types.includes('Ice') ? 20 : 30; return {p: Math.min(100, b + A.level - D.level) / 100, why: [`${b}%, plus 1% for each level above the target`]}; }
+  }
+  let a = OHKO.has(id) ? 30 : mv.a;
+  if (a == null) return sure('Never misses');
+  if (id === 'toxic' && g >= 6 && A.types.includes('Poison')) return sure('Never misses from a Poison type');
+  if (/Rain/.test(w) && (id === 'thunder' && g >= 2 || ['hurricane', 'bleakwindstorm', 'wildboltstorm', 'sandsearstorm'].includes(id))) return sure('Never misses in rain');
+  if (/Hail|Snow/.test(w) && id === 'blizzard' && g >= 4) return sure(`Never misses in ${w.toLowerCase()}`);
+  if (/Sun/.test(w) && (id === 'thunder' && g >= 2 || id === 'hurricane')) { a = 50; why.push('50% in sun'); }
+  else if (g >= 5 && da === 'wonderskin' && m.category === 'Status' && a > 50) { a = 50; why.push('Wonder Skin makes status moves 50%'); }
+  else why.push(`${a}% accuracy`);
+  if (g >= 4 && da === 'unaware' && aS) { aS = 0; why.push('Unaware ignores accuracy stages'); }
+  const skip = g >= 4 && aa === 'unaware' ? 'Unaware' : ['chipaway', 'sacredsword', 'darkestlariat'].includes(id) ? m.name : '';
+  if (skip && eS) { eS = 0; why.push(`${skip} ignores evasion stages`); }
+  if (eS > 0 && (aa === 'keeneye' && g >= 6 || aa === 'illuminate' && g >= 9 || aa === 'mindseye')) { eS = 0; why.push(`${A.ability} ignores raised evasion`); }
+  if (aS) why.push(`${stage(aS)} accuracy`);
+  if (eS) why.push(`${stage(eS)} evasion`);
+  const dit = itOf(D), mods = []; // [multiplier, label]
+  if (g >= 4 && field.isGravity) mods.push([5 / 3, 'Gravity']);
+  if (g >= 3 && aa === 'compoundeyes') mods.push([1.3, 'Compound Eyes']);
+  if (g >= 3 && aa === 'hustle' && m.category === 'Physical') mods.push([.8, 'Hustle']);
+  if (g >= 5 && aa === 'victorystar') mods.push([1.1, 'Victory Star']);
+  if (g >= 4 && itOf(A) === 'widelens') mods.push([1.1, 'Wide Lens']);
+  if (g >= 3 && da === 'sandveil' && /Sand/.test(w)) mods.push([.8, 'Sand Veil']);
+  if (g >= 4 && da === 'snowcloak' && /Hail|Snow/.test(w)) mods.push([.8, 'Snow Cloak']);
+  if (g >= 3 && dit === 'brightpowder') mods.push([.9, 'Bright Powder']);
+  if (g >= 3 && dit === 'laxincense') mods.push([g === 3 ? .95 : .9, 'Lax Incense']);
+  for (const x of mods) why.push(`${x[1]} × ${+x[0].toFixed(2)}`);
+  if (g <= 2) {
+    const T = g === 1 ? ACC1 : ACC2;
+    let v = Math.floor(a * 255 / 100);
+    v = Math.floor(v * T[aS + 6] / 100); v = Math.floor(v * T[6 - eS] / 100);
+    if (g === 2 && dit === 'brightpowder') { v -= 20; why.push('Bright Powder −20 of 255'); }
+    v = Math.max(1, Math.min(255, v));
+    if (g === 2 && v === 255) return {p: 1, why};
+    if (v === 255) why.push('Misses 1 time in 256');
+    return {p: v / 256, why};
+  }
+  const st = Math.max(-6, Math.min(6, aS - eS));
+  let v = g <= 4 ? Math.floor(a * ACC2[st + 6] / 100) : Math.floor(a * (st >= 0 ? (3 + st) / 3 : 3 / (3 - st)));
+  for (const x of mods) v = Math.floor(v * x[0] + 1e-9);
+  return {p: Math.max(0, Math.min(100, v)) / 100, why};
+}
+function critChance(g, A, D, m, id) {
+  if (DC.f.crit) return {p: 1, why: ['Set under Field']};
+  const src = mvById.get(id) || {}, ratio = (src.crh && src.crh[g]) || src.cr || 1, aa = abOf(A), da = BREAK.includes(aa) ? '' : abOf(D), ai = itOf(A), sp = CALC.toID(A.name), why = [];
+  if (g >= 3 && (da === 'battlearmor' || da === 'shellarmor')) return {p: 0, why: [D.ability]};
+  if (ratio >= 9) return {p: 1, why: ['Always a critical hit']};
+  if (g >= 7 && aa === 'merciless' && /psn|tox/.test(D.status || '')) return {p: 1, why: ['Merciless against a poisoned target']};
+  if (g === 1) { const b = A.species.baseStats.spe, t = Math.min(255, Math.floor(b / 2) * (ratio > 1 ? 8 : 1)); return {p: t / 256, why: [`Base Speed ${b}${ratio > 1 ? ', high-crit move' : ''}`]}; }
+  let n = ratio - 1; if (n) why.push(`High-crit move +${n}`);
+  if (g >= 4 && aa === 'superluck') { n++; why.push('Super Luck +1'); }
+  if (ai === 'scopelens' || ai === 'razorclaw') { n++; why.push(`${A.item} +1`); }
+  if ((ai === 'leek' || ai === 'stick') && /^(farfetchd|sirfetchd)/.test(sp) || ai === 'luckypunch' && sp === 'chansey') { n += 2; why.push(`${A.item} +2`); }
+  const T = CRITS(g); if (!why.length) why.push('Base rate');
+  return {p: T[Math.min(n, T.length - 1)], why};
+}
+const avg = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
+// A result's average damage, hit by hit. With `cap` (the target's HP), a single hit counts no roll for more than that.
+function hitMeans(r, cap = Infinity) {
+  const d = r.damage; if (!Array.isArray(d)) return [Math.min(d, cap)];
+  if (!Array.isArray(d[0]) && !(r.move.hits > 1)) return [avg(d.map(x => Math.min(x, cap)))];
+  if (Array.isArray(d[0])) return d.map(avg);
+  const n = r.move.hits > 1 && r.range()[1] === d[d.length - 1] * r.move.hits ? r.move.hits : 1;
+  return Array(n).fill(avg(d));
+}
+function calcRow(G, A, D, mv, vg, field) { // one move's result: {lo, hi, hp, ko, ...} or {no: why}
+  const name = calcNames(vg.g).mv.get(CALC.toID(mv.n)), g = vg.g;
+  if (mv.c === 1) { // no damage, but one aimed at the target can still miss
+    let H; if (mv.a != null) try { H = hitChance(g, A, D, {name: mv.n, category: 'Status'}, mv, field); } catch (e) {}
+    return {no: 'Status move', H};
+  }
+  if (!name) return {no: 'Not in the calculator'};
+  const line = (k, v, note) => `<div><span>${k}</span><b>${v}</b>${note ? `<i>${esc(note)}</i>` : ''}</div>`;
   try {
-    const r = CALC.calculate(G, A, D, new CALC.Move(G, name, {isCrit: DC.f.crit}), field), [lo, hi] = r.range(), hp = r.defender.maxHP();
+    if (OHKO.has(CALC.toID(name))) { // the library has no damage for these: they either miss or take everything
+      const m = new CALC.Move(G, name), tid = n => +Object.keys(META.types).find(k => META.types[k] === n), mt = tid(m.type);
+      const eff = D.types.reduce((f, ty) => f * (tid(ty) ? factor(mt, tid(ty), g) : 1), 1), ice = CALC.toID(name) === 'sheercold' && g >= 7 && D.types.includes('Ice');
+      const H = !eff || ice ? {p: 0, why: ['No effect']} : CALC.toID(name) === 'fissure' && g >= 3 && abOf(D) === 'levitate' && !BREAK.includes(abOf(A)) && !field.isGravity ? {p: 0, why: ['Levitate']} : hitChance(g, A, D, m, mv, field);
+      return {hp: D.maxHP(), left: D.curHP(), ohko: true, H, ko: H.p ? 'One-hit KO when it hits' : H.why[0]};
+    }
+    const run = crit => CALC.calculate(G, A, D, new CALC.Move(G, name, {isCrit: crit}), field);
+    const r = run(DC.f.crit), [lo, hi] = r.range(), hp = r.defender.maxHP();
     let ko = ''; try { ko = hi ? r.kochance().text : ''; } catch (e) {}
-    return {lo, hi, hp, ko: hi ? ko : 'No effect', bk: hi ? calcBreak(r, vg, mv.i) : ''};
+    if (!hi) return {lo, hi, hp, left: r.defender.curHP(), ko: 'No effect', bk: ''};
+    // Expected damage: the chance to hit, times the average roll with critical hits mixed in at their rate.
+    const H = hitChance(g, r.attacker, r.defender, r.move, mv, field), fixed = !Array.isArray(r.damage);
+    const C = fixed ? {p: 0, why: ['Fixed damage']} : critChance(g, r.attacker, r.defender, r.move, mv.i);
+    let rc = r; if (!fixed && !DC.f.crit) try { rc = run(true); } catch (e) {}
+    const left = r.defender.curHP(), raw = hitMeans(r)[0], base = hitMeans(r, left), crit = hitMeans(rc, left), each = base.map((x, i) => (1 - C.p) * x + C.p * (crit.length === base.length ? crit[i] : x));
+    // A move that checks accuracy before every hit stops at its first miss. A 2-5 hit move is shown at three
+    // hits, which is the average through Gen IV; from Gen V the average is 3.1.
+    const perHit = r.move.multiaccuracy && each.length > 1 && abOf(r.attacker) !== 'skilllink', data = G.moves.get(CALC.toID(name)) || {};
+    const many = g >= 5 && each.length === 3 && Array.isArray(data.multihit) && data.multihit[1] === 5 ? 3.1 / 3 : 1;
+    // Damage past the target's remaining HP isn't counted: a sure knockout that hits 90% of the time is worth 90% of that HP.
+    const all = (perHit ? each.reduce((t, x, i) => t + x * H.p ** (i + 1), 0) : H.p * each.reduce((a, b) => a + b, 0)) * many, exp = Math.min(all, H.p * left);
+    const capped = exp < all || each.length === 1 && base[0] < raw;
+    // The chance one use knocks the target out, for a plain single hit.
+    const k1 = x => { try { const k = x.kochance(); return k.n === 1 ? (k.chance === undefined ? 0 : k.chance) : 0; } catch (e) { return 0; } };
+    const ko1 = each.length === 1 ? H.p * ((1 - C.p) * k1(r) + C.p * k1(rc)) : 0;
+    const more = line('Hit', pct(H.p), H.why.join(' · ')) + (fixed ? '' : line('Crit', pct(C.p), C.why.join(' · ') + (C.p > 0 && C.p < 1 && crit.length === base.length && crit[0] !== base[0] ? ` · ${Math.round(crit.reduce((a, b) => a + b, 0))} on average when it does` : '')))
+      + line('Expected', Math.round(exp * 10) / 10, (perHit ? 'Average per use. Each hit checks accuracy, and a miss ends the move.' : many > 1 ? 'Average per use, counting misses and critical hits, at 3.1 hits' : 'Average per use, counting misses and critical hits') + (capped ? ` · Capped at the target’s ${left} HP` : ''));
+    const cr = rc !== r && C.p > 0 ? rc.range() : null;
+    return {lo, hi, hp, left, ko, H, C, exp, ko1, fixed, clo: cr && cr[0], chi: cr && cr[1], bk: calcBreak(r, vg, mv.i, more)};
   } catch (e) { return {no: 'Can’t be worked out'}; }
 }
 // How a result comes about, for the Breakdown under each move. The library only hands back the finished numbers,
@@ -2005,11 +2134,11 @@ const M = {
   frac: (a, b) => `<mfrac>${a}${b}</mfrac>`, wrap: x => `<math display="block">${x}</math>`
 };
 const mathDamage = (lv, pw, at, df, tail) => M.wrap(M.row(M.o('('), M.frac(M.row(M.o('('), M.frac(M.row(M.n(2), M.o('×'), lv), M.n(5)), M.o('+'), M.n(2), M.o(')'), M.o('×'), pw, M.o('×'), M.frac(at, df)), M.n(50)), M.o('+'), M.n(2), M.o(')'), tail));
-function calcBreak(r, vg, id) {
+function calcBreak(r, vg, id, more = '') {
   const mv = r.move, d = r.rawDesc, F = r.field, g = vg.g, fix = x => +x.toFixed(2);
   const rolls = Array.isArray(r.damage) ? (Array.isArray(r.damage[0]) ? r.damage[0] : r.damage) : null, hits = Array.isArray(r.damage) && Array.isArray(r.damage[0]) ? r.damage.length : 1;
   const line = (k, v, note) => `<div><span>${k}</span><b>${v}</b>${note ? `<i>${esc(note)}</i>` : ''}</div>`;
-  if (!rolls) return `<details class="bk" data-bk="${id}"><summary>Breakdown</summary><div class="bkt">${line('Fixed damage', r.damage, 'This move ignores stats and type.')}</div></details>`;
+  if (!rolls) return `<details class="bk" data-bk="${id}"><summary>Breakdown</summary><div class="bkt">${line('Fixed damage', r.damage, 'This move ignores stats and type.')}${more}</div></details>`;
   const phys = mv.category === 'Physical', from = mv.overrideOffensivePokemon === 'target' ? r.defender : r.attacker;
   const ak = mv.overrideOffensiveStat || (phys ? 'atk' : 'spa'), dk = mv.overrideDefensiveStat || (phys ? 'def' : 'spd'), SN = {atk: 'Attack', def: 'Defense', spa: 'Sp. Atk', spd: 'Sp. Def', spe: 'Speed'};
   // The library's stats already have stat stages in them (+1 is ×1.5, +2 is ×2 ...; -1 is ×2/3 ...); rawStats don't.
@@ -2043,7 +2172,7 @@ function calcBreak(r, vg, id) {
     ${mathDamage(M.n(L), M.n(P), M.n(At), M.n(Df), M.row(M.o('='), M.n(base)))}</div>
     <div class="bkt">${line('Level', L, r.attacker.name)}${line('Power', P, mv.name)}${line('Attack', At, `${from.name}’s ${SN[ak]}${ab && raw(from, ak) !== At ? ` at ${stage(ab)} (from ${raw(from, ak)})` : ''}`)}${line('Defense', Df, `${r.defender.name}’s ${SN[dk]}${db && raw(r.defender, dk) !== Df ? ` at ${stage(db)} (from ${raw(r.defender, dk)})` : ''}`)}
     ${line('Base damage', base, 'Each division rounds down')}${line('Random', '× 0.85–1', 'One of 16 equally likely rolls')}${mods.map(([k, v, n]) => line(k, typeof v === 'number' ? '× ' + v : v, n)).join('')}
-    ${line('Damage', rolls[0] === max ? max : `${rolls[0]}–${max}`, hits > 1 ? `Each of ${hits} hits` : '')}</div>
+    ${line('Damage', rolls[0] === max ? max : `${rolls[0]}–${max}`, hits > 1 ? `Each of ${hits} hits` : '')}${more}</div>
     <div class="rl"><div class="rla">${ticks}</div><div class="rle"><span>${rolls[0]}</span><b></b><span>${max}</span></div></div></details>`;
 }
 async function showCalc() {
@@ -2060,22 +2189,31 @@ async function showCalc() {
   if (curHash !== 'calc') return;
   const G = CALC.Generations.get(vg.g), g = vg.g, inGame = gameSet(vg.i), ok = e => inGame ? inGame.has(e.i) : e.g <= g;
   const A = atk ? calcMon(G, DC.a, vg) : null, D = byId.get(DC.d.p) ? calcMon(G, DC.d, vg) : null, F = DC.f;
-  const field = new CALC.Field({gameType: F.dbl && g >= 3 ? 'Doubles' : 'Singles', weather: g >= 2 && F.w ? (F.w === 'Snow' && g < 9 ? 'Hail' : F.w) : undefined, terrain: g >= 6 && F.t ? F.t : undefined, attackerSide: {isHelpingHand: F.hh && F.dbl && g >= 3}, defenderSide: {isReflect: F.rf, isLightScreen: F.ls, isAuroraVeil: F.av && g >= 7, isSR: F.sr && g >= 4, spikes: g >= 2 ? F.sp || 0 : 0}});
-  const state = s => [...(s.bo || []).map((v, i) => v ? `${stage(v)} ${STATS[i]}` : ''), (STATUS.find(x => x[0] === s.st && x[0]) || [])[1], s.te && hasTera(vg) ? 'Tera ' + tname(s.te) : '', s.hp > 0 && s.hp < 100 ? s.hp + '% HP' : ''].filter(Boolean).join(' · ');
+  const field = new CALC.Field({gameType: F.dbl && g >= 3 ? 'Doubles' : 'Singles', weather: g >= 2 && F.w ? (F.w === 'Snow' && g < 9 ? 'Hail' : F.w) : undefined, terrain: g >= 6 && F.t ? F.t : undefined, isGravity: F.gv && g >= 4, attackerSide: {isHelpingHand: F.hh && F.dbl && g >= 3}, defenderSide: {isReflect: F.rf, isLightScreen: F.ls, isAuroraVeil: F.av && g >= 7, isSR: F.sr && g >= 4, spikes: g >= 2 ? F.sp || 0 : 0}});
+  const state = s => [...(s.bo || []).map((v, i) => v ? `${stage(v)} ${STATS[i]}` : ''), s.acc ? `${stage(s.acc)} Acc` : '', s.eva ? `${stage(s.eva)} Eva` : '', (STATUS.find(x => x[0] === s.st && x[0]) || [])[1], s.te && hasTera(vg) ? 'Tera ' + tname(s.te) : ''].filter(Boolean).join(' · ');
   const card = (k, label) => {
     const s = DC[k], e = byId.get(s.p), mon = k === 'a' ? A : D;
     if (!e) return `<div class="dc"><div class="dch">${label}</div><button class="tadd" data-pick="${k}" style="margin:0;width:100%">＋ Pokémon</button></div>`;
     const ab = abById.get(s.a || (pokeAbils(e, null, g)[0] || [0])[0]), it = itById.get(s.it), sp = hasSpread(vg) ? spreadOf(s) : null;
     const evs = sp ? sp.ev.map((v, i) => v ? `${v} ${STATS[i]}` : '').filter(Boolean).join(' / ') : '';
     return `<div class="dc" data-side="${k}" role="button" tabindex="0"><div class="dch">${label}</div><div class="tm">${spr(e.x, false)}<div class="tmi"><b>${esc(e.n)}</b><div class="ts">${pokeTypes(e, null, g).map(tb).join('')}</div></div><span class="abn">${ab && g >= 3 ? esc(ab.n) : ''}${it ? `<br>${esc(it.n)}` : ''}</span></div>
-      <div class="how">${mon ? `Lv ${sp ? sp.l : s.l || S.lvl}${sp ? ` · ${esc(META.nat[sp.n][0])}${evs ? ' · ' + esc(evs) : ''}` : ''}` : `Not in the calculator for ${esc(vgName(vg.i))}`}</div>
+      <div class="how">${mon ? `<b class="dhp">${mon.curHP() < mon.maxHP() ? mon.curHP() + ' / ' : ''}${mon.maxHP()} HP</b> · Lv ${sp ? sp.l : s.l || S.lvl}${sp ? ` · ${esc(META.nat[sp.n][0])}${evs ? ' · ' + esc(evs) : ''}` : ''}` : `Not in the calculator for ${esc(vgName(vg.i))}`}</div>
       ${mon && state(s) ? `<div class="how" style="color:var(--ink)">${esc(state(s))}</div>` : ''}</div>`;
   };
+  const dx = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
   const row = id => {
-    const mv = mvG(id, vg.i), r = A && D ? calcRow(G, A, D, mv, vg, field) : {no: ''}, pc = x => Math.round(x / r.hp * 1000) / 10;
+    const mv = mvG(id, vg.i), r = A && D ? calcRow(G, A, D, mv, vg, field) : {no: ''};
+    // The bar is the target's HP. On it: the range of damage, the range of a critical hit, and a mark at the expected damage.
+    const at = x => Math.min(100, x / r.left * 100), band = (tag, a, b) => `<${tag} style="left:${Math.min(99, at(a))}%;width:${Math.max(1, at(b) - Math.min(99, at(a)))}%"></${tag}>`;
+    const rng = (a, b) => a === b ? a : `${a}–${b}`, of = () => `<span>of ${r.left} HP</span>`, e1 = x => Math.round(x * 10) / 10;
+    const body = r.no !== undefined ? `<div class="how">${esc(r.no)}</div>${r.H ? `<div class="dx">${dx('Hit', pct(r.H.p))}</div><div class="how">${esc(r.H.why.join(' · '))}</div>` : ''}`
+      : r.ohko ? `<div class="drv"><b>${r.H.p ? r.left : 0}</b>${of()}</div><div class="how">${esc(r.ko)}</div><div class="dx">${dx('Hit', pct(r.H.p))}${dx('KO', pct(r.H.p))}</div><div class="how">${esc(r.H.why.join(' · '))}</div>`
+      : `<div class="drv"><b>${rng(r.lo, r.hi)}</b>${of()}</div>
+      <div class="drw"><div class="drb">${r.hi ? `<u style="width:${at(r.lo)}%"></u>${r.chi ? band('s', r.clo, r.chi) : ''}${band('i', r.lo, r.hi)}` : ''}</div>${r.H ? `<em style="left:${at(r.exp)}%"></em>` : ''}</div>
+      ${r.H ? `<div class="dlg"><span><i class="k1"></i>Damage <b>${rng(r.lo, r.hi)}</b></span>${r.chi ? `<span><i class="k2"></i>Crit <b>${rng(r.clo, r.chi)}</b></span>` : ''}<span><i class="k3"></i>Expected <b>${e1(r.exp)}</b></span></div>` : ''}
+      <div class="how">${esc(r.ko)}</div>${r.H ? `<div class="dx">${dx('Hit', pct(r.H.p))}${r.fixed ? '' : dx('Crit', pct(r.C.p))}${r.ko1 > 0 ? dx('KO', pct(r.ko1)) : ''}</div>` : ''}${(r.bk || '').replace('<details', S.bk && S.bk.has(String(id)) ? '<details open' : '<details')}`;
     return `<div class="dr"><div class="drh"><a href="#m${id}"><b>${esc(mv.n)}</b></a>${tb(mv.t)}<button class="rm" data-unmv="${id}" aria-label="Remove ${esc(mv.n)}">×</button></div>
-      ${r.no !== undefined ? `<div class="how">${esc(r.no)}</div>` : `<div class="drv"><b>${pc(r.lo)}–${pc(r.hi)}%</b><span>${r.lo}–${r.hi} of ${r.hp} HP</span></div>
-      <div class="drb"><i style="left:${Math.min(100, pc(r.lo))}%;width:${Math.max(1, Math.min(100, pc(r.hi)) - Math.min(100, pc(r.lo)))}%"></i><u style="width:${Math.min(100, pc(r.lo))}%"></u></div><div class="how">${esc(r.ko)}</div>${(r.bk || '').replace('<details', S.bk && S.bk.has(String(id)) ? '<details open' : '<details')}`}</div>`;
+      ${body}</div>`;
   };
   const mvs = DC.a.mv.filter(id => mvById.has(id)), tog = (k, l) => `<button class="chip ${F[k] ? 'on' : ''}" data-ft="${k}" aria-pressed="${!!F[k]}">${l}</button>`;
   const one = (k, opts) => opts.map(([v, l]) => `<button class="chip ${F[k] === v ? 'on' : ''}" data-fo="${k}" data-v="${v}" aria-pressed="${F[k] === v}">${l}</button>`).join('');
@@ -2086,7 +2224,7 @@ async function showCalc() {
   ${g >= 3 ? `<div class="seg pg">${[[false, 'Singles'], [true, 'Doubles']].map(([v, l]) => `<button class="${F.dbl === v ? 'on' : ''}" data-dbl="${v ? 1 : ''}" aria-pressed="${F.dbl === v}">${l}</button>`).join('')}</div>` : ''}
   ${g >= 2 ? `<div class="wrap" style="padding:8px 14px 2px">${one('w', [['Sun', 'Sun'], ['Rain', 'Rain'], ['Sand', 'Sandstorm'], ['Snow', g >= 9 ? 'Snow' : 'Hail']])}</div>` : ''}
   ${g >= 6 ? `<div class="wrap" style="padding:6px 14px 2px">${one('t', [['Electric', 'Electric Terrain'], ['Grassy', 'Grassy Terrain'], ['Psychic', 'Psychic Terrain'], ['Misty', 'Misty Terrain']])}</div>` : ''}
-  <div class="wrap" style="padding:6px 14px 2px">${tog('rf', 'Reflect')}${tog('ls', 'Light Screen')}${g >= 7 ? tog('av', 'Aurora Veil') : ''}${F.dbl && g >= 3 ? tog('hh', 'Helping Hand') : ''}${tog('crit', 'Critical hit')}</div>
+  <div class="wrap" style="padding:6px 14px 2px">${tog('rf', 'Reflect')}${tog('ls', 'Light Screen')}${g >= 7 ? tog('av', 'Aurora Veil') : ''}${F.dbl && g >= 3 ? tog('hh', 'Helping Hand') : ''}${g >= 4 ? tog('gv', 'Gravity') : ''}${tog('crit', 'Critical hit')}</div>
   ${g >= 2 ? `<div class="wrap" style="padding:6px 14px 2px">${g >= 4 ? tog('sr', 'Stealth Rock') : ''}<button class="chip ${F.sp ? 'on' : ''}" data-spk aria-label="Spikes, ${F.sp || 0} of 3 layers">Spikes${F.sp ? ' ×' + F.sp : ''}</button></div>` : ''}`;
   const again = () => { saveDC(); keep(showCalc); };
   const learn = new Set(((det && det.mv[vg.i]) || []).map(x => x[0]));
@@ -2111,7 +2249,7 @@ async function showCalc() {
     const sd = e.target.closest('[data-side]'); if (sd) return openSide(sd.dataset.side, vg, again, pickMon);
     if (e.target.closest('#dswap')) { [DC.a, DC.d] = [DC.d, DC.a]; return again(); }
     if (e.target.closest('#dmv')) {
-      const L = movesNow().filter(m => genOK(m) && m.c !== 1 && !DC.a.mv.includes(m.i)).sort((a, b) => learn.has(b.i) - learn.has(a.i) || a.n.localeCompare(b.n));
+      const L = movesNow().filter(m => genOK(m) && !DC.a.mv.includes(m.i)).sort((a, b) => learn.has(b.i) - learn.has(a.i) || a.n.localeCompare(b.n));
       return pickFrom('Moves', L.map(m => ({i: m.i, n: m.n, s: `${learn.has(m.i) ? 'Learns · ' : ''}${tname(m.t)} · ${CAT[m.c]}${m.p ? ' · ' + m.p : ''}`})), id => { closeSheet(); if (id) { DC.a.mv = [...DC.a.mv.filter(x => mvById.has(x)), id].slice(0, 4); again(); } });
     }
     const dbl = e.target.closest('[data-dbl]'); if (dbl) { F.dbl = !!dbl.dataset.dbl; return again(); }
@@ -2132,12 +2270,12 @@ function openSide(k, vg, again, pickMon) {
   $('#esp').innerHTML = sp ? '<div class="gg">Stats</div>' + spreadHtml(sp, B, e) : `<div class="gg">Level</div><div class="spt"><label>Level<input type="number" inputmode="numeric" min="1" max="100" data-lv value="${s.l || S.lvl}"></label></div>`;
   const bo = () => s.bo || (s.bo = [0, 0, 0, 0, 0, 0]), sel = (k, opts, cur) => `<select data-bt="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   $('#ebt').innerHTML = `<div class="gg">Battle</div>
-    <div class="mins bo">${[1, 2, 3, 4, 5].map(i => `<label><span>${statLab(STATS, i, g)}</span>${sel('bo' + i, [6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map(n => [n, n ? stage(n) : '–']), (s.bo || [])[i] || 0)}</label>`).join('')}</div>
+    <div class="mins bo">${[1, 2, 3, 4, 5].map(i => `<label><span>${statLab(STATS, i, g)}</span>${sel('bo' + i, [6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map(n => [n, n ? stage(n) : '–']), (s.bo || [])[i] || 0)}</label>`).join('')}${[['acc', 'Acc'], ['eva', 'Eva']].map(([f, l]) => `<label><span>${l}</span>${sel(f, [6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map(n => [n, n ? stage(n) : '–']), s[f] || 0)}</label>`).join('')}</div>
     <div class="spt eq"><label>Status${sel('st', STATUS, s.st || '')}</label>${hasTera(vg) ? `<label>Tera type${sel('te', [[0, 'None'], ...typesFor(9).map(ty => [ty, esc(tname(ty))])], s.te || 0)}</label>` : ''}
     <label>HP %<input type="number" inputmode="numeric" min="1" max="100" data-bt="hp" value="${s.hp > 0 && s.hp < 100 ? s.hp : 100}"></label></div>`;
   el.oninput = ev => {
     const bt = ev.target.dataset.bt, v = ev.target.value;
-    if (bt) { if (bt === 'st') s.st = v; else if (bt === 'te') s.te = +v; else if (bt === 'hp') s.hp = Math.max(1, Math.min(100, parseInt(v, 10) || 100)); else bo()[+bt.slice(2)] = +v; saveDC(); return; }
+    if (bt) { if (bt === 'st') s.st = v; else if (bt === 'te') s.te = +v; else if (bt === 'acc' || bt === 'eva') s[bt] = +v; else if (bt === 'hp') s.hp = Math.max(1, Math.min(100, parseInt(v, 10) || 100)); else bo()[+bt.slice(2)] = +v; saveDC(); return; }
     if (sp && ev.target.dataset.sp) { spreadInput(sp, ev.target, B, e); Object.assign(s, {l: sp.l, n: sp.n, iv: sp.iv.slice(), ev: sp.ev.slice()}); }
     else if (ev.target.dataset.lv !== undefined) s.l = Math.max(1, Math.min(100, parseInt(ev.target.value, 10) || 1));
     else return;
