@@ -279,7 +279,7 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .tgrid button.off{opacity:.35}
 .stb{height:40px;width:100%;padding:0 6px;border-radius:8px;border:1.5px solid var(--line);background:none;color:var(--mut);font:700 15px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .stb:not([value=""]){border-color:transparent;background:var(--tc);color:var(--tx,#fff)}.stb.open{outline:2px solid var(--red);outline-offset:1px}
-#spop{position:fixed;z-index:60;left:50%;transform:translateX(-50%);width:min(332px,calc(100% - 24px));padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:0 6px 22px #0007;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#spop{position:fixed;z-index:60;width:min(332px,calc(100% - 24px));padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:0 6px 22px #0007;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #spop[hidden]{display:none}#spop .tgrid{padding:0;grid-template-columns:repeat(3,minmax(0,1fr))}#spop button{height:42px;font-size:14px;white-space:nowrap}
 #spop .snone{grid-column:1/-1;background:none;color:var(--mut);border:1.5px solid var(--line)}#spop .snone.on{border:3px solid var(--ink);color:var(--ink)}
 .sbrn{--tc:#e8590c}.spar{--tc:#f5bd00;--tx:#2a2100}.spsn{--tc:#9141cb}.stox{--tc:#5e2a8a}.sslp{--tc:#7c8490}.sfrz{--tc:#3cc8ec;--tx:#062a33}
@@ -2990,45 +2990,48 @@ Promise.all([...['index', 'meta', 'moves', 'chains'].map(n => getJSON(`data/${n}
   loadText();
 }).catch(() => { view.innerHTML = '<div class="empty">No connection · <a href="" style="text-decoration:underline">Reload</a></div>'; });
 if (swOK) navigator.serviceWorker.register('sw.js').catch(() => {});
-/* ---------- status: one button; tap it for the choices, or hold it, slide onto one and let go ---------- */
+/* ---------- status: one button; tap it for the choices, or hold it and slide to one ---------- */
+// The choices open around the finger (around the button, for a tap): None in the middle, under the finger, with
+// three statuses above it and three below. Held, letting go without moving clears the status, and a short move up
+// or down, and to a side for the outer ones, lights a status: the zones are tighter than the buttons, so the
+// finger need not reach them. Well clear of the popup leaves the status as it was.
 // The button carries the status as its value and fires an ordinary `input` event, so a page reads it like a dropdown.
 (() => {
+  const ROWS = [['brn', 'slp', 'par'], ['psn', 'frz', 'tox']], NAME = v => (STATUS.find(y => y[0] === v) || STATUS[0])[1].replace('Healthy', 'None');
+  const cell = v => `<button type="button" class="s${v}" data-sv="${v}">${NAME(v)}</button>`;
   const pop = document.createElement('div'); pop.id = 'spop'; pop.hidden = true;
-  pop.innerHTML = `<div class="tgrid">${STATUS.slice(1).map(([v, l]) => `<button type="button" class="s${v}" data-sv="${v}">${l}</button>`).join('')}<button type="button" class="snone" data-sv="">None</button></div>`;
+  pop.innerHTML = `<div class="tgrid">${ROWS[0].map(cell).join('')}<button type="button" class="snone" data-sv="">None</button>${ROWS[1].map(cell).join('')}</div>`;
   document.body.appendChild(pop);
   const opts = [...pop.querySelectorAll('button')];
-  let btn = null, cand = null, timer = 0, drag = false, x0 = 0, y0 = 0, pick = '';
+  let btn = null, cand = null, timer = 0, drag = false, sx = 0, sy = 0, pick = '', mx = 0, my = 0;
   const mark = v => { pick = v; for (const o of opts) o.classList.toggle('on', o.dataset.sv === v); };
   const close = () => { clearTimeout(timer); timer = 0; cand = null; drag = false; if (btn) btn.classList.remove('open'); btn = null; pop.hidden = true; };
-  const open = b => {
-    close(); btn = b; pop.hidden = false; mark(b.value); b.classList.add('open');
-    const r = b.getBoundingClientRect(), h = pop.offsetHeight, top = r.top - h - 14;
-    pop.style.top = (top < 8 ? Math.min(innerHeight - h - 8, r.bottom + 14) : top) + 'px';
+  const open = (b, cx, cy, v) => { // centred on a point, as far as the screen allows
+    close(); btn = b; b.classList.add('open'); pop.hidden = false;
+    const w = pop.offsetWidth, h = pop.offsetHeight, l = Math.max(8, Math.min(innerWidth - w - 8, cx - w / 2)), t = Math.max(8, Math.min(innerHeight - h - 8, cy - h / 2));
+    pop.style.left = l + 'px'; pop.style.top = t + 'px'; mx = l + w / 2; my = t + h / 2; mark(v);
   };
   const set = v => {
     const b = btn; close();
     if (!b || !b.isConnected || b.value === v) return;
-    const x = STATUS.find(y => y[0] === v);
-    b.value = v; b.className = 'stb' + (v ? ' s' + v : ''); b.textContent = v ? x[1] : 'None';
+    b.value = v; b.className = 'stb' + (v ? ' s' + v : ''); b.textContent = NAME(v);
     b.dispatchEvent(new Event('input', {bubbles: true}));
   };
-  // While sliding, the choice nearest the finger lights up; well clear of the popup means leave it as it was.
-  const near = (cx, cy) => {
-    const p = pop.getBoundingClientRect(); if (cx < p.left - 28 || cx > p.right + 28 || cy < p.top - 28 || cy > p.bottom + 28) return btn.value;
-    let best = btn.value, bd = 1e9;
-    for (const o of opts) { const r = o.getBoundingClientRect(), dx = Math.max(r.left - cx, 0, cx - r.right), dy = Math.max(r.top - cy, 0, cy - r.bottom), d = dx * dx + dy * dy; if (d < bd) { bd = d; best = o.dataset.sv; } }
-    return best;
+  const zone = (cx, cy) => { // which choice the finger means, measured from the middle of the popup
+    const dx = cx - mx, dy = cy - my;
+    if (Math.abs(dx) > pop.offsetWidth / 2 + 40 || Math.abs(dy) > pop.offsetHeight / 2 + 40) return btn.value;
+    return Math.abs(dy) <= 20 ? '' : ROWS[dy < 0 ? 0 : 1][dx < -30 ? 0 : dx > 30 ? 2 : 1];
   };
   document.addEventListener('touchstart', e => {
     const b = e.touches.length === 1 && e.target.closest && e.target.closest('[data-stb]');
     clearTimeout(timer); timer = 0; cand = null; if (!b) return;
-    cand = b; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
-    timer = setTimeout(() => { timer = 0; if (!cand || !cand.isConnected) return; open(cand); drag = true; if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {} }, 280);
+    cand = b; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    timer = setTimeout(() => { timer = 0; if (!cand || !cand.isConnected) return; open(cand, sx, sy, ''); mark(zone(sx, sy)); drag = true; if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {} }, 280);
   }, {passive: true, capture: true});
   document.addEventListener('touchmove', e => {
     const cx = e.touches[0].clientX, cy = e.touches[0].clientY;
-    if (drag) { if (e.cancelable) e.preventDefault(); const v = near(cx, cy); if (v !== pick) mark(v); }
-    else if (timer && (Math.abs(cx - x0) > 8 || Math.abs(cy - y0) > 8)) { clearTimeout(timer); timer = 0; cand = null; }
+    if (drag) { if (e.cancelable) e.preventDefault(); const v = zone(cx, cy); if (v !== pick) { mark(v); if (navigator.vibrate) try { navigator.vibrate(4); } catch (err) {} } }
+    else if (timer && (Math.abs(cx - sx) > 8 || Math.abs(cy - sy) > 8)) { clearTimeout(timer); timer = 0; cand = null; }
   }, {passive: false, capture: true});
   document.addEventListener('touchend', e => {
     if (drag) { if (e.cancelable) e.preventDefault(); set(pick); } else { clearTimeout(timer); timer = 0; cand = null; } // no click after a slide
@@ -3039,7 +3042,7 @@ if (swOK) navigator.serviceWorker.register('sw.js').catch(() => {});
     const t = e.target.closest ? e.target : document.body, o = t.closest('#spop button'), b = t.closest('[data-stb]');
     if (o) { e.stopPropagation(); return set(o.dataset.sv); }
     if (btn) { e.preventDefault(); e.stopPropagation(); if (!t.closest('#spop')) close(); return; }
-    if (b) { e.preventDefault(); open(b); }
+    if (b) { e.preventDefault(); const r = b.getBoundingClientRect(); open(b, r.left + r.width / 2, r.top + r.height / 2, b.value); }
   }, true);
   addEventListener('scroll', () => { if (btn && !drag) close(); }, true);
   addEventListener('hashchange', close);
