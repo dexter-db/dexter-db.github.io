@@ -5,8 +5,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const html = fs.readFileSync(`${process.argv[2] || 'site'}/index.html`, 'utf8');
 const src = html.slice(html.indexOf('// catch:begin'), html.indexOf('// catch:end'));
-const ctx = {}; vm.createContext(ctx); vm.runInContext(src + '\nthis.api = {catchBalls, crAt, ballsIn};', ctx);
-const {catchBalls, crAt, ballsIn} = ctx.api;
+const ctx = {}; vm.createContext(ctx); vm.runInContext(src + '\nthis.api = {catchBalls, crAt, ballsIn, ballText};', ctx);
+const {catchBalls, crAt, ballsIn, ballText} = ctx.api;
 const VG = {rb: {i: 1, g: 1}, y: {i: 2, g: 1}, gs: {i: 3, g: 2}, rs: {i: 5, g: 3}, e: {i: 6, g: 3}, dp: {i: 8, g: 4}, hgss: {i: 10, g: 4}, bw: {i: 11, g: 5}, xy: {i: 15, g: 6}, oras: {i: 16, g: 6},
   sm: {i: 17, g: 7}, usum: {i: 18, g: 7}, swsh: {i: 20, g: 8}, bdsp: {i: 23, g: 8}, sv: {i: 25, g: 9}};
 const base = {cr: 45, M: 100, H: 100, lvl: 50, st: '', types: [1], w: 500, spe: 50, sid: 1, turn: 2, yl: 50, dex: 0, bd: 8};
@@ -73,5 +73,11 @@ eq('Kyogre in Gen III', crAt(382, 3, VG.e), 5); eq('Kyogre in X and Y', crAt(382
 eq('Rayquaza in Gen III', crAt(384, 45, VG.e), 3); eq('Rayquaza in X and Y', crAt(384, 45, VG.xy), 3); eq('Rayquaza in ORAS', crAt(384, 45, VG.oras), 45);
 eq('Dialga in Gen IV', crAt(483, 3, VG.dp), 30); eq('Dialga in X and Y', crAt(483, 3, VG.xy), 30); eq('Dialga in ORAS', crAt(483, 3, VG.oras), 3);
 eq('Reshiram in Gen V', crAt(643, 3, VG.bw), 45); eq('Reshiram in X and Y', crAt(643, 3, VG.xy), 45); eq('Reshiram in Sun and Moon', crAt(643, 3, VG.sm), 3); eq('Kartana in Sun and Moon', crAt(798, 45, VG.sm), 255);
+// The item pages' wording: every ball in every game has some, and its numbers are the calculator's.
+for (const vg of Object.keys(VG)) for (const n of ballsIn(VG[vg])) if (!ballText(n, VG[vg])) { bad++; console.log(`FAIL no wording for ${n} in ${vg}`); }
+const mult = (vg, ball, o) => +catchBalls({...base, vg: VG[vg], ...o}).rows.find(x => x.n === ball).m.slice(1);
+eq('Timer Ball wording, Gen V turn 6', mult('bw', 'Timer Ball', {turn: 6}), 2.5); eq('Timer Ball wording, Gen V turn 11', mult('bw', 'Timer Ball', {turn: 11}), 4); eq('Timer Ball wording, Gen V turn 10', mult('bw', 'Timer Ball', {turn: 10}) < 4, true);
+eq('Timer Ball wording, Gen IV turn 21', mult('dp', 'Timer Ball', {turn: 21}), 3); eq('Timer Ball wording, Gen IV turn 31', mult('dp', 'Timer Ball', {turn: 31}), 4); eq('Timer Ball wording, Gen IV turn 30', mult('dp', 'Timer Ball', {turn: 30}) < 4, true);
+eq('Nest Ball wording, Gen III level 10', mult('e', 'Nest Ball', {lvl: 10}), 3); eq('Nest Ball wording, Gen V level 20', mult('bw', 'Nest Ball', {lvl: 20}), 2.1); eq('Nest Ball wording, Gen VII level 29', mult('sm', 'Nest Ball', {lvl: 29}), 1.2); eq('Nest Ball wording, Gen VII level 30', mult('sm', 'Nest Ball', {lvl: 30}), 1);
 console.log(bad ? `${bad} failed` : 'catch calculator: all checks pass');
 process.exit(bad ? 1 : 0);
