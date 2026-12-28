@@ -381,9 +381,9 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .bkt b{font:700 18px 'Barlow Condensed',sans-serif}.bkt i{font-style:normal;font-size:13px;color:var(--mut)}
 .rl{padding:6px 24px 12px}
 .rla{position:relative;border-bottom:2px solid var(--line)}
-.rt{position:absolute;bottom:0;top:0;width:20px;margin-left:-10px;padding:0 0 3px;border:0;background:none;cursor:pointer;display:flex;flex-direction:column-reverse;align-items:center;gap:2px}
-.rt i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--mut)}.rt.ko i{background:var(--red)}
-.rt.on i{background:var(--ink)}.rt.on.ko i{background:var(--ink);box-shadow:0 0 0 2px var(--red)}
+.rl .rt{position:absolute;bottom:0;top:0;width:20px;margin-left:-10px;padding:0 0 3px;border:0;background:none;cursor:pointer;display:flex;flex-direction:column-reverse;align-items:center;gap:2px}
+.rl .rt i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--mut)}.rl .rt.ko i{background:var(--red)}
+.rl .rt.on i{background:var(--ink)}.rl .rt.on.ko i{background:var(--ink);box-shadow:0 0 0 2px var(--red)}
 .rla em{position:absolute;top:-4px;bottom:-6px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink);pointer-events:none}
 .rla u{position:absolute;top:-4px;bottom:-6px;width:0;border-left:2px dashed var(--red);margin-left:-1px;pointer-events:none}
 .rle{display:flex;justify-content:space-between;align-items:baseline;min-height:24px;margin:8px -12px 0;font:600 15px 'Barlow Condensed',sans-serif;color:var(--mut);font-variant-numeric:tabular-nums}
@@ -2438,7 +2438,7 @@ async function showCalc() {
   view.onclick = e => {
     const fm = e.target.closest('.fmore summary'); if (fm) { setTimeout(() => { S.fmore = fm.parentNode.open; }); return; }
     const sm = e.target.closest('.bk summary'); if (sm) { const dt = sm.parentNode; setTimeout(() => { S.bk = S.bk || new Set(); dt.open ? S.bk.add(dt.dataset.bk) : S.bk.delete(dt.dataset.bk); }); return; } // stays open through redraws
-    const rt = e.target.closest('.rt'); if (rt) { const rl = rt.closest('.rl'); rl.querySelectorAll('.rt').forEach(x => x.classList.toggle('on', x === rt)); rl.querySelector('.rle b').textContent = `${rt.dataset.roll} · ${rt.dataset.p}`; return; }
+    const rt = e.target.closest('.rl .rt'); if (rt) { const rl = rt.closest('.rl'); rl.querySelectorAll('.rt').forEach(x => x.classList.toggle('on', x === rt)); rl.querySelector('.rle b').textContent = `${rt.dataset.roll} · ${rt.dataset.p}`; return; }
     if (e.target.closest('.bk:not(.fmore)')) return;
     const pk = e.target.closest('[data-pick]'); if (pk) return pickMon(pk.dataset.pick);
     const un = e.target.closest('[data-unmv]'); if (un) { DC.a.mv = DC.a.mv.filter(x => x !== +un.dataset.unmv); return again(); }
