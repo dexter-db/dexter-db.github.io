@@ -385,6 +385,16 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 #eggl .row{min-height:60px}#eggl .row .spr{width:56px;height:56px}#eggl .lab{flex:none;font-size:13px;font-weight:600;color:var(--mut);text-align:right}
 #pl .row{cursor:pointer}#pl .row.in{opacity:.45}
 #toast{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;gap:14px;align-items:center;max-width:calc(100% - 28px);padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;white-space:nowrap;box-shadow:0 4px 16px #0006}
+#scrub{position:fixed;z-index:60;left:50%;transform:translateX(-50%);width:min(332px,calc(100% - 24px));padding:8px 16px 10px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 6px 22px #0007;text-align:center;pointer-events:none;-webkit-user-select:none;user-select:none}
+#scrub[hidden]{display:none}#scrub b{display:block;font:700 34px/1.1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+#scrub .sct{position:relative;height:6px;margin:8px 9px 6px;border-radius:3px;background:var(--line)}
+#scrub .sct i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--red)}
+#scrub .sct u{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--ink);box-shadow:0 1px 4px #0008}
+#scrub .scr{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--mut)}#scrub .scr span{flex:1;text-align:center}#scrub .scr span:first-child{text-align:left}#scrub .scr span:last-child{text-align:right}#scrub .scr span:nth-child(2){color:var(--red);text-transform:uppercase;letter-spacing:.06em}
+#scrub.hint{width:auto;max-width:calc(100% - 24px);padding:9px 14px;font-size:14px;font-weight:600;white-space:nowrap}#scrub.hint>:not(em){display:none}#scrub:not(.hint) em{display:none}#scrub em{font-style:normal}
+.scrubbing{outline:2px solid var(--red);outline-offset:1px}
+input[type=number]:not(:focus){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media(pointer:coarse){input[type=number]:not(:focus){pointer-events:none}.spt,.spg,.mins{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
 #toast[hidden]{display:none}#toast a{text-decoration:underline}
 .mini{display:flex;align-items:center;gap:8px}
 .ib svg{width:22px;height:22px}.ib.on{background:#fff;color:#16181c}
@@ -1038,7 +1048,7 @@ function openPokeFilter(D0, y0) { // D0, y0: the edits and scroll position to co
     <div class="wrap">${D.abils.map(id => sel('unabil', id, (abById.get(id) || {}).n || '?')).join('')}${D.abils.length < 4 ? add('addabil', 'Ability') : ''}</div>
     ${D.abils.length ? fChk('hid', 'Hidden abilities', D.hid) : ''}
     <div class="gg">Base stats <small>${esc(shortList(D.min.map((v, i) => v > 0 ? `${i < 6 ? statLab(STATS, i, sg) : 'Total'} ${D.lim === 'max' ? '≤' : '≥'} ${v}` : '').filter(Boolean), 2))}</small></div>${fSeg('lim', [['min', 'At least'], ['max', 'At most']], D.lim)}
-    <div class="mins">${[...statIx(sg), 6].map(i => `<label><span>${i < 6 ? statLab(STATS, i, sg) : 'Total'}</span><input type="number" inputmode="numeric" min="0" max="999" data-min="${i}" value="${D.min[i] > 0 ? D.min[i] : ''}" placeholder="–" aria-label="${D.lim === 'max' ? 'Maximum' : 'Minimum'} ${i < 6 ? statLab(STATN, i, sg) : 'total'}"></label>`).join('')}</div>
+    <div class="mins">${[...statIx(sg), 6].map(i => `<label><span>${i < 6 ? statLab(STATS, i, sg) : 'Total'}</span><input type="number" inputmode="numeric" min="0" max="${i < 6 ? 255 : 999}" data-step="5" data-min="${i}" value="${D.min[i] > 0 ? D.min[i] : ''}" placeholder="–" aria-label="${D.lim === 'max' ? 'Maximum' : 'Minimum'} ${i < 6 ? statLab(STATN, i, sg) : 'total'}"></label>`).join('')}</div>
     <div class="gg">Damage taken <small>${D.vst.length ? esc(VSK[D.vsk] + ' ' + shortList(D.vst.map(tname), 3)) : 'Any'}</small></div>
     ${fSeg('vsk', Object.entries(VSK), D.vsk)}${fTypes(D.vst, 0, 'vst')}`;
   const gens = [...new Set(IDX.filter(inScope()).map(e => e.g))].sort((a, b) => a - b);
@@ -1323,7 +1333,7 @@ function slideTab(tc, dir, render) {
   sc.addEventListener('touchstart', e => {
     g = null;
     // rows that scroll sideways and form controls keep their own gestures
-    if (!swipe || sliding || e.touches.length !== 1 || e.target.closest('.scroll,.ptabs,input,select,textarea')) return;
+    if (!swipe || sliding || e.touches.length !== 1 || e.target.closest('.scroll,.ptabs,.spt,.spg,.mins,input,select,textarea')) return;
     const tc = document.getElementById('tabc'); if (!tc) return;
     g = {x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.timeStamp, on: false, dx: 0, tc};
   }, {passive: true});
@@ -2727,7 +2737,7 @@ async function showCatch() {
       <div class="cbp"><b>${pct(x.p)}</b><span>${balln(throwsOf(q, x))}</span></div><div class="cbar"><i style="width:${x.p * 100}%"></i></div></div>`).join('')}`;
   };
   const sel = (k, opts, cur) => `<select data-cv="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
-  const num = (k, v, max) => `<input type="number" inputmode="numeric" min="1" max="${max}" data-cv="${k}" value="${v}">`;
+  const num = (k, v, max) => `<input type="number" inputmode="numeric" min="1" max="${max}" data-cv="${k}" ${k === 'ch' ? 'data-cap="[data-cv=mh]"' : ''} value="${v}">`;
   const chips = [['one', '1 HP', true], ['xh', 'Exact HP', true], ['dark', 'Night or cave', has('Dusk Ball')], ['water', g === 3 ? 'Underwater' : g === 9 ? 'In water' : 'Surfing', has('Dive Ball')], ['fish', 'Fishing', g !== 9 && (has('Lure Ball') || g >= 4)],
     ['seen', 'Caught before', has('Repeat Ball')], ['love', 'Love Ball pair', has('Love Ball')], ['grass', 'Dark grass', g === 5], ['pow', 'Roto Catch', vg.i === 18], ['charm', 'Catching Charm', [20, 21, 22, 25, 26, 27].includes(vg.i)], ['off', 'Off guard', g === 9]].filter(x => x[2]);
   const POW = g === 5 ? 'Capture Power' : g === 6 ? 'O-Power' : g === 9 ? 'Catching Power' : '', youLv = has('Level Ball') || g === 8;
@@ -2950,6 +2960,116 @@ Promise.all([...['index', 'meta', 'moves', 'chains'].map(n => getJSON(`data/${n}
   loadText();
 }).catch(() => { view.innerHTML = '<div class="empty">No connection · <a href="" style="text-decoration:underline">Reload</a></div>'; });
 if (swOK) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* ---------- scrub: hold a number, then slide left or right to change it ---------- */
+// Works on every number field and on any dropdown whose choices are a run of numbers (stat stages, badges).
+// A tap still types. The field's own input handler does the rest, so nothing else needs to know about this.
+(() => {
+  const SEL = 'input[type=number],select';
+  const pop = document.createElement('div'); pop.id = 'scrub'; pop.hidden = true;
+  pop.innerHTML = '<em>Hold a number and slide to change it</em><b></b><div class="sct"><i></i><u></u></div><div class="scr"><span></span><span></span><span></span></div>';
+  document.body.appendChild(pop);
+  const [, big, track, ends] = pop.children, fill = track.children[0], knob = track.children[1];
+  let el = null, R = null, timer = 0, on = false, x0 = 0, y0 = 0, x = 0, i0 = 0, i = 0, px = 4, edge = 0, hintT = 0, pos = 0, zone = 0;
+  const FINE = ['', 'Fine', 'Finer'], slow = () => Math.max(px, Math.min(30, px * [1, 3, 8][zone])); // pixels of travel for one step
+  const range = t => { // the steps a field can take: n of them, their labels, and how to set one
+    if (t.tagName === 'SELECT') {
+      const o = [...t.options];
+      if (o.length < 4 || o.some(p => p.value === '' || !isFinite(+p.value) || !/^(–|[+−-]?\d)/.test(p.text.trim()))) return null;
+      const down = +o[0].value > +o[o.length - 1].value, at = k => o[down ? o.length - 1 - k : k];
+      return {n: o.length - 1, at: down ? o.length - 1 - t.selectedIndex : t.selectedIndex, lab: k => at(k).text, set: k => { t.value = at(k).value; }};
+    }
+    const lo = +t.min || 0, d = t.dataset; let hi = +t.max || 100;
+    if (d.cap) { const c = t.closest('.view,#sheetIn,main,body').querySelector(d.cap); if (c && +c.value > 0) hi = Math.min(hi, +c.value); }
+    const st = +d.step || (/^ev/.test(d.sp || '') && hi === 252 ? 4 : 1), n = Math.max(1, Math.floor((hi - lo) / st));
+    const v = Math.max(lo, Math.min(hi, parseInt(t.value, 10) || lo));
+    return {n, at: Math.round((v - lo) / st), lab: k => String(lo + k * st), set: k => { const w = lo + k * st; t.value = !w && t.placeholder ? '' : w; }};
+  };
+  const paint = () => {
+    const f = i / R.n * 100; big.textContent = R.lab(i); fill.style.width = f + '%'; knob.style.left = f + '%';
+  };
+  const place = () => {
+    const r = el.getBoundingClientRect(), h = pop.offsetHeight, top = r.top - h - 14;
+    pop.style.top = (top < 8 ? Math.min(innerHeight - h - 8, r.bottom + 14) : top) + 'px';
+  };
+  // The value follows the finger sideways. Moving the finger away from the field, up or down, slows it for fine
+  // control: three speeds, by distance. So the position is added up move by move, not read off the start point.
+  const move = (cx, cy) => {
+    const z = Math.abs(cy - y0) < 56 ? 0 : Math.abs(cy - y0) < 120 ? 1 : 2;
+    if (z !== zone) { zone = z; ends.children[1].textContent = FINE[z]; }
+    step((cx - x) / slow()); x = cx;
+  };
+  const step = d => {
+    pos = Math.max(0, Math.min(R.n, pos + d)); // no winding up past either end
+    const k = Math.round(pos);
+    if (k === i) return;
+    i = k; R.set(i); paint();
+    el.dispatchEvent(new Event('input', {bubbles: true}));
+  };
+  const tick = () => { // held against a screen edge: keep going
+    const dir = x < 26 ? -1 : x > innerWidth - 26 ? 1 : 0;
+    if (dir) step(dir * (R.n > 150 ? 3 : 1) / [1, 2, 4][zone]);
+  };
+  const go = () => {
+    timer = 0;
+    if (!el || !el.isConnected || el.disabled || !(R = range(el))) { el = null; return; }
+    clearTimeout(hintT); on = true; i0 = i = pos = R.at; zone = 0;
+    pop.className = ''; pop.hidden = false;
+    px = Math.max(3, Math.min(16, (track.offsetWidth || 280) / R.n));
+    ends.children[0].textContent = R.lab(0); ends.children[1].textContent = ''; ends.children[2].textContent = R.lab(R.n);
+    paint(); place(); el.classList.add('scrubbing');
+    edge = setInterval(tick, 55);
+    if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
+    if (!store.get('scrub')) store.set('scrub', 1);
+  };
+  const stop = () => {
+    clearTimeout(timer); clearInterval(edge); timer = edge = 0;
+    const was = on, t = el; on = false; el = R = null;
+    if (was) { pop.hidden = true; t.classList.remove('scrubbing'); if (i !== i0) t.dispatchEvent(new Event('change', {bubbles: true})); }
+    return was;
+  };
+  const down = (t, cx, cy) => { stop(); if (!t) return; el = t; x0 = x = cx; y0 = cy; timer = setTimeout(go, 280); };
+  const drag = (cx, cy) => {
+    if (!el) return false;
+    if (!on) { if (Math.abs(cx - x0) > 8 || Math.abs(cy - y0) > 8) stop(); return false; }
+    move(cx, cy); return true;
+  };
+  // On a phone a long press on a text field selects its text and opens the keyboard, and a page cannot stop that
+  // without also stopping scrolling. So a number field that is not being typed in takes no touches at all (CSS):
+  // the touch lands on what is behind it and we work out which field it was over. A quick tap focuses the field;
+  // a field with the keyboard open takes touches as usual and is left to the browser.
+  const hit = (top, cx, cy) => {
+    for (const t of document.querySelectorAll('input[type=number]')) {
+      const r = t.getBoundingClientRect();
+      if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom && top.contains && top.contains(t)) return t;
+    }
+    return null;
+  };
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length > 1) return void stop();
+    const cx = e.touches[0].clientX, cy = e.touches[0].clientY, t = e.target;
+    if (t === document.activeElement && t.matches('input[type=number]')) return void stop();
+    down(t.closest && t.closest(SEL) || hit(t, cx, cy), cx, cy);
+  }, {passive: true, capture: true});
+  document.addEventListener('click', e => { // the quick tap
+    const t = e.target.matches && !e.target.matches('input,select,button,a') && hit(e.target, e.clientX, e.clientY);
+    if (t && t !== document.activeElement) t.focus();
+  });
+  document.addEventListener('touchmove', e => { if (drag(e.touches[0].clientX, e.touches[0].clientY) && e.cancelable) e.preventDefault(); }, {passive: false, capture: true});
+  document.addEventListener('touchend', e => { if (stop() && e.cancelable) e.preventDefault(); }, {passive: false, capture: true}); // no click, so no keyboard and no picker
+  document.addEventListener('touchcancel', stop, true);
+  document.addEventListener('contextmenu', e => { if (on || el) e.preventDefault(); }, true);
+  // a mouse can do it too, on number fields
+  let mouse = false;
+  document.addEventListener('mousedown', e => { if (e.button || !e.target.matches || !e.target.matches('input[type=number]')) return; mouse = true; down(e.target, e.clientX, e.clientY); }, true);
+  document.addEventListener('mousemove', e => { if (mouse && drag(e.clientX, e.clientY)) { e.preventDefault(); getSelection().removeAllRanges(); } }, true);
+  document.addEventListener('mouseup', () => { if (mouse) { mouse = false; stop(); } }, true);
+  // said once, the first time a number field is used
+  document.addEventListener('focusin', e => {
+    if (store.get('scrub') || on || !e.target.matches || !e.target.matches('input[type=number]')) return;
+    store.set('scrub', 1); el = e.target; pop.className = 'hint'; pop.hidden = false; place(); el = null;
+    hintT = setTimeout(() => { if (!on) pop.hidden = true; }, 3500);
+  });
+})();
 }
 </script>
 </body>
