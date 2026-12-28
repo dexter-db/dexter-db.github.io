@@ -277,6 +277,12 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .tgrid button{height:44px;border-radius:10px;border:3px solid transparent;background:var(--tc);color:var(--tx,#fff);font:700 15px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;cursor:pointer}
 .tgrid button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
 .tgrid button.off{opacity:.35}
+.stb{height:40px;width:100%;padding:0 6px;border-radius:8px;border:1.5px solid var(--line);background:none;color:var(--mut);font:700 15px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stb:not([value=""]){border-color:transparent;background:var(--tc);color:var(--tx,#fff)}.stb.open{outline:2px solid var(--red);outline-offset:1px}
+#spop{position:fixed;z-index:60;left:50%;transform:translateX(-50%);width:min(332px,calc(100% - 24px));padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:0 6px 22px #0007;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#spop[hidden]{display:none}#spop .tgrid{padding:0;grid-template-columns:repeat(3,minmax(0,1fr))}#spop button{height:42px;font-size:14px;white-space:nowrap}
+#spop .snone{grid-column:1/-1;background:none;color:var(--mut);border:1.5px solid var(--line)}#spop .snone.on{border:3px solid var(--ink);color:var(--ink)}
+.sbrn{--tc:#e8590c}.spar{--tc:#f5bd00;--tx:#2a2100}.spsn{--tc:#9141cb}.stox{--tc:#5e2a8a}.sslp{--tc:#7c8490}.sfrz{--tc:#3cc8ec;--tx:#062a33}
 .mline{padding:8px 14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .mline b{font:700 15px 'Barlow Condensed',sans-serif;width:92px;flex:none;color:var(--mut);text-transform:uppercase}
 .mline .ts{margin:0;flex:1 1 0}.mline>span{flex:1 1 0}
@@ -358,7 +364,7 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .dhl{margin-top:4px;font-size:13px;font-variant-numeric:tabular-nums}.dhl .drw{margin-top:6px}.dhl p{display:flex;justify-content:space-between;margin:1px 0 0;color:var(--mut)}.dhl b{color:var(--ink);font-weight:600}.dhl i{font-style:normal}
 .cb{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 14px 9px;border-bottom:1px solid var(--line)}
 .cbk .bkm math{font-size:15px;margin:6px 0 10px}.cb{cursor:pointer}.cb.sel{background:var(--card)}.cb.sel .cbar{background:var(--line)}
-.cb b{display:block;font-weight:600;font-size:16px;line-height:1.2}.cb .how{margin-top:1px}.cb.off .cbn .how{opacity:.7}
+.cb b{display:block;font-weight:600;font-size:16px;line-height:1.2}.cb .how{margin-top:1px}.cb.off .cbn .how{opacity:.7}.cb.sit .cbp b,.cb.sit .cbn .how:first-of-type{color:var(--crit)}
 .cbp{text-align:right;font-variant-numeric:tabular-nums}.cbp b{font:700 22px/1.1 'Barlow Condensed',sans-serif}.cbp span{font-size:12px;font-weight:600;color:var(--mut)}
 .cbar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--card);overflow:hidden}.cbar i{display:block;height:100%;border-radius:2px;background:var(--red)}
 .dord{padding:8px 16px 0;font-size:14px}.dord span{color:var(--mut);font-size:13px;margin-left:6px}
@@ -1988,6 +1994,9 @@ async function openEgg(pid, mid, vgId) {
 // in battle: bo (stat stages, indexed like base stats), st (status), te (Tera type) and hp (percent of HP left).
 // Kept on the device as pdex.dc.
 const STATUS = [['', 'Healthy'], ['brn', 'Burned'], ['par', 'Paralyzed'], ['psn', 'Poisoned'], ['tox', 'Badly poisoned'], ['slp', 'Asleep'], ['frz', 'Frozen']];
+// Status is one button showing what is applied, in its usual colour, or a hollow None. A tap opens the choices;
+// holding it does too, and then sliding onto one and letting go picks it (the `status` block at the end).
+const statusBtn = (attr, cur) => { const x = STATUS.find(y => y[0] && y[0] === cur); return `<button type="button" class="stb ${x ? 's' + x[0] : ''}" ${attr} data-stb value="${x ? x[0] : ''}" aria-haspopup="true">${x ? x[1] : 'None'}</button>`; };
 const hasTera = vg => [25, 26, 27].includes(vg.i), canMax = vg => [20, 21, 22].includes(vg.i), canZ = vg => [17, 18].includes(vg.i);
 const stage = n => (n > 0 ? '+' : '') + n;
 const NOCALC = new Set([19, 24, 30, 31, 32]); // Let's Go, Legends: Arceus and Z-A, Champions: rules the calculator doesn't have
@@ -2457,7 +2466,7 @@ function openSide(k, vg, again, pickMon) {
     <div class="mins bo" style="grid-template-columns:repeat(${sp ? 2 : 7},minmax(0,1fr))">${(sp ? [] : [1, 2, 3, 4, 5]).map(i => `<label><span>${statLab(STATS, i, g)}</span>${sel('bo' + i, [6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map(n => [n, n ? stage(n) : '–']), (s.bo || [])[i] || 0)}</label>`).join('')}${[['acc', sp ? 'Accuracy' : 'Acc'], ['eva', sp ? 'Evasion' : 'Eva']].map(([f, l]) => `<label><span>${l}</span>${sel(f, [6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map(n => [n, n ? stage(n) : '–']), s[f] || 0)}</label>`).join('')}</div>
     <div class="wrap" style="padding:8px 16px 4px">${[['on', 'Ability active', g >= 3], ['dm', 'Dynamax', canMax(vg)], ['z', 'Z-Moves', canZ(vg)], ['fe', 'Focus Energy', true], ['cf', 'Confused', true], ['at', 'Infatuated', g >= 2]].filter(x => x[2]).map(([f, l]) => `<button class="chip ${s[f] ? 'on' : ''}" data-bf="${f}" aria-pressed="${!!s[f]}">${l}</button>`).join('')}</div>
     ${g >= 2 ? `<div class="spt eq"><label>Gender${sel('gd', [['', '–'], ['M', 'Male'], ['F', 'Female'], ['N', 'None']], s.gd || '')}</label>${g >= 9 ? `<label>Allies fainted${sel('af', [0, 1, 2, 3, 4, 5].map(n => [n, n]), s.af || 0)}</label>` : ''}${(itById.get(s.it) || {}).n === 'Metronome' ? `<label>Uses in a row${sel('mu', [0, 1, 2, 3, 4, 5].map(n => [n, n]), s.mu || 0)}</label>` : ''}</div>` : ''}
-    <div class="spt eq"><label>Status${sel('st', STATUS, s.st || '')}</label>${hasTera(vg) ? `<label>Tera type${sel('te', [[0, 'None'], ...typesFor(9).map(ty => [ty, esc(tname(ty))])], s.te || 0)}</label>` : ''}
+    <div class="spt eq"><label>Status${statusBtn('data-bt="st"', s.st || '')}</label>${hasTera(vg) ? `<label>Tera type${sel('te', [[0, 'None'], ...typesFor(9).map(ty => [ty, esc(tname(ty))])], s.te || 0)}</label>` : ''}
     <label>HP %<input type="number" inputmode="numeric" min="1" max="100" data-bt="hp" value="${s.hp > 0 && s.hp < 100 ? s.hp : 100}"></label></div>`;
   el.oninput = ev => {
     const bt = ev.target.dataset.bt, v = ev.target.value;
@@ -2655,7 +2664,7 @@ function catchBalls(q) {
   };
   const rows = ballsIn(vg).map(n => {
     const [m, t, add = 0] = RULE[n](), low = ub && n !== 'Beast Ball' && n !== 'Master Ball', r = chance(n, m, add, t);
-    return {n, p: Math.max(0, Math.min(1, r.p)), L: r.L, t: low ? 'Ultra Beast' : t, on: n === 'Master Ball' || (low ? false : n === 'Heavy Ball' ? add > 0 : n === 'Beast Ball' ? ub : !t || m > 1),
+    return {n, p: Math.max(0, Math.min(1, r.p)), L: r.L, t: low ? 'Ultra Beast' : t, sit: !!t && !low && (n === 'Heavy Ball' ? add > 0 : n === 'Beast Ball' ? ub : m > 1), on: n === 'Master Ball' || (low ? false : n === 'Heavy Ball' ? add > 0 : n === 'Beast Ball' ? ub : !t || m > 1),
       m: n === 'Master Ball' ? '' : g === 1 ? '' : low ? '×0.1' : n === 'Heavy Ball' ? sign(add) : '×' + f2(m)};
   });
   return {rows, block};
@@ -2746,7 +2755,7 @@ async function showCatch() {
   const list = () => {
     const q = ask(), r = catchBalls(q), plain = ballsPlain(vg), cur = (r.rows.find(y => y.n === CT.ball) || r.rows[0]).n;
     return `${breakdown(r, q)}<h2>Balls <small>HP ${q.H}/${q.M}</small></h2>${r.block ? `<div class="notice" style="margin-bottom:8px">${esc(r.block)}</div>` : ''}
-    ${r.rows.map((x, i) => [x, i]).sort((a, b) => b[0].p - a[0].p || a[1] - b[1]).map(([x]) => `<div class="cb ${x.on ? '' : 'off'} ${x.n === cur ? 'sel' : ''}" data-ball="${esc(x.n)}" role="button" tabindex="0" aria-pressed="${x.n === cur}">${icon(x.n)}<div class="cbn"><b>${esc(x.n)}</b>
+    ${r.rows.map((x, i) => [x, i]).sort((a, b) => (a[0].n === 'Master Ball') - (b[0].n === 'Master Ball') || b[0].p - a[0].p || a[1] - b[1]).map(([x]) => `<div class="cb ${x.on ? '' : 'off'} ${x.sit ? 'sit' : ''} ${x.n === cur ? 'sel' : ''}" data-ball="${esc(x.n)}" role="button" tabindex="0" aria-pressed="${x.n === cur}">${icon(x.n)}<div class="cbn"><b>${esc(x.n)}</b>
       ${[x.m, x.t].filter(Boolean).length ? `<div class="how">${esc([x.m, x.t].filter(Boolean).join(' · '))}</div>` : ''}${x.n === 'Poké Ball' && plain.length ? `<div class="how">Also ${esc(plain.map(n => n.replace(' Ball', '')).join(', '))}</div>` : ''}</div>
       <div class="cbp"><b>${pct(x.p)}</b><span>${balln(throwsOf(q, x))}</span></div><div class="cbar"><i style="width:${x.p * 100}%"></i></div></div>`).join('')}`;
   };
@@ -2757,7 +2766,7 @@ async function showCatch() {
   const POW = g === 5 ? 'Capture Power' : g === 6 ? 'O-Power' : g === 9 ? 'Catching Power' : '', youLv = has('Level Ball') || g === 8;
   view.innerHTML = `${head}<div class="dcs"><div class="dc" data-pick role="button" tabindex="0"><div class="dch">Wild</div><div class="tm">${spr(e.x, false)}<div class="tmi"><b>${esc(e.n)}</b><div class="ts">${types.map(tb).join('')}</div></div><span class="abn">Catch rate<br><b style="display:inline;color:var(--ink)">${cr}</b></span></div>
     ${ok(e) ? (CT.at ? `<div class="how">${esc(CT.at)}</div>` : '') : `<div class="how">Not in ${esc(vgName(vg.i))}</div>`}</div></div>
-  <div class="spt eq"><label>Level${num('l', lv(), 100)}</label><label>Status${sel('st', STATUS, CT.st)}</label></div>
+  <div class="spt eq"><label>Level${num('l', lv(), 100)}</label><label>Status${statusBtn('data-cv="st"', CT.st || '')}</label></div>
   <div class="spt eq"><label>HP${num('ch', hp.H, 999)}</label><label>Max HP<input type="number" inputmode="numeric" min="${hp.lo}" max="${hp.hi}" data-mark="${hp.est}" data-cv="mh" value="${hp.M}"></label></div>
   <div class="spt eq"><label>Turn${num('turn', CT.turn, 99)}</label>${youLv ? `<label>Your level${num('yl', CT.yl, 100)}</label>` : ''}${g >= 8 ? `<label>Badges${sel('bd', [0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => [n, n]), CT.bd)}</label>` : ''}</div>
   ${g >= 5 ? `<div class="spt eq"><label>Pokédex${sel('dex', DEXT.map((l, i) => [i, l]), CT.dex)}</label>${POW ? `<label>${POW}${sel('pow', [[0, 'None'], [1, 'Lv 1'], [2, 'Lv 2'], [3, 'Lv 3']], CT.pow)}</label>` : ''}</div>` : ''}
@@ -2981,6 +2990,61 @@ Promise.all([...['index', 'meta', 'moves', 'chains'].map(n => getJSON(`data/${n}
   loadText();
 }).catch(() => { view.innerHTML = '<div class="empty">No connection · <a href="" style="text-decoration:underline">Reload</a></div>'; });
 if (swOK) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* ---------- status: one button; tap it for the choices, or hold it, slide onto one and let go ---------- */
+// The button carries the status as its value and fires an ordinary `input` event, so a page reads it like a dropdown.
+(() => {
+  const pop = document.createElement('div'); pop.id = 'spop'; pop.hidden = true;
+  pop.innerHTML = `<div class="tgrid">${STATUS.slice(1).map(([v, l]) => `<button type="button" class="s${v}" data-sv="${v}">${l}</button>`).join('')}<button type="button" class="snone" data-sv="">None</button></div>`;
+  document.body.appendChild(pop);
+  const opts = [...pop.querySelectorAll('button')];
+  let btn = null, cand = null, timer = 0, drag = false, x0 = 0, y0 = 0, pick = '';
+  const mark = v => { pick = v; for (const o of opts) o.classList.toggle('on', o.dataset.sv === v); };
+  const close = () => { clearTimeout(timer); timer = 0; cand = null; drag = false; if (btn) btn.classList.remove('open'); btn = null; pop.hidden = true; };
+  const open = b => {
+    close(); btn = b; pop.hidden = false; mark(b.value); b.classList.add('open');
+    const r = b.getBoundingClientRect(), h = pop.offsetHeight, top = r.top - h - 14;
+    pop.style.top = (top < 8 ? Math.min(innerHeight - h - 8, r.bottom + 14) : top) + 'px';
+  };
+  const set = v => {
+    const b = btn; close();
+    if (!b || !b.isConnected || b.value === v) return;
+    const x = STATUS.find(y => y[0] === v);
+    b.value = v; b.className = 'stb' + (v ? ' s' + v : ''); b.textContent = v ? x[1] : 'None';
+    b.dispatchEvent(new Event('input', {bubbles: true}));
+  };
+  // While sliding, the choice nearest the finger lights up; well clear of the popup means leave it as it was.
+  const near = (cx, cy) => {
+    const p = pop.getBoundingClientRect(); if (cx < p.left - 28 || cx > p.right + 28 || cy < p.top - 28 || cy > p.bottom + 28) return btn.value;
+    let best = btn.value, bd = 1e9;
+    for (const o of opts) { const r = o.getBoundingClientRect(), dx = Math.max(r.left - cx, 0, cx - r.right), dy = Math.max(r.top - cy, 0, cy - r.bottom), d = dx * dx + dy * dy; if (d < bd) { bd = d; best = o.dataset.sv; } }
+    return best;
+  };
+  document.addEventListener('touchstart', e => {
+    const b = e.touches.length === 1 && e.target.closest && e.target.closest('[data-stb]');
+    clearTimeout(timer); timer = 0; cand = null; if (!b) return;
+    cand = b; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+    timer = setTimeout(() => { timer = 0; if (!cand || !cand.isConnected) return; open(cand); drag = true; if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {} }, 280);
+  }, {passive: true, capture: true});
+  document.addEventListener('touchmove', e => {
+    const cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+    if (drag) { if (e.cancelable) e.preventDefault(); const v = near(cx, cy); if (v !== pick) mark(v); }
+    else if (timer && (Math.abs(cx - x0) > 8 || Math.abs(cy - y0) > 8)) { clearTimeout(timer); timer = 0; cand = null; }
+  }, {passive: false, capture: true});
+  document.addEventListener('touchend', e => {
+    if (drag) { if (e.cancelable) e.preventDefault(); set(pick); } else { clearTimeout(timer); timer = 0; cand = null; } // no click after a slide
+  }, {passive: false, capture: true});
+  document.addEventListener('touchcancel', () => { if (drag) close(); clearTimeout(timer); timer = 0; cand = null; }, true);
+  document.addEventListener('contextmenu', e => { if (drag || timer || (e.target.closest && e.target.closest('[data-stb],#spop'))) e.preventDefault(); }, true);
+  document.addEventListener('click', e => { // the tap: open, choose, or tap away to close
+    const t = e.target.closest ? e.target : document.body, o = t.closest('#spop button'), b = t.closest('[data-stb]');
+    if (o) { e.stopPropagation(); return set(o.dataset.sv); }
+    if (btn) { e.preventDefault(); e.stopPropagation(); if (!t.closest('#spop')) close(); return; }
+    if (b) { e.preventDefault(); open(b); }
+  }, true);
+  addEventListener('scroll', () => { if (btn && !drag) close(); }, true);
+  addEventListener('hashchange', close);
+})();
+
 /* ---------- scrub: hold a number, then slide left or right to change it ---------- */
 // Works on every number field and on any dropdown whose choices are a run of numbers (stat stages, badges).
 // A tap still types. The field's own input handler does the rest, so nothing else needs to know about this.
@@ -2991,7 +3055,8 @@ if (swOK) navigator.serviceWorker.register('sw.js').catch(() => {});
   document.body.appendChild(pop);
   const [, big, track, ends] = pop.children, fill = track.children[0], tickm = track.children[1], knob = track.children[2];
   let el = null, R = null, timer = 0, on = false, x0 = 0, y0 = 0, x = 0, i0 = 0, i = 0, px = 4, edge = 0, hintT = 0, pos = 0, zone = 0;
-  const FINE = ['', 'Fine', 'Finer'], slow = () => Math.max(px, Math.min(30, px * [1, 3, 8][zone])); // pixels of travel for one step
+  // pixels of travel for one step: at the field the knob keeps pace with the finger, further away it is slower
+  const FINE = ['', 'Fine', 'Finer'], slow = () => zone ? Math.max(px, Math.min(30, Math.max([0, 4, 10][zone], px * [1, 3, 8][zone]))) : px;
   const range = t => { // the steps a field can take: n of them, their labels, and how to set one
     if (t.tagName === 'SELECT') {
       const o = [...t.options];
@@ -3012,8 +3077,14 @@ if (swOK) navigator.serviceWorker.register('sw.js').catch(() => {});
     const r = el.getBoundingClientRect(), h = pop.offsetHeight, top = r.top - h - 14;
     pop.style.top = (top < 8 ? Math.min(innerHeight - h - 8, r.bottom + 14) : top) + 'px';
   };
-  // The value follows the finger sideways. Moving the finger away from the field, up or down, slows it for fine
-  // control: three speeds, by distance. So the position is added up move by move, not read off the start point.
+  const centre = () => { pop.style.left = pop.style.transform = ''; };
+  const under = () => { // slide the popup sideways so the knob starts under the finger, as far as the screen allows
+    pop.style.transform = 'none'; pop.style.left = '0';
+    const w = pop.offsetWidth, off = track.getBoundingClientRect().left - pop.getBoundingClientRect().left;
+    pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - off - i / R.n * track.offsetWidth)) + 'px';
+  };
+  // The value follows the finger sideways, the knob moving as far as the finger does. Moving the finger away from
+  // the field, up or down, slows it for fine control: three speeds, by distance. So the position is added up move by move, not read off the start point.
   const move = (cx, cy) => {
     const z = Math.abs(cy - y0) < 56 ? 0 : Math.abs(cy - y0) < 120 ? 1 : 2;
     if (z !== zone) { zone = z; ends.children[1].textContent = FINE[z]; }
@@ -3035,10 +3106,10 @@ if (swOK) navigator.serviceWorker.register('sw.js').catch(() => {});
     if (!el || !el.isConnected || el.disabled || !(R = range(el))) { el = null; return; }
     clearTimeout(hintT); on = true; i0 = i = pos = R.at; zone = 0;
     pop.className = ''; pop.hidden = false;
-    px = Math.max(3, Math.min(16, (track.offsetWidth || 280) / R.n));
+    px = (track.offsetWidth || 280) / R.n;
     tickm.hidden = !(R.mark >= 0); tickm.style.left = R.mark + '%';
     ends.children[0].textContent = R.lab(0); ends.children[1].textContent = ''; ends.children[2].textContent = R.lab(R.n);
-    paint(); place(); el.classList.add('scrubbing');
+    paint(); place(); under(); el.classList.add('scrubbing');
     edge = setInterval(tick, 55);
     if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
     if (!store.get('scrub')) store.set('scrub', 1);
@@ -3088,7 +3159,7 @@ if (swOK) navigator.serviceWorker.register('sw.js').catch(() => {});
   // said once, the first time a number field is used
   document.addEventListener('focusin', e => {
     if (store.get('scrub') || on || !e.target.matches || !e.target.matches('input[type=number]')) return;
-    store.set('scrub', 1); el = e.target; pop.className = 'hint'; pop.hidden = false; place(); el = null;
+    store.set('scrub', 1); el = e.target; pop.className = 'hint'; pop.hidden = false; centre(); place(); el = null;
     hintT = setTimeout(() => { if (!on) pop.hidden = true; }, 3500);
   });
 })();
