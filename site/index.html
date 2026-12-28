@@ -389,6 +389,7 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 #scrub[hidden]{display:none}#scrub b{display:block;font:700 34px/1.1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
 #scrub .sct{position:relative;height:6px;margin:8px 9px 6px;border-radius:3px;background:var(--line)}
 #scrub .sct i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--red)}
+#scrub .sct s{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;border-radius:1px;background:var(--mut)}#scrub .sct s[hidden]{display:none}
 #scrub .sct u{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--ink);box-shadow:0 1px 4px #0008}
 #scrub .scr{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--mut)}#scrub .scr span{flex:1;text-align:center}#scrub .scr span:first-child{text-align:left}#scrub .scr span:last-child{text-align:right}#scrub .scr span:nth-child(2){color:var(--red);text-transform:uppercase;letter-spacing:.06em}
 #scrub.hint{width:auto;max-width:calc(100% - 24px);padding:9px 14px;font-size:14px;font-weight:600;white-space:nowrap}#scrub.hint>:not(em){display:none}#scrub:not(.hint) em{display:none}#scrub em{font-style:normal}
@@ -2660,14 +2661,14 @@ function catchBalls(q) {
   return {rows, block};
 }
 // catch:end
-const CT = Object.assign({p: 0, l: 0, hp: 100, st: '', turn: 1, yl: 50, dex: 2, pow: 0, bd: 8}, store.get('ct', {}) || {}); // ball: the one the Breakdown shows
+const CT = Object.assign({p: 0, l: 0, st: '', turn: 1, yl: 50, dex: 2, pow: 0, bd: 8}, store.get('ct', {}) || {}); // ball: the one the Breakdown shows
 const saveCT = () => store.set('ct', CT);
 // "Capture rate" on a Pokémon's page opens it here; one of its Locations does too, as a fresh encounter there.
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-ct]'); if (!a) return;
-  const d = a.dataset; CT.p = +d.ct; CT.at = d.ca || '';
+  const d = a.dataset; CT.p = +d.ct; CT.at = d.ca || ''; CT.mh = 0;
   if (d.cl) {
-    Object.assign(CT, {l: +d.cl, turn: 1, hp: 100, st: '', one: false, xh: false, fish: d.cf === 'f', water: d.cf === 'w', dark: !!d.cd, grass: !!d.cg});
+    Object.assign(CT, {l: +d.cl, turn: 1, ch: 0, st: '', fish: d.cf === 'f', water: d.cf === 'w', dark: !!d.cd, grass: !!d.cg});
     if (+d.cv !== S.vg) { S.vg = +d.cv; store.set('vg', S.vg); gameBtn(); }
   }
   saveCT();
@@ -2686,14 +2687,27 @@ async function showCatch() {
     if (curHash !== 'catch') return;
   }
   const again = () => { saveCT(); keep(showCatch); };
-  const pick = () => pickFrom('Pokémon', IDX.filter(ok).map(x => ({i: x.i, x: x.x, n: x.n, s: `${pad(x.s)} · ${pokeTypes(x, null, g).map(tname).join(' / ')}`})), id => { closeSheet(); if (id) { CT.p = id; CT.at = ''; again(); } });
+  const pick = () => pickFrom('Pokémon', IDX.filter(ok).map(x => ({i: x.i, x: x.x, n: x.n, s: `${pad(x.s)} · ${pokeTypes(x, null, g).map(tname).join(' / ')}`})), id => { closeSheet(); if (id) { CT.p = id; CT.at = ''; CT.mh = 0; again(); } });
   if (!e) { view.innerHTML = head + '<div class="dcs"><div class="dc"><div class="dch">Wild</div><button class="tadd" data-pick style="margin:0;width:100%">＋ Pokémon</button></div></div>'; view.onclick = ev => { if (ev.target.closest('[data-pick]')) pick(); }; return; }
   const sp = sd.s[e.s], det = sd.p[e.i] || {}, B = baseStats(e, g), types = pokeTypes(e, null, g), cr = crAt(e.s, sp.cr, vg), balls = ballsIn(vg), has = n => balls.includes(n);
   const lv = () => Math.max(1, Math.min(100, CT.l || S.lvl));
+  // A wild Pokémon's maximum HP depends on its HP IV (DV before Gen III) and on nothing else: it has no EVs and a
+  // nature never touches HP. So Max HP runs from the IV 0 value to the IV 31 one and starts in the middle.
+  // CT.mh is the Max HP picked (0, or out of range for this level: the middle). CT.ch is the HP left (0: full),
+  // set while Max HP was CT.cm; if Max HP has moved since, by a new level or Pokémon, it keeps its share.
+  const hpOf = () => {
+    const l = lv(), iv = g < 3 ? [0, 8, 15] : [0, 15, 31], [lo, est, hi] = e.s === 292 ? [1, 1, 1] : iv.map(v => g < 3 ? calcOld(B[0], l, v, 0, true) : calc(B[0], l, v, 0, 1, true));
+    const M = CT.mh >= lo && CT.mh <= hi ? CT.mh : est;
+    return {lo, est, hi, M, H: !CT.ch ? M : Math.max(1, Math.min(M, CT.cm && CT.cm !== M ? Math.round(CT.ch * M / CT.cm) : CT.ch))};
+  };
+  if ('hp' in CT || 'xh' in CT) { // settings saved when HP was a percentage with an Exact HP switch
+    if (!CT.xh) { CT.mh = 0; const M = hpOf().M; CT.ch = CT.hp > 0 && CT.hp < 100 ? Math.max(1, Math.floor(M * CT.hp / 100)) : 0; CT.cm = M; } else CT.cm = CT.mh;
+    delete CT.hp; delete CT.xh;
+  }
+  if (CT.one) { CT.ch = 1; CT.cm = hpOf().M; } delete CT.one; // the old 1 HP button
   const ask = () => {
-    const l = lv(), est = e.s === 292 ? 1 : g < 3 ? calcOld(B[0], l, 8, 0, true) : calc(B[0], l, 15, 0, 1, true); // a wild Pokémon's own HP varies a little; this is the middle
-    const M = CT.xh && CT.mh ? CT.mh : est; // Exact HP: the two numbers as typed
-    return {vg, cr, M, H: CT.one ? 1 : CT.xh ? Math.max(1, Math.min(M, CT.ch || M)) : Math.max(1, Math.floor(M * CT.hp / 100)), lvl: l, st: CT.st, types, w: det.w || 0, spe: B[5], sid: e.s, name: e.n, turn: CT.turn, yl: CT.yl, dark: CT.dark, water: CT.water, fish: CT.fish, seen: CT.seen, love: CT.love,
+    const {M, H} = hpOf();
+    return {vg, cr, M, H, lvl: lv(), st: CT.st, types, w: det.w || 0, spe: B[5], sid: e.s, name: e.n, turn: CT.turn, yl: CT.yl, dark: CT.dark, water: CT.water, fish: CT.fish, seen: CT.seen, love: CT.love,
       dex: CT.dex, charm: CT.charm, grass: CT.grass, pow: CT.pow, off: CT.off, bd: CT.bd};
   };
   const icon = n => { const it = ITEMS && ITEMS.list.find(x => x.n === n); return it ? `<a href="#i${it.i}" aria-label="${esc(n)}">${ispr(it.x)}</a>` : '<i class="isp none"></i>'; };
@@ -2737,33 +2751,40 @@ async function showCatch() {
       <div class="cbp"><b>${pct(x.p)}</b><span>${balln(throwsOf(q, x))}</span></div><div class="cbar"><i style="width:${x.p * 100}%"></i></div></div>`).join('')}`;
   };
   const sel = (k, opts, cur) => `<select data-cv="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
-  const num = (k, v, max) => `<input type="number" inputmode="numeric" min="1" max="${max}" data-cv="${k}" ${k === 'ch' ? 'data-cap="[data-cv=mh]"' : ''} value="${v}">`;
-  const chips = [['one', '1 HP', true], ['xh', 'Exact HP', true], ['dark', 'Night or cave', has('Dusk Ball')], ['water', g === 3 ? 'Underwater' : g === 9 ? 'In water' : 'Surfing', has('Dive Ball')], ['fish', 'Fishing', g !== 9 && (has('Lure Ball') || g >= 4)],
+  const num = (k, v, max) => `<input type="number" inputmode="numeric" min="1" max="${max}" data-cv="${k}" ${k === 'ch' ? 'data-cap="[data-cv=mh]"' : ''} value="${v}">`, hp = hpOf();
+  const chips = [['dark', 'Night or cave', has('Dusk Ball')], ['water', g === 3 ? 'Underwater' : g === 9 ? 'In water' : 'Surfing', has('Dive Ball')], ['fish', 'Fishing', g !== 9 && (has('Lure Ball') || g >= 4)],
     ['seen', 'Caught before', has('Repeat Ball')], ['love', 'Love Ball pair', has('Love Ball')], ['grass', 'Dark grass', g === 5], ['pow', 'Roto Catch', vg.i === 18], ['charm', 'Catching Charm', [20, 21, 22, 25, 26, 27].includes(vg.i)], ['off', 'Off guard', g === 9]].filter(x => x[2]);
   const POW = g === 5 ? 'Capture Power' : g === 6 ? 'O-Power' : g === 9 ? 'Catching Power' : '', youLv = has('Level Ball') || g === 8;
   view.innerHTML = `${head}<div class="dcs"><div class="dc" data-pick role="button" tabindex="0"><div class="dch">Wild</div><div class="tm">${spr(e.x, false)}<div class="tmi"><b>${esc(e.n)}</b><div class="ts">${types.map(tb).join('')}</div></div><span class="abn">Catch rate<br><b style="display:inline;color:var(--ink)">${cr}</b></span></div>
     ${ok(e) ? (CT.at ? `<div class="how">${esc(CT.at)}</div>` : '') : `<div class="how">Not in ${esc(vgName(vg.i))}</div>`}</div></div>
-  <div class="spt eq"><label>Level${num('l', lv(), 100)}</label>${CT.xh ? '' : `<label>HP %${num('hp', CT.hp, 100)}</label>`}<label>Status${sel('st', STATUS, CT.st)}</label></div>
-  ${CT.xh ? `<div class="spt eq"><label>HP${num('ch', Math.min(CT.ch || CT.mh, CT.mh), 999)}</label><label>Max HP${num('mh', CT.mh, 999)}</label></div>` : ''}
+  <div class="spt eq"><label>Level${num('l', lv(), 100)}</label><label>Status${sel('st', STATUS, CT.st)}</label></div>
+  <div class="spt eq"><label>HP${num('ch', hp.H, 999)}</label><label>Max HP<input type="number" inputmode="numeric" min="${hp.lo}" max="${hp.hi}" data-mark="${hp.est}" data-cv="mh" value="${hp.M}"></label></div>
   <div class="spt eq"><label>Turn${num('turn', CT.turn, 99)}</label>${youLv ? `<label>Your level${num('yl', CT.yl, 100)}</label>` : ''}${g >= 8 ? `<label>Badges${sel('bd', [0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => [n, n]), CT.bd)}</label>` : ''}</div>
   ${g >= 5 ? `<div class="spt eq"><label>Pokédex${sel('dex', DEXT.map((l, i) => [i, l]), CT.dex)}</label>${POW ? `<label>${POW}${sel('pow', [[0, 'None'], [1, 'Lv 1'], [2, 'Lv 2'], [3, 'Lv 3']], CT.pow)}</label>` : ''}</div>` : ''}
   <div class="wrap" style="padding:8px 16px 2px">${chips.map(([k, l]) => `<button class="chip ${CT[k] ? 'on' : ''}" data-cf="${k}" aria-pressed="${!!CT[k]}">${l}</button>`).join('')}</div>
   <div id="cbl">${list()}</div>`;
   const redraw = () => { saveCT(); $('#cbl').innerHTML = list(); };
+  const sync = skip => { // the HP fields and the note under them, after anything that moves them
+    const h = hpOf(), m = view.querySelector('[data-cv="mh"]'), c = view.querySelector('[data-cv="ch"]');
+    m.min = h.lo; m.max = h.hi; m.dataset.mark = h.est; if (m !== skip) m.value = h.M; if (c !== skip) c.value = h.H;
+  };
+  sync();
   view.oninput = ev => {
-    const k = ev.target.dataset.cv, v = ev.target.value; if (!k) return;
+    const k = ev.target.dataset.cv, v = ev.target.value, n = parseInt(v, 10) || 1; if (!k) return;
     if (k === 'st') CT.st = v; else if (k === 'dex' || k === 'pow' || k === 'bd') CT[k] = +v;
-    else CT[k] = Math.max(1, Math.min(k === 'turn' ? 99 : k === 'ch' || k === 'mh' ? 999 : 100, parseInt(v, 10) || 1));
-    if ((k === 'hp' || k === 'ch') && CT.one) { CT.one = false; const c = view.querySelector('[data-cf="one"]'); c.classList.remove('on'); c.setAttribute('aria-pressed', false); }
+    else if (k === 'mh') { const h = hpOf(); if (n < h.lo || n > h.hi) return; CT.mh = n; if (CT.ch) { CT.ch = Math.min(h.H, n); CT.cm = n; } } // half-typed or impossible: wait
+    else if (k === 'ch') { const M = hpOf().M; CT.ch = n >= M ? 0 : Math.max(1, n); CT.cm = M; }
+    else { CT[k] = Math.max(1, Math.min(k === 'turn' ? 99 : 100, n)); if (k === 'l') CT.mh = 0; }
+    if (k === 'l' || k === 'mh' || k === 'ch') sync(ev.target);
     redraw();
   };
+  view.onchange = ev => { if (/^(mh|ch)$/.test(ev.target.dataset.cv || '')) sync(); }; // done typing: show what is being used
   view.onclick = ev => {
     if (ev.target.closest('a[href]')) return;
     const sm = ev.target.closest('.cbk summary'); if (sm) { setTimeout(() => { S.cbk = sm.parentNode.open; }); return; }
     if (ev.target.closest('[data-pick]')) return pick();
     const bl = ev.target.closest('[data-ball]'); if (bl) { CT.ball = bl.dataset.ball; S.cbk = true; redraw(); $('.cbk').scrollIntoView({block: 'nearest', behavior: 'smooth'}); return; }
     const c = ev.target.closest('[data-cf]'); if (c) { const k = c.dataset.cf;
-      if (k === 'xh') { const q = ask(); Object.assign(CT, {xh: !CT.xh, mh: q.M, ch: q.H}); return again(); } // starts from the estimate
       CT[k] = k === 'pow' ? (CT.pow ? 0 : 3) : !CT[k]; c.classList.toggle('on', !!CT[k]); c.setAttribute('aria-pressed', !!CT[k]); redraw(); }
   };
 }
@@ -2966,9 +2987,9 @@ if (swOK) navigator.serviceWorker.register('sw.js').catch(() => {});
 (() => {
   const SEL = 'input[type=number],select';
   const pop = document.createElement('div'); pop.id = 'scrub'; pop.hidden = true;
-  pop.innerHTML = '<em>Hold a number and slide to change it</em><b></b><div class="sct"><i></i><u></u></div><div class="scr"><span></span><span></span><span></span></div>';
+  pop.innerHTML = '<em>Hold a number and slide to change it</em><b></b><div class="sct"><i></i><s></s><u></u></div><div class="scr"><span></span><span></span><span></span></div>';
   document.body.appendChild(pop);
-  const [, big, track, ends] = pop.children, fill = track.children[0], knob = track.children[1];
+  const [, big, track, ends] = pop.children, fill = track.children[0], tickm = track.children[1], knob = track.children[2];
   let el = null, R = null, timer = 0, on = false, x0 = 0, y0 = 0, x = 0, i0 = 0, i = 0, px = 4, edge = 0, hintT = 0, pos = 0, zone = 0;
   const FINE = ['', 'Fine', 'Finer'], slow = () => Math.max(px, Math.min(30, px * [1, 3, 8][zone])); // pixels of travel for one step
   const range = t => { // the steps a field can take: n of them, their labels, and how to set one
@@ -2982,7 +3003,7 @@ if (swOK) navigator.serviceWorker.register('sw.js').catch(() => {});
     if (d.cap) { const c = t.closest('.view,#sheetIn,main,body').querySelector(d.cap); if (c && +c.value > 0) hi = Math.min(hi, +c.value); }
     const st = +d.step || (/^ev/.test(d.sp || '') && hi === 252 ? 4 : 1), n = Math.max(1, Math.floor((hi - lo) / st));
     const v = Math.max(lo, Math.min(hi, parseInt(t.value, 10) || lo));
-    return {n, at: Math.round((v - lo) / st), lab: k => String(lo + k * st), set: k => { const w = lo + k * st; t.value = !w && t.placeholder ? '' : w; }};
+    return {n, mark: d.mark ? (+d.mark - lo) / st / n * 100 : -1, at: Math.round((v - lo) / st), lab: k => String(lo + k * st), set: k => { const w = lo + k * st; t.value = !w && t.placeholder ? '' : w; }};
   };
   const paint = () => {
     const f = i / R.n * 100; big.textContent = R.lab(i); fill.style.width = f + '%'; knob.style.left = f + '%';
@@ -3015,6 +3036,7 @@ if (swOK) navigator.serviceWorker.register('sw.js').catch(() => {});
     clearTimeout(hintT); on = true; i0 = i = pos = R.at; zone = 0;
     pop.className = ''; pop.hidden = false;
     px = Math.max(3, Math.min(16, (track.offsetWidth || 280) / R.n));
+    tickm.hidden = !(R.mark >= 0); tickm.style.left = R.mark + '%';
     ends.children[0].textContent = R.lab(0); ends.children[1].textContent = ''; ends.children[2].textContent = R.lab(R.n);
     paint(); place(); el.classList.add('scrubbing');
     edge = setInterval(tick, 55);

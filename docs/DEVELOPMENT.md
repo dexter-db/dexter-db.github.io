@@ -125,8 +125,9 @@ docs/
   Each ball's row carries its working as lines of label, value and note
   (`L`), which the Breakdown shows for the ball tapped, under the
   generation's formula in MathML (`formula` in `showCatch`).
-  The wild Pokémon's HP is worked out from its level with middling IVs,
-  unless **Exact HP** is on and the two numbers are typed in. `throwsOf`
+  HP and Max HP are raw numbers. Max HP starts at the value for a middling
+  HP IV and can be set anywhere from the IV 0 value to the IV 31 one (a wild
+  Pokémon has no EVs and natures do not touch HP); see `hpOf`. `throwsOf`
   turns a ball's chance into the average number of throws and the throws
   needed for a 50%, 90% and 99% chance of a catch; the Timer and Quick Balls
   are followed turn by turn, since their chance changes with each throw.
