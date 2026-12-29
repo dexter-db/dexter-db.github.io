@@ -1,7 +1,7 @@
 // Dexter offline cache. scripts/build_data.py rewrites V on every data build.
-const V = 'dexter-f9-acf7a9d-d7b009d-107830a';
+const V = 'dexter-f10-acf7a9d-d7b009d-107830a-40c24';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
-  'data/index.json', 'data/meta.json', 'data/moves.json', 'data/chains.json', 'data/avail.json', 'data/hm.json', 'data/items.json', 'data/text.json',
+  'data/index.json', 'data/meta.json', 'data/moves.json', 'data/chains.json', 'data/avail.json', 'data/hm.json', 'data/npcs.json', 'data/items.json', 'data/text.json',
   ...[400, 500, 600, 700].map(w => `fonts/barlow-${w}.woff2`), ...[500, 600, 700].map(w => `fonts/barlow-condensed-${w}.woff2`)];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

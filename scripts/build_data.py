@@ -50,7 +50,7 @@ os.makedirs(OUT + 'data', exist_ok=True)
 os.makedirs(OUT + 'img', exist_ok=True)
 # Bump when the shape of the data files changes, so installed copies of the
 # app drop their cached data even if PokéAPI itself hasn't changed.
-FORMAT = 9
+FORMAT = 10
 for old in glob.glob(OUT + 'data/*.json') + glob.glob(OUT + 'img/*.png'):
     os.remove(old)  # start clean so no stale shards or sheets are left behind
 
@@ -846,6 +846,89 @@ for r in rows('pokemon_egg_groups'):
     breed_s[int(r['species_id'])].append(int(r['egg_group_id']))
 dump('breed', {'g': egg_names, 's': {sid: [sorted(breed_s[sid]), int(species[sid]['gender_rate'])] for sid in sorted(breed_s) if sid in species}})
 dump('items', items_file)
+# ---------- NPCs: move tutors, in-game trades, gift Pokémon, shops ----------
+# PokéAPI knows which moves are tutored in a game and which Pokémon are gifts or trades, but not who is behind
+# them, and has no shops at all. That part is written in scripts/npcs/<game>.json (scripts/npcs/README.md has the format) and checked here against what PokéAPI does have for the game.
+# npcs.json: [{i: game * 1000 + id, g: game, k: kind (t tutor, x trade, g gift, s shop), pl: place, sp: spot,
+#   nm: name, need, note, v: [versions, when not all of the game's],
+#   tutor: pay: [item, name] (or pays: [[item, name], ...] and a cost per item), who, m: [[move, cost], ...]
+#   trade / gift: p: [Pokémon], lv, w: [Pokémon wanted] or wt: wanted, in words, nick, it: held item, egg: 1, $: price
+#   shop: cur: currency when not money, it: [[item, price, note], ...]
+#   i (an NPC who gives items) / f (items found at a place): it: [[item, 0, note], ...]}]
+vg_by_ident = {r['identifier']: int(r['id']) for r in rows('version_groups')}
+ver_by_ident = {v['identifier']: int(v['id']) for v in versions}
+move_by_ident = {r['identifier']: int(r['id']) for r in rows('moves')}
+pk_by_ident = {r['identifier']: int(r['id']) for r in pokemon}
+item_by_ident = {v: k for k, v in item_ident.items()}
+item_name = {x['i']: x['n'] for x in items_out}
+def npc_item(ident):
+    iid = item_by_ident[ident]
+    return [iid, item_name[iid]]
+api_tutor = collections.defaultdict(set)
+for pid, d in pmoves.items():
+    for vg, es in d.items():
+        api_tutor[vg].update(e[0] for e in es if e[1] == 3)
+api_given = collections.defaultdict(set)  # game -> Pokémon PokéAPI lists as a gift or an in-game trade
+for ver, d in enc_how.items():
+    for pid, how in d.items():
+        if how & {'gift', 'gift-egg', 'npc-trade'}:
+            api_given[ver_out[ver]['vg']].add(pid)
+npcs_out = []
+NO_SOURCE = {'firered-leafgreen': {'hm08'}}  # machines in a game's data that it never hands out
+npcs_src = {}  # one file per game, named by its PokéAPI version group identifier
+for path in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'npcs', '*.json'))):
+    with open(path, encoding='utf-8') as f:
+        npcs_src[os.path.basename(path)[:-5]] = json.load(f)
+npcs_src = dict(sorted(npcs_src.items(), key=lambda kv: vg_by_ident[kv[0]]))
+def npc_diff(ident, what, api, ours):
+    name = (lambda m: move_names.get(m, str(m))) if what == 'tutor move' else (lambda p_: pk_ident_of.get(p_, str(p_)))
+    for label, ids in ((f'{what} with no entry in npcs.json', api - ours), (f'{what} PokéAPI does not have', ours - api)):
+        if ids:
+            print(f'NPCS {ident}: {label}:', ', '.join(sorted(str(name(x)) for x in ids)))
+pk_ident_of = {v: k for k, v in pk_by_ident.items()}
+for ident, lst in npcs_src.items():
+    vg, moves, given, ids, sold = vg_by_ident[ident], set(), set(), set(), set()
+    for t in lst:
+        assert t['id'] not in ids and 0 < t['id'] < 1000, (ident, t['id'])
+        ids.add(t['id'])
+        kind = {'tutor': 't', 'trade': 'x', 'gift': 'g', 'shop': 's', 'item': 'i', 'found': 'f'}[t['kind']]
+        o = {'i': vg * 1000 + t['id'], 'g': vg, 'k': kind, 'pl': t['place']}
+        for a, b in (('spot', 'sp'), ('name', 'nm'), ('who', 'who'), ('need', 'need'), ('note', 'note'), ('level', 'lv'),
+                     ('nick', 'nick'), ('wants_text', 'wt'), ('price', '$'), ('currency', 'cur')):
+            if t.get(a):
+                o[b] = t[a]
+        if t.get('ver'):
+            o['v'] = [ver_by_ident[v] for v in t['ver']]
+        if t.get('egg'):
+            o['egg'] = 1
+        if isinstance(t.get('pay'), list):  # several items, and each move's cost is a list in the same order
+            o['pays'] = [npc_item(x) for x in t['pay']]
+        elif t.get('pay'):
+            o['pay'] = npc_item(t['pay'])
+        if t.get('item'):
+            o['it'] = npc_item(t['item'])
+        if kind == 't':
+            o['m'] = [[move_by_ident[m], c] for m, c in t['moves'].items()]
+            moves.update(m for m, _ in o['m'])
+        elif kind in 'sif':
+            # a shop's items are {item: price or [price, note]}; an item giver's or a place's are {item: note}
+            o['it'] = [[item_by_ident[i], *(c if isinstance(c, list) else [c] if kind == 's' else [0, c] if c else [0])] for i, c in t['items'].items()]
+            sold.update(x[0] for x in o['it'])
+            for iid, *_ in o['it']:
+                assert iid in item_name, (ident, t['id'], iid)
+        else:
+            o['p'] = [pk_by_ident[x] for x in t['gives']]
+            if not t.get('unlisted'):  # one PokéAPI is known not to list
+                given.update(o['p'])
+            if t.get('wants'):
+                o['w'] = [pk_by_ident[x] for x in t['wants']]
+        npcs_out.append(o)
+    npc_diff(ident, 'tutor move', api_tutor[vg], moves)
+    npc_diff(ident, 'gift or trade', api_given[vg], given)
+    no_tm = sorted(item_ident[i] for i, d in item_moves.items() if any(vg in v for v in d.values()) and i not in sold and item_ident[i] not in NO_SOURCE.get(ident, ()))
+    if no_tm:
+        print(f'NPCS {ident}: machines with no shop, giver or place:', ', '.join(no_tm))
+dump('npcs', npcs_out)
 # Descriptions as each game worded them, fetched only when a game is picked: m / a: {id: [[game order, text], ...]}
 # (left out when there is only the one wording, which moves.json and meta.json already carry), cut: {move: [games]}.
 keep_ids = {m['i'] for m in moves_out}
@@ -894,7 +977,7 @@ dump('files', [f for f in files if f != 'data/files.json'])
 sw = OUT + 'sw.js'
 if os.path.exists(sw):
     t = open(sw, encoding='utf-8').read()
-    t = re.sub(r"const V = '[^']*';", f"const V = 'dexter-f{FORMAT}-{SRC['pokeapi'][:7]}-{SRC['sprites'][:7]}-{sd_hash}';", t)
+    t = re.sub(r"const V = '[^']*';", f"const V = 'dexter-f{FORMAT}-{SRC['pokeapi'][:7]}-{SRC['sprites'][:7]}-{sd_hash}-{hashlib.sha1(json.dumps(npcs_out).encode()).hexdigest()[:5]}';", t)
     open(sw, 'w', encoding='utf-8').write(t)
 
 if no_flags:

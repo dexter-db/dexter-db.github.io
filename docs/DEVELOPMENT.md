@@ -33,6 +33,8 @@ site/                     ← everything that is published
 scripts/
   fetch_sources.sh        ← downloads PokéAPI's CSVs and sprites, and Showdown's move table, into .sources/
   build_data.py           ← turns them into site/data and site/img
+  npcs/<game>.json        ← tutors, trades, gifts, shops and item givers per game (PokéAPI doesn't have them); README.md there has the format
+  check_npcs.py           ← checks those files against PokéAPI without running the build
   dev_server.py           ← serves site/ for development as "dexter-dev"
   check_calc.mjs          ← checks the built data against the damage calculator's names
   check_catch.mjs         ← checks the catch calculator's sums against worked results
@@ -47,7 +49,7 @@ docs/
 
 - **Routing** uses plain hash names so links can be bookmarked and shared:
   `#pokemon`, `#moves`, `#abilities`, `#items`, `#types`, `#teams`, `#calc`, `#catch`, `#compare`, `#p179` (Pokémon by PokéAPI id;
-  forms use ids above 10000, e.g. `#p10100`), `#m85` (move), `#a9` (ability) and `#i211` (item).
+  forms use ids above 10000, e.g. `#p10100`), `#m85` (move), `#a9` (ability), `#i211` (item), `#npcs` and `#n14001` (an NPC: game id × 1000 + its id in the game's file under `scripts/npcs/`).
 - **Startup** loads `index.json`, `meta.json`, `moves.json`, `chains.json`,
   `avail.json` and `hm.json`. The last two only feed the game filters and the
   team builder's HM check, so the app still starts if they're missing.
@@ -143,6 +145,28 @@ docs/
   between the `catch:begin` and `catch:end` markers against results worked
   out by hand, so run it after changing a rule. Games that catch another way
   are listed in `NOCATCH`.
+- **NPCs** (`#npcs`, `listNpcs`, `showNpc`) come from `scripts/npcs/<game>.json`,
+  one file per game, written from the games: move tutors, in-game trades, gift
+  Pokémon, shops, NPCs who give items, and items found at a place (kind
+  `found`: these have a page but are not listed among the NPCs), each with
+  its place, conditions and what it deals in.
+  PokéAPI only says which moves are tutored and which Pokémon are gifts or
+  trades in a game, and has no shops; the build checks the file against what
+  it does have (an `NPCS` line in its output names anything on one side
+  only; an entry marked `unlisted` is one PokéAPI is known to lack). The Gen 1–4 files were read out of the games'
+  reconstructed sources (the pret projects), script by script; Black 2 /
+  White 2 has no such source and was written from references. A machine a
+  game holds but never hands out is named in `NO_SOURCE`. Add a
+  game by adding its file (`check_npcs.py` checks one quickly), and never
+  reuse an id, since links carry it.
+  The other pages read it too: a move's page names its tutor in the picked
+  game (`tutorsOf`), the Tutor chip on a Pokémon's Moves tab groups moves by
+  tutor, a Pokémon's Locations show its trades and gifts in place of
+  PokéAPI's bare rows, an item's page lists the shops that sell it, who
+  gives it, where it is found, and the trades and tutors that deal in it,
+  and a move's page has a line for the game's TM or HM and where to get it.
+  The build also names any TM or HM of a written game with no source. A game with no list yet shows
+  "No data yet" and everything else as before.
 - **The bottom bar** has four tabs; Data and Tools are groups whose pages
   open in a list above them (`markNav`). A group shows the name and icon of
   the page being viewed when it is one of its own.

@@ -108,6 +108,7 @@ files the app loads as needed:
 | `data/items.json` | Every item: category, first generation, the Gen III to VII games it is in, cost, newest in-game description, effect, Fling power, the move a TM teaches in each game, wild holders per game, and the Pokémon it evolves | In the background after start (Items tab, search) |
 | `data/learn.json` | For each move, which Pokémon learn it and in which generations | When you open a move |
 | `data/l<game>.json` | One game's learn index: for each move, the Pokémon that learn it there and how (level-up, egg, tutor, machine and so on), packed as runs of rows in `index.json`. The format is described where `build_data.py` writes it | When a move filter is used on the Pokémon list with that game picked |
+| `data/npcs.json` | Move tutors, in-game trades, gift Pokémon and shops, from the per-game files in `scripts/npcs/` (not PokéAPI): game, place, conditions, and what each deals in. The build checks it against PokéAPI's tutor moves and gift / trade encounters for the game | At startup |
 | `data/breed.json` | Each species' egg groups and gender rate | When *Breed* is tapped on an egg move |
 | `data/sd.json` | Each Pokémon's Pokémon Showdown id, which is how the damage calculator knows it | When the damage calculator opens |
 | `data/files.json` | List of every data and image file | For "Save everything for offline" |

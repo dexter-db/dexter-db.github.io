@@ -150,6 +150,7 @@ h2 small{font:500 14px Barlow,system-ui,sans-serif;color:var(--mut)}
 .cards .spr{margin:0 auto}
 .cards small{display:block;font-weight:500;color:var(--mut);font-size:13px}
 .loc,.fl{padding:10px 14px;border-bottom:1px solid var(--line)}
+.npr{flex:none;text-align:right;font-variant-numeric:tabular-nums}.npr small{display:block;font-size:12px;color:var(--mut)}
 .loc b{font-weight:600}a.loc{display:block;position:relative;padding-right:36px}a.loc::after{content:'›';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--mut)}a.loc:active{background:var(--card)}.loc .sm{display:flex;flex-wrap:wrap;gap:4px 12px}
 .fl .vs{font:700 14px 'Barlow Condensed',sans-serif;color:var(--red);text-transform:uppercase;letter-spacing:.03em}
 .fl.cur{background:var(--hi)}
@@ -453,6 +454,7 @@ input[type=number]:not(:focus){-webkit-user-select:none;user-select:none;-webkit
     <a href="#moves" data-t="moves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Moves</a>
     <a href="#abilities" data-t="abilities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Abilities</a>
     <a href="#items" data-t="items"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l1.5 12.5h-17z"/><path d="M9 11V6.5a3 3 0 0 1 6 0V11"/></svg>Items</a>
+    <a href="#npcs" data-t="npcs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5c.6-4 3.3-6 7-6s6.4 2 7 6"/></svg>NPCs</a>
   </div></div>
   <div class="grp" data-n="Tools"><button aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg><span>Tools</span></button><div class="gup" role="menu" hidden>
     <a href="#types" data-t="types"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Types</a>
@@ -479,7 +481,7 @@ const STATN = ['HP','Attack','Defense','Sp. Atk','Sp. Def','Speed'];
 const STATS = ['HP','Atk','Def','SpA','SpD','Spe'];
 const CAT = {1:'Status',2:'Physical',3:'Special'};
 const ROMAN = ['','I','II','III','IV','V','VI','VII','VIII','IX'];
-let IDX, META, MOVES, CHAINS, LEARN = null, AV = null, HM = null, ITEMS = null;
+let IDX, META, MOVES, CHAINS, LEARN = null, AV = null, HM = null, ITEMS = null, NPC = [];
 const FAM = new Map(); // species -> {up: ancestors (nearest first), down: descendants, leaf}
 const pl0 = () => ({types: [], tmode: 'all', gens: [], catch: [], fam: true, evo: 0, rar: 0, forms: false, sort: 'num', rev: false,
   moves: [], mmode: 'all', meth: [], abils: [], hid: true, lim: 'min', min: [0, 0, 0, 0, 0, 0, 0], vsk: 'res', vst: []}); // min: a limit for each of the six stats, then the total; lim says whether they are minimums or maximums
@@ -828,12 +830,14 @@ function search(q) {
   const ms = movesNow().filter(genOK).map(m => [rank(m.n, nq), m]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0] || a[1].n.localeCompare(b[1].n));
   const as = META.abil.filter(genOK).map(a => [rank(a.n, nq), a]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0] || a[1].n.localeCompare(b[1].n));
   const is = (ITEMS ? ITEMS.list : []).filter(itemOK).map(x => [rank(x.n, nq), x]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0] || itemSort(a[1], b[1]));
+  const ts = npcsIn(S.vg).filter(n => n.k !== 'f').map(x => [Math.min(...[x.nm, x.sp, x.pl].filter(Boolean).map(n => rank(n, nq)).filter(k => k >= 0), 9), x]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]);
   let h = '<div class="in">';
   if (ps.length) h += `<div class="gh">Pokémon · ${ps.length}</div>` + ps.slice(0, 40).map(x => pokeRow(x[1])).join('');
   if (ms.length) h += `<div class="gh">Moves · ${ms.length}</div>` + ms.slice(0, 25).map(x => moveRow(x[1], '')).join('');
   if (as.length) h += `<div class="gh">Abilities · ${as.length}</div>` + as.slice(0, 15).map(x => abRow(x[1])).join('');
   if (is.length) h += `<div class="gh">Items · ${is.length}</div>` + is.slice(0, 15).map(x => itemRow(x[1])).join('');
-  if (!ps.length && !ms.length && !as.length && !is.length) h += `<div class="empty">No results${S.vg ? ' in ' + esc(VGS[S.vg] || vgName(S.vg)) : ''}</div>`;
+  if (ts.length) h += `<div class="gh">NPCs · ${ts.length}</div>` + ts.slice(0, 15).map(x => npcRow(x[1], !S.vg)).join('');
+  if (!ps.length && !ms.length && !as.length && !is.length && !ts.length) h += `<div class="empty">No results${S.vg ? ' in ' + esc(VGS[S.vg] || vgName(S.vg)) : ''}</div>`;
   r.innerHTML = h + '</div>'; r.style.display = 'block'; r.scrollTop = 0;
 }
 const qi = $('#q');
@@ -843,6 +847,7 @@ function histItem(h) {
   if ((m = h.match(/^p(\d+)$/)) && byId.has(+m[1])) { const e = byId.get(+m[1]); return {n: e.n, l: spr(e.x, false), r: `<span class="num">${pad(e.s)}</span>`}; }
   if ((m = h.match(/^m(\d+)$/)) && mvById.has(+m[1])) { const x = mvG(+m[1]); return {n: x.n, l: '<span class="ic">Move</span>', r: tb(x.t)}; }
   if ((m = h.match(/^a(\d+)$/)) && abById.has(+m[1])) { const x = abById.get(+m[1]); return {n: x.n, l: '<span class="ic">Abil.</span>', r: ''}; }
+  if ((m = h.match(/^n(\d+)$/)) && npcById.has(+m[1])) { const x = npcById.get(+m[1]); return {n: npcName(x), l: `<span class="ic">${NKIND.find(k => k[0] === x.k)[2]}</span>`, r: ''}; }
   if ((m = h.match(/^i(\d+)$/)) && itById.has(+m[1])) { const x = itById.get(+m[1]); return {n: x.n, l: ispr(x.x), r: ''}; }
   return null;
 }
@@ -1192,13 +1197,17 @@ async function showPokemon(pid) {
       for (const v of vers) for (const l of (det.en[v] || [])) { const k = l[0] + '|' + l[1]; const c = locs.get(k) || {l, v: []}; c.v.push(META.vers[v].n); locs.set(k, c); }
       const elsewhere = Object.keys(det.en).map(Number).filter(v => !vers.includes(v)).map(v => META.vers[v].vg);
       const elseVg = [...new Set(elsewhere)].sort((a, b) => vgById.get(b).o - vgById.get(a).o);
+      // Gifts and in-game trades written down in npcs.json take the place of PokéAPI's bare rows for them.
+      const given = npcsIn(pk.vg).filter(n => (n.k === 'x' || n.k === 'g') && n.p.includes(pid));
+      if (given.length) for (const [k, c] of locs) if (/gift|trade/i.test(c.l[1])) locs.delete(k);
+      const npcLocs = given.map(n => `<a class="loc" href="#n${n.i}"><b>${esc([n.pl, n.sp].filter(Boolean).join(' · '))}</b><div class="sm mut"><span>${n.k === 'x' ? 'Trade' + (wants(n) ? ' for ' + esc(wants(n)) : '') : n.egg ? 'Gift Egg' : 'Gift'}</span>${n.lv && !n.egg ? `<span>Lv ${n.lv}</span>` : ''}${n.nm ? `<span>${esc(n.nm)}</span>` : ''}<span>${esc(npcVers(n) || vers.map(v => META.vers[v].n).join(', '))}</span></div></a>`).join('');
       return `<h2>Locations <small>${esc(VGS[pk.vg] || '')}</small></h2>
-      ${locs.size ? [...locs.values()].map(({l, v}) => {
+      ${npcLocs}${locs.size ? [...locs.values()].map(({l, v}) => {
         // A wild encounter opens the catch calculator with its level and place filled in.
         const lv = `Lv ${l[2] === l[3] ? l[2] : l[2] + '–' + l[3]}`, wild = !NOCATCH.has(pk.vg) && !/gift|trade|raid|dynamax|snag|purif|bonus disc|ranger/i.test(l[1]) && !/safari|great marsh/i.test(l[0]); // not gifts, raids or the Safari Zone, which catch another way
         const go = wild ? `a href="#catch" data-ct="${pid}" data-cv="${pk.vg}" data-cl="${Math.round((l[2] + l[3]) / 2)}" data-cf="${/rod|fishing|bubbling/i.test(l[1]) ? 'f' : /surf|water|seaweed/i.test(l[1]) ? 'w' : ''}" data-cd="${l[1] === 'Cave spots' || /cave|cavern|tunnel|grotto/i.test(l[0]) ? 1 : ''}" data-cg="${l[1] === 'Dark grass' ? 1 : ''}" data-ca="${esc(`${l[0]} · ${l[1]} · ${lv}`)}"` : 'div';
         return `<${go} class="loc"><b>${esc(l[0])}</b><div class="sm mut"><span>${esc(l[1])}</span><span>${lv}</span>${l[4] ? `<span>${l[4]}%</span>` : ''}<span>${esc(v.join(', '))}</span></div></${wild ? 'a' : 'div'}>`; }).join('')
-        : `<div class="txt mut">None in ${esc(vgName(pk.vg))}${elseVg.length ? '. Found in:' : ''}</div>${elseVg.length ? `<div class="wrap" style="padding:0 14px">${elseVg.map(v => `<button class="chip" data-vg="${v}">${esc(VGS[v] || vgName(v))}</button>`).join('')}</div>` : ''}`}`;
+        : npcLocs ? '' : `<div class="txt mut">None in ${esc(vgName(pk.vg))}${elseVg.length ? '. Found in:' : ''}</div>${elseVg.length ? `<div class="wrap" style="padding:0 14px">${elseVg.map(v => `<button class="chip" data-vg="${v}">${esc(VGS[v] || vgName(v))}</button>`).join('')}</div>` : ''}`}`;
   };
   const dexHtml = () => {
       const fl = new Map();
@@ -1264,9 +1273,13 @@ async function showPokemon(pid) {
       if (S.mtab === 4) shownMv.sort((a, b) => (a[3] || 'ZZ').localeCompare(b[3] || 'ZZ', undefined, {numeric: true}));
       const breeds = gen >= 2 && !NOBREED.has(pk.vg) && (META.lg || []).includes(pk.vg);
       const lvLab = x => x[1] === 1 ? (x[2] === 0 ? 'Evo' : x[2]) : x[1] === 4 ? (x[3] || 'TM') : '—';
+      const row = (x, lab, cell) => { const mv = mvG(x[0], pk.vg); return mv ? moveRow(mv, lab ?? lvLab(x), cell || (x[1] === 2 && breeds ? `<button class="eb" data-egg="${x[0]}" aria-label="Parents for ${esc(mv.n)}">Breed</button>` : '')) : ''; };
+      // Tutor moves go under the tutor who teaches them, where the game's tutors have been written down.
+      const tut = S.mtab === 3 ? npcsIn(pk.vg, 't') : [], left = new Set(shownMv.map(x => x[0]));
+      const groups = tut.map(t => { const ms = t.m.filter(m => left.has(m[0])); ms.forEach(m => left.delete(m[0])); return ms.length ? `<div class="muh"><a href="#n${t.i}"><b style="text-decoration:underline">${esc(npcName(t))}</b></a> <span class="mut sm">${[npcAt(t), payName(t)].filter(Boolean).map(esc).join(' · ')}</span></div>${ms.map(m => row([m[0], 3], '', tutCell(t, m[1]))).join('')}` : ''; }).join('');
       return `${pk.fell ? gameLine : ''}<h2>Moves <small>${esc(vgName(pk.vg))}</small></h2>
       <div class="scroll" id="mtabs">${methods.map(mm => `<button class="chip ${mm === S.mtab ? 'on' : ''}" data-mt="${mm}">${esc(mlab[mm] || META.methods[mm])} · ${mvs.filter(x => x[1] === mm).length}</button>`).join('')}</div>
-      <div style="margin-top:6px">${shownMv.map(x => { const mv = mvG(x[0], pk.vg); return mv ? moveRow(mv, lvLab(x), x[1] === 2 && breeds ? `<button class="eb" data-egg="${x[0]}" aria-label="Parents for ${esc(mv.n)}">Breed</button>` : '') : ''; }).join('') || '<div class="empty">None</div>'}</div>`;
+      <div style="margin-top:6px">${(groups + shownMv.filter(x => left.has(x[0])).map(x => row(x)).join('')) || '<div class="empty">None</div>'}</div>`;
     }],
   };
   const keys = Object.keys(TABS).filter(k => TABS[k]);
@@ -1438,11 +1451,20 @@ async function showMove(id) {
   <div class="mline"><b>Effect</b><span>${esc(m.e)}</span></div>
   ${note ? `<div class="mline"><b>${esc(VGS[vg.i] || 'Then')}</b><span>${esc(note)}</span></div>` : ''}
   <div id="mfl">${fl()}</div>
+  ${tutorsOf(id, vg ? vg.i : 0).map(t => `<div class="mline"><b>Tutor</b><span>${vg ? '' : `<span class="tag" style="margin:0 6px 0 0">${esc(VGS[t.g] || '')}</span>`}<a href="#n${t.i}" style="text-decoration:underline">${esc(npcName(t))}</a> · ${tutCost(t, t.m.find(x => x[0] === id)[1])}</span></div>`).join('')}
+  <div id="mtm"></div>
   <div class="mline"><b>Priority</b><span>${m.pr > 0 ? '+' : ''}${m.pr}</span></div>
   <div class="mline"><b>Target</b><span>${esc(m.tg)}</span></div>
   ${m.ec ? `<div class="mline"><b>Effect rate</b><span>${m.ec}%</span></div>` : ''}
   ${[['Flags', 1], ['Affected by', 2]].map(([l, k]) => { const fs = MFLAG.filter((f, i) => f[1] === k && (m.fl || 0) >> i & 1).map(f => f[0]); return fs.length ? `<div class="mline"><b>${l}</b><span>${fs.join(', ')}</span></div>` : ''; }).join('')}
   <h2>Learned by<button class="chip tof" id="toF">Filter</button></h2><div id="lb"><div class="load">Loading…</div></div>`;
+  // The game's TM or HM for the move, and where npcs.json says it is sold, given or found.
+  if (vg) loadItems().then(() => {
+    const x = ITEMS.list.find(x => x.tm && tmFor(x, vg.i) === id), el = $('#mtm'); if (!x || !el || curHash !== 'm' + id) return;
+    const src = npcsIn(vg.i).filter(n => 'sif'.includes(n.k)).map(n => [n, n.it.find(i => i[0] === x.i)]).filter(s => s[1]);
+    const one = ([n, i]) => `<a href="#n${n.i}" style="text-decoration:underline">${esc(npcName(n))}</a>${[esc(npcAt(n)), n.k === 's' ? shopCost(n, i[1]) : '', esc(i[2] || ''), n.k === 'i' ? esc(n.need || '') : ''].filter(Boolean).map(b => ' · ' + b).join('')}`;
+    el.innerHTML = `<div class="mline"><b><a href="#i${x.i}" style="text-decoration:underline">${esc(x.n)}</a></b><span>${src.map(one).join('<br>')}</span></div>`;
+  }).catch(() => {});
   const need = vg && !TXT ? loadText() : null; // this game's wording, if it hasn't arrived yet
   if (!LEARN) LEARN = await getJSON('data/learn.json');
   if (need) await need;
@@ -1494,6 +1516,71 @@ function showAbility(id) {
   view.onclick = null;
   $('#toF').onclick = () => filterBy({abils: [id]});
   if (vg && !TXT) loadText().then(() => { const el = $('#afl'); if (el && curHash === 'a' + id) el.innerHTML = fl(); });
+}
+
+/* ---------- NPCs: move tutors, in-game trades, gift Pokémon, shops ---------- */
+// npcs.json is built from scripts/npcs/<game>.json (build_data.py describes the built fields). k is the kind:
+// t tutor, x trade, g gift, s shop. A game with no entries has not been written yet.
+const npcById = new Map();
+const NKIND = [['t', 'Tutors', 'Tutor'], ['x', 'Trades', 'Trade'], ['g', 'Gifts', 'Gift'], ['s', 'Shops', 'Shop'], ['i', 'Items', 'Item'], ['f', 'Found', 'Found']];
+const itemNames = n => n.it.map(i => (itById.get(i[0]) || {}).n).filter(Boolean); // empty until items.json is here
+const npcGame = vg => DLC[vg] || vg;
+const npcsIn = (vg, k) => NPC.filter(n => (!vg || n.g === npcGame(vg)) && (!k || n.k === k));
+// An unnamed NPC goes by its building, or by its town when the building says little (a house, a floor, the Poké Mart).
+const PLAIN_SPOT = /^(Houses?|Pokémon Center|Poké Mart|Gym|Gate|Entrance|Lobby|Beach|Cabin|Buildings|Hotels|B?\d+F|(North|South|East|West) part)( B?\d+F)?$/;
+const npcName = n => n.nm || (n.sp && !PLAIN_SPOT.test(n.sp) ? n.sp : n.pl);
+const npcAt = n => npcName(n) === n.pl ? (!n.sp || /^Houses?$/.test(n.sp) ? '' : n.sp) : n.pl; // the other half of where it is
+const npcVers = n => n.v ? n.v.map(v => META.vers[v].n).join(', ') : '';
+const pkNames = ids => ids.map(p => (byId.get(p) || {}).n).filter(Boolean);
+// A tutor is paid in one item (pay), in several (pays, and each move's cost is then a list in the same order),
+// in a currency (cur) or not at all. payName: what it takes, in a word or two.
+const payWord = t => t.pays[0][1].split(' ').pop() + 's';
+const payName = t => t.pays ? payWord(t) : t.pay ? t.pay[1] : t.cur || '';
+const SHARD = {Red: '#d8433a', Blue: '#3b7ddd', Yellow: '#b8960a', Green: '#3a9b4b'};
+const tutCost = (t, c) => Array.isArray(c) ? c.map((v, k) => v ? `${v} ${esc(t.pays[k][1].split(' ')[0])}` : '').filter(Boolean).join(' · ') + ' ' + esc(payWord(t))
+  : !c ? 'Free' : !t.pay ? shopCost(t, c) : `${c} ${esc(t.pay[1])}${c > 1 && !/s$/.test(t.pay[1]) ? 's' : ''}`;
+// the same for the narrow first column of a move row: numbers alone, coloured like their item when there are several
+const tutCell = (t, c) => Array.isArray(c) ? c.map((v, k) => v ? `<span style="color:${SHARD[t.pays[k][1].split(' ')[0]] || 'inherit'}">${v}</span>` : '').filter(Boolean).join(' ') : esc(c || 'Free');
+const shopCost = (n, c) => !c ? 'Free' : n.cur ? `${c.toLocaleString()} ${esc(n.cur)}` : '₽' + c.toLocaleString();
+const tutorsOf = (mid, vg) => npcsIn(vg, 't').filter(t => t.m.some(x => x[0] === mid));
+const wants = n => n.w ? pkNames(n.w).join(' / ') : n.wt || '';
+function npcRow(n, tag) {
+  const what = n.k === 't' ? [payName(n), n.who || '', n.m.length > 1 ? n.m.length + ' moves' : (mvById.get(n.m[0][0]) || {}).n]
+    : n.k === 's' ? [n.cur || '', n.it.length + ' items']
+    : n.k === 'i' || n.k === 'f' ? [n.it.length < 4 && itemNames(n).join(', ') || n.it.length + ' items']
+    : [(n.k === 'x' && wants(n) ? wants(n) + ' → ' : '') + pkNames(n.p).slice(0, 4).join(', ') + (n.p.length > 4 ? '…' : '') + (n.egg ? ' Egg' : ''), npcVers(n)];
+  const sub = [npcAt(n), ...what].filter(Boolean);
+  return `<a class="ab" href="#n${n.i}"><b>${esc(npcName(n))}</b><span class="tag">${NKIND.find(k => k[0] === n.k)[2]}</span>${tag ? `<span class="tag">${esc(VGS[n.g] || '')}</span>` : ''}<div class="mut sm">${sub.map(esc).join(' · ')}</div></a>`;
+}
+function listNpcs() {
+  const all = npcsIn(S.vg).filter(n => n.k !== 'f'), kinds = NKIND.filter(k => all.some(n => n.k === k[0]));
+  if (S.nk && !kinds.some(k => k[0] === S.nk)) S.nk = '';
+  const L = all.filter(n => !S.nk || n.k === S.nk);
+  view.innerHTML = `<div class="pad"><h1>NPCs</h1></div>
+  ${kinds.length > 1 ? `<div class="scroll" style="margin-top:8px"><button class="chip ${S.nk ? '' : 'on'}" data-nk="">All · ${all.length}</button>${kinds.map(k => `<button class="chip ${S.nk === k[0] ? 'on' : ''}" data-nk="${k[0]}">${k[1]} · ${all.filter(n => n.k === k[0]).length}</button>`).join('')}</div>` : ''}
+  <div style="margin-top:6px">${L.map(n => npcRow(n, !S.vg)).join('') || '<div class="empty">No data yet</div>'}</div>`;
+  view.onclick = e => { const b = e.target.closest('[data-nk]'); if (b) { S.nk = b.dataset.nk; listNpcs(); } };
+}
+function showNpc(id) {
+  const n = npcById.get(id); if (!n) return notFound();
+  const line = (l, v) => v ? `<div class="mline"><b>${l}</b><span>${v}</span></div>` : '';
+  const item = it => it ? `<a href="#i${it[0]}" style="text-decoration:underline">${esc(it[1])}</a>` : '';
+  const cards = ids => `<div class="cards">${ids.map(p => byId.get(p)).filter(Boolean).map(e => `<a href="#p${e.i}">${spr(e.x, false)}${esc(e.n)}<small>${pad(e.s)}</small></a>`).join('')}</div>`;
+  let h = line('Location', esc([n.pl, n.sp].filter(Boolean).join(' · '))) + line('Version', esc(npcVers(n)));
+  if (n.k === 't') {
+    h += line('Cost', n.pays ? n.pays.map(item).join(', ') : n.pay ? item(n.pay) : n.cur ? esc(n.cur) : n.m.some(x => x[1]) ? 'Money' : 'Free') + line('Pokémon', esc(n.who || '')) + line('Requires', esc(n.need || '')) + line('Note', esc(n.note || ''))
+      + `<h2>Moves <small>${n.m.length}</small></h2>` + n.m.map(([mid, c]) => { const m = mvById.get(mid); return m ? moveRow(mvAt(m, n.g), '', tutCell(n, c)) : ''; }).join('');
+  } else if ('sif'.includes(n.k)) {
+    h += line('Currency', esc(n.cur || '')) + line('Requires', esc(n.need || '')) + line('Note', esc(n.note || ''))
+      + `<h2>Items <small>${n.it.length}</small></h2>` + n.it.map(([iid, c, note]) => { const x = itById.get(iid); return x ? itemRow(x, `<span class="npr">${n.k === 's' ? `<b>${shopCost(n, c)}</b>` : ''}${note ? `<small>${esc(note)}</small>` : ''}</span>`) : ''; }).join('');
+  } else {
+    h += line('Level', n.egg ? 'Egg' : n.lv || '') + line('Cost', n.$ ? shopCost(n, n.$) : '') + line('Nickname', esc(n.nick || '')) + line('Holding', item(n.it))
+      + line('Requires', esc(n.need || '')) + line('Note', esc(n.note || ''))
+      + (n.k === 'x' ? `<h2>Wants</h2>${n.w ? cards(n.w) : `<div class="txt">${esc(n.wt || '')}</div>`}` : '')
+      + `<h2>${n.k === 'x' ? 'Gives' : n.egg ? 'Egg' : 'Pokémon'}</h2>${cards(n.p)}`;
+  }
+  view.innerHTML = `<div class="pad"><span class="num">${NKIND.find(k => k[0] === n.k)[2]} · ${esc(vgName(n.g))}</span><h1>${esc(npcName(n))}</h1></div>${h}`;
+  view.onclick = n.k === 't' ? moveClick : null;
 }
 
 /* ---------- items ---------- */
@@ -1601,6 +1688,16 @@ function showItem(id) {
     const ps = (x.h[hv] || []).map(([p, r]) => [byId.get(p), r]).filter(p => p[0]).sort((a, b) => b[1] - a[1] || a[0].s - b[0].s || a[0].i - b[0].i);
     if (ps.length) h += `<h2>Held by <small>${game(hv)}</small></h2><div class="cards">${ps.map(([e, r]) => card(e, r + '%')).join('')}</div>`;
   }
+  // Who sells it, and who else deals in it (a trade's held item, a tutor's price), from npcs.json.
+  const nrow = (n, bits) => `<a class="loc" href="#n${n.i}"><b>${esc(npcName(n))}</b><div class="sm mut">${[esc(npcAt(n)), ...bits, S.vg ? '' : game(n.g)].filter(Boolean).map(b => `<span>${b}</span>`).join('')}</div></a>`;
+  const shops = npcsIn(S.vg, 's').map(n => [n, n.it.find(i => i[0] === id)]).filter(s => s[1]);
+  if (shops.length) h += `<h2>Shops <small>${shops.length}</small></h2>` + shops.map(([n, i]) => nrow(n, [shopCost(n, i[1]), esc(i[2] || '')])).join('');
+  for (const [k, lab] of [['i', 'Given'], ['f', 'Found']]) {
+    const L = npcsIn(S.vg, k).map(n => [n, n.it.find(i => i[0] === id)]).filter(s => s[1]);
+    if (L.length) h += `<h2>${lab} <small>${L.length}</small></h2>` + L.map(([n, i]) => nrow(n, [esc(n.sp && npcName(n) !== n.sp ? n.sp : ''), esc(i[2] || ''), esc(n.need || '')])).join('');
+  }
+  const others = npcsIn(S.vg).filter(n => n.k === 't' ? (n.pays || (n.pay ? [n.pay] : [])).some(x => x[0] === id) : 'xg'.includes(n.k) && n.it && n.it[0] === id);
+  if (others.length) h += `<h2>NPCs <small>${others.length}</small></h2>` + others.map(n => nrow(n, [n.k === 't' ? 'Tutor price' : 'Held by ' + esc(pkNames(n.p).join(', '))])).join('');
   // A Poké Ball's rule changed from game to game; with a game picked, say that game's, as the catch calculator has it.
   const bvg = vgById.get(S.vg), ball = bvg ? ballText(x.n, bvg) : '', eff = ball || x.l || x.e;
   view.innerHTML = `${inG ? '' : offGame()}<div class="pad ith"><div class="idisc">${ispr(x.x, true)}</div><div><span class="num">${esc(cn)} · Gen ${ROMAN[x.g]}</span><h1>${esc(x.n)}</h1></div></div>
@@ -2986,7 +3083,7 @@ async function route(stay) {
   if (!stay && curHash) scrollMem[curHash] = sc.scrollTop;
   const y = stay ? sc.scrollTop : (scrollMem[h] || 0);
   curHash = h; view.onclick = null; swipe = null;
-  const tab = /^p\d/.test(h) ? 'pokemon' : /^m\d/.test(h) ? 'moves' : /^a\d/.test(h) ? 'abilities' : /^i\d/.test(h) ? 'items' : h;
+  const tab = /^p\d/.test(h) ? 'pokemon' : /^m\d/.test(h) ? 'moves' : /^a\d/.test(h) ? 'abilities' : /^i\d/.test(h) ? 'items' : /^n\d/.test(h) ? 'npcs' : h;
   markNav(tab);
   let m;
   if ((m = h.match(/^p(\d+)$/))) await showPokemon(+m[1]);
@@ -2996,6 +3093,8 @@ async function route(stay) {
   else if (h === 'items') await withItems(h, listItems);
   else if (h === 'moves') listMoves();
   else if (h === 'abilities') listAbil();
+  else if (h === 'npcs') listNpcs();
+  else if ((m = h.match(/^n(\d+)$/))) await withItems(h, () => showNpc(+m[1]));
   else if (h === 'types') typesView();
   else if (h === 'teams') await showTeams();
   else if (h === 'compare') await showCompare();
@@ -3015,8 +3114,9 @@ function family(n, up) {
   FAM.set(n.s, {up, down, leaf: !n.e, c: n.c || '', kids: (n.e || []).map(c => c.s)});
   return down;
 }
-Promise.all([...['index', 'meta', 'moves', 'chains'].map(n => getJSON(`data/${n}.json`)), getJSON('data/avail.json').catch(() => null), getJSON('data/hm.json').catch(() => null)]).then(([i, m, mv, c, av, hm]) => {
-  IDX = i; META = m; MOVES = mv; CHAINS = c; HM = hm;
+Promise.all([...['index', 'meta', 'moves', 'chains'].map(n => getJSON(`data/${n}.json`)), getJSON('data/avail.json').catch(() => null), getJSON('data/hm.json').catch(() => null), getJSON('data/npcs.json').catch(() => [])]).then(([i, m, mv, c, av, hm, tu]) => {
+  IDX = i; META = m; MOVES = mv; CHAINS = c; HM = hm; NPC = tu;
+  for (const x of NPC) npcById.set(x.i, x);
   try { if (av) AV = {wild: unrunAll(av.wild), gift: unrunAll(av.gift), in: unrunAll(av.in), lg: unrun(av.lg), my: unrun(av.my), bb: unrun(av.bb)}; } catch (e) { AV = null; }
   for (const k in CHAINS) family(CHAINS[k], []);
   for (const e of IDX) { byId.set(e.i, e); if (e.d !== 0 && !bySp.has(e.s)) bySp.set(e.s, e); }
