@@ -38,6 +38,7 @@ scripts/
   dev_server.py           ← serves site/ for development as "dexter-dev"
   check_calc.mjs          ← checks the built data against the damage calculator's names
   check_catch.mjs         ← checks the catch calculator's sums against worked results
+  check_spread.mjs        ← checks the stat formula's reverse (stats typed in; IVs and EVs, or DVs and stat experience, out)
   requirements.txt        ← Pillow
 docs/
 .github/workflows/
@@ -111,6 +112,21 @@ docs/
 - **Settings the library takes** are passed straight through: per side in
   `calcMon` (ability active, Dynamax, Z-Moves, gender, allies fainted) and
   per field in `showCalc` (the More group under Field).
+- **Stats typed in.** The stat grid (`spreadHtml`, shared by the Stats tab, a team member and a calculator side)
+  has two faces, IV / EV and Stats, switched for every grid at once and kept as `pdex.spraw`. Both sets of boxes are
+  always in the page; the `raw` class on the grid shows one. A typed stat is fitted to an IV and EVs that give exactly
+  it (`statFit`, `spreadSet`), so only the spread is saved and nothing downstream changes. A stat no spread gives
+  turns red and is not taken. A new level moves the stats with it; a new nature keeps the typed stats and fits
+  them again. `scripts/check_spread.mjs` runs `statFit` (between the `spread:begin` and `spread:end` markers)
+  against the formula. The Estimate column is every IV and every EV total that fits the stat (a stat shows only
+  IV + EV ÷ 4); the Untrained switch (`ut` on the spread, saved with it) says there are no EVs, so stats are fitted
+  to an IV alone and the estimate is the IV. The formula is spelt out under the grid.
+- **Gen I and II** have their own spread (`oldOf`: `l`, `dv`, `se`, six DVs and six stat experience points worth
+  0 to 63) and a grid of stats only, drawn and run by the same three functions (`sp.o` marks it). The values are
+  tied together there (the HP DV is the low bits of the other four; Special shares one DV and one stat experience),
+  so `oldFit` fits the typed stats together. `calcMon` hands the calculator DV × 2 as the IV and the points × 4 as
+  EVs, which it turns back; `check_spread.mjs` checks that against the vendored library. Untouched, a Pokémon has
+  15 DVs and full stat experience, as the calculator assumed before the grid existed.
 - **Stat stages** are set in each side's sheet: a Stage column in the stat
   table (`spreadHtml`'s fourth argument), or a row of pickers in games
   without IVs and EVs, plus Accuracy and Evasion. Each card on the page

@@ -25,6 +25,11 @@ an app you can install on your home screen.
   - **Abilities**, including hidden ones.
   - **Base stats** with their total, the lowest and highest real stats
     at level 50 or 100, and a calculator for any level, nature, IVs and EVs.
+    Or switch it to Stats and type the numbers from the game's summary screen:
+    it works out IVs and EVs that give them, and shows every IV and EV that
+    fits each one (just the IV, once you mark the Pokémon Untrained). The team builder and the
+    damage calculator have the same switch. In Gen I and II games, where
+    DVs and stat experience can't be seen, the stats are all you type.
   - **Damage taken** from every type, using the selected game's type chart
     (including Gen I–V differences and types that changed).
   - **Evolution chain**, with conditions written out, branches like Eevee's,

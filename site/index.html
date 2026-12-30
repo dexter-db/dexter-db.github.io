@@ -268,6 +268,12 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .spg input{width:100%;padding:0;text-align:center;font:600 17px 'Barlow Condensed',sans-serif;-moz-appearance:textfield}
 .spg input::-webkit-outer-spin-button,.spg input::-webkit-inner-spin-button,.spt input::-webkit-outer-spin-button,.spt input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .spg .v{font:700 20px 'Barlow Condensed',sans-serif;text-align:right}
+.spr2 .rw,.spr2.raw .ie{display:none}.spr2.raw .rw{display:revert}
+.spr2.raw .spg{grid-template-columns:40px 36px 76px minmax(0,1fr)}.spr2.raw .spg.sg{grid-template-columns:34px 30px 58px minmax(0,1fr) 58px}
+.spr2 .note{margin:8px 16px 2px;font-size:13px}.spr2 .note b{color:var(--ink)}.spr2 .wrap{padding-top:2px}
+.chip:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}label.chip{position:relative}.chip input{position:absolute;opacity:0;pointer-events:none}
+.spg .est{font:600 15px 'Barlow Condensed',sans-serif;color:var(--mut);text-align:center;white-space:nowrap}
+.spg input.bad{border-color:var(--red);color:var(--red)}
 .spg .evsum{grid-column:1/-1;text-align:right;font-size:13px;color:var(--mut);padding-top:2px}.spg .evsum.over{color:var(--red);font-weight:700}
 .fsb .fnote{margin:4px 16px 0;font-size:13px;color:var(--mut)}
 .fsf{flex:none;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
@@ -1127,44 +1133,192 @@ function pickVg(det) {
   const cur = vgById.get(S.vg), o = cur ? cur.o : Infinity, sorted = has.slice().sort((a, b) => vgById.get(b).o - vgById.get(a).o);
   return {vg: sorted.find(v => vgById.get(v).o <= o) || sorted[sorted.length - 1] || S.vg || 25, has, fell: !!cur};
 }
+// spread:begin
 function calc(b, lv, iv, ev, nat, hp) {
   const core = Math.floor((2 * b + iv + Math.floor(ev / 4)) * lv / 100);
   return hp ? core + lv + 10 : Math.floor((core + 5) * nat);
 }
-// A stat spread: level, nature, IVs and EVs. The Stats tab keeps one for the visit (S.calc); a team member keeps its
+// The reverse. A stat only shows IV + ⌊EV / 4⌋ (0 to 94), and below level 100 several of those give the same
+// number: statFit is the run that gives this stat, or null when nothing does (a nature's rounding skips some).
+function statFit(b, lv, nat, hp, stat, max = 94) {
+  let lo = -1, hi = -1;
+  for (let x = 0; x <= max; x++) { const v = calc(b, lv, Math.min(x, 31), Math.max(0, x - 31) * 4, nat, hp); if (v === stat) { if (lo < 0) lo = x; hi = x; } else if (v > stat) break; }
+  return lo < 0 ? null : {lo, hi};
+}
+// Gen I and II: DVs (0-15) and stat experience (worth up to 63 points) instead of IVs, EVs and natures.
+function calcOld(b, lv, dv, se, hp) { return Math.floor(((b + dv) * 2 + se) * lv / 100) + (hp ? lv + 10 : 5); }
+// There the values are tied together: the HP DV is the low bits of the other four, and one DV and one stat
+// experience stand behind Special (in Gen II, behind both Sp. Atk and Sp. Def). So stats typed in are fitted
+// together. oldFit takes the six stats wanted (want[4] is not read in Gen I) into sp.dv and sp.se, changing as
+// little as it can, and returns the stats nothing gives: those keep what they had. When the two Special stats
+// of Gen II cannot both be right, the one just edited wins and the other follows; so does HP when the other four leave it no DV that fits.
+const oldHpDv = dv => (dv[1] & 1) << 3 | (dv[2] & 1) << 2 | (dv[5] & 1) << 1 | dv[3] & 1;
+function oldFit(sp, B, want, gen, edited) {
+  const T = sp.ut ? 0 : 63; // untrained: no stat experience anywhere
+  const X = i => 2 * sp.dv[i] + sp.se[i], bad = [], R = [0, 1, 2, 3, 4, 5].map(i => statFit(B[i], sp.l, 1, !i, want[i], 30 + T));
+  if (gen < 2) R[4] = R[3];
+  else {
+    const a = R[3], b = R[4], lo = a && b ? Math.max(a.lo, b.lo) : 0, hi = a && b ? Math.min(a.hi, b.hi) : -1, k = edited === 4 ? 4 : 3;
+    if (lo <= hi) R[3] = R[4] = {lo, hi}; else if (R[k]) R[3] = R[4] = R[k]; else { bad.push(3, 4); R[3] = R[4] = null; }
+  }
+  for (const i of [0, 1, 2, 3, 5]) if (!R[i]) { if (!bad.includes(i)) bad.push(i); R[i] = {lo: X(i), hi: X(i)}; }
+  R[4] = R[3];
+  const mid = r => (r.lo + r.hi) >> 1, FOUR = [1, 2, 5, 3];
+  const split = r => { for (const x of [mid(r), mid(r) + 1, mid(r) - 1]) { const d = Math.min(15, x >> 1); if (x >= r.lo && x <= r.hi && x - 2 * d <= T) return [d, x - 2 * d]; } return null; }; // untrained, the stat has to be 2 × a DV
+  const first = FOUR.map(i => { const v = bad.includes(i) || X(i) >= R[i].lo && X(i) <= R[i].hi && sp.se[i] <= T ? [sp.dv[i], sp.se[i]] : split(R[i]); if (!v) bad.push(i); return v || [sp.dv[i], sp.se[i]]; });
+  const flip = (i, [d0, t0]) => { // the nearest DV of the other parity that still gives the stat
+    const x0 = 2 * d0 + t0; let best = null;
+    for (let x = R[i].lo; x <= R[i].hi; x++) for (let d = 1 - (d0 & 1); d <= 15; d += 2) { const t = x - 2 * d; if (t >= 0 && t <= T && (!best || Math.abs(x - x0) + Math.abs(d - d0) < best[2])) best = [d, t, Math.abs(x - x0) + Math.abs(d - d0)]; }
+    return best;
+  };
+  const hp = dvs => { // the HP stat experience that goes with these four DVs, or -1
+    const h = oldHpDv([0, dvs[0][0], dvs[1][0], dvs[3][0], 0, dvs[2][0]]), aim = X(0) >= R[0].lo && X(0) <= R[0].hi ? X(0) : mid(R[0]); let best = -1;
+    for (let x = R[0].lo; x <= R[0].hi; x++) { const t = x - 2 * h; if (t >= 0 && t <= T && (best < 0 || Math.abs(x - aim) < Math.abs(best + 2 * h - aim))) best = t; }
+    return best;
+  };
+  let pick = first, se0 = bad.includes(0) ? sp.se[0] : -1;
+  if (se0 < 0) for (const m of [0, 1, 2, 4, 8, 3, 5, 6, 9, 10, 12, 7, 11, 13, 14, 15]) { // which of the four DVs change parity: as few as will do
+    const c = first.map((v, j) => m >> j & 1 ? (bad.includes(FOUR[j]) ? null : flip(FOUR[j], v)) : v); if (c.includes(null)) continue;
+    const t = hp(c); if (t >= 0) { pick = c; se0 = t; break; }
+  }
+  if (se0 < 0) { if (edited === 0) bad.push(0); se0 = Math.min(sp.se[0], T); } // HP hangs on the other four: unless it is the one typed, it follows them
+  FOUR.forEach((i, j) => { sp.dv[i] = pick[j][0]; sp.se[i] = pick[j][1]; });
+  sp.dv[4] = sp.dv[3]; sp.se[4] = sp.se[3]; sp.dv[0] = oldHpDv(sp.dv); sp.se[0] = se0;
+  return bad;
+}
+// spread:end
+// A stat spread: level, nature, IVs and EVs. The Stats tab keeps one for the visit (S.calc, and S.calcO for Gen I and II); a team member keeps its
 // own (m.l, m.n, m.iv, m.ev, written once it is edited). Natures are META.nat: {id: [name, raised, lowered]}.
 // Not offered before Gen III (DVs and stat experience) or in the games with another system altogether.
 const NOSPREAD = new Set([19, 24, 32]); // Let's Go (AVs), Legends: Arceus (effort levels), Champions
 const hasSpread = vg => vg.g >= 3 && !NOSPREAD.has(vg.i) && !!META.nat;
 const spread0 = () => ({l: S.lvl, n: 1, iv: [31, 31, 31, 31, 31, 31], ev: [0, 0, 0, 0, 0, 0]});
 const natMul = (n, i) => { const x = META.nat[n]; return !x || x[1] === x[2] ? 1 : i === x[1] ? 1.1 : i === x[2] ? .9 : 1; };
-const spreadOf = m => Object.assign(spread0(), m.l ? {l: m.l} : null, m.n ? {n: m.n} : null, Array.isArray(m.iv) && m.iv.length === 6 ? {iv: m.iv.slice()} : null, Array.isArray(m.ev) && m.ev.length === 6 ? {ev: m.ev.slice()} : null); // a member's or calculator side's spread
+const spreadOf = m => Object.assign(spread0(), m.l ? {l: m.l} : null, m.n ? {n: m.n} : null, Array.isArray(m.iv) && m.iv.length === 6 ? {iv: m.iv.slice()} : null, Array.isArray(m.ev) && m.ev.length === 6 ? {ev: m.ev.slice()} : null, m.ut ? {ut: 1} : null); // a member's or calculator side's spread
 const spreadStat = (sp, B, i, e) => e.s === 292 && !i ? 1 : calc(B[i], sp.l, sp.iv[i], sp.ev[i], natMul(sp.n, i), !i); // Shedinja's HP is always 1
 const spreadCls = (sp, i) => { const m = natMul(sp.n, i); return m > 1 ? 'l up' : m < 1 ? 'l dn' : 'l'; };
+// The grid has two faces, switched by the buttons above it (kept in the 'spraw' setting, for every grid): IVs and EVs,
+// or the stats themselves as a game's summary screen shows them. A typed stat is turned into IVs and EVs that give
+// exactly it (spreadSet), so the spread is still all that is saved and all the calculators read. What the stat can
+// say about them goes beside it: the IV if the Pokémon is untrained, or else the EVs it has if its IV is 31.
+// Gen I and II have their own spread, {o: 1, g: generation, l, dv, se} (a member's m.l, m.dv, m.se), and their own grid:
+// the stats only, typed in, since a game shows neither DVs nor stat experience. Untouched it is 15 DVs and full stat
+// experience, which is what the damage calculator assumes. The same three functions draw and run it.
+const old0 = g => ({o: 1, g, l: S.lvl, dv: [15, 15, 15, 15, 15, 15], se: [63, 63, 63, 63, 63, 63]});
+function oldOf(m, g) {
+  const sp = old0(g), ok = (a, max) => Array.isArray(a) && a.length === 6 && a.every(v => Number.isInteger(v) && v >= 0 && v <= max);
+  if (m.l) sp.l = m.l; if (ok(m.dv, 15)) sp.dv = m.dv.slice(); if (ok(m.se, 63)) sp.se = m.se.slice(); if (m.ut) sp.ut = 1;
+  sp.dv[4] = sp.dv[3]; sp.se[4] = sp.se[3]; sp.dv[0] = oldHpDv(sp.dv);
+  return sp;
+}
+const spreadFor = (vg, m) => hasSpread(vg) ? spreadOf(m) : vg.g < 3 ? oldOf(m, vg.g) : null;
+const spreadSave = (m, sp) => Object.assign(m, {ut: sp.ut ? 1 : 0}, sp.o ? {l: sp.l, dv: sp.dv.slice(), se: sp.se.slice()} : {l: sp.l, n: sp.n, iv: sp.iv.slice(), ev: sp.ev.slice()});
+const oldStat = (sp, B, i) => calcOld(B[i], sp.l, sp.dv[i], sp.se[i], !i);
+const estRun = (l, a, b, f = String) => `${l} ${f(a)}${b > a ? '–' + f(b) : ''}`;
+const untrainedChip = sp => `<div class="wrap"><label class="chip"><input type="checkbox" data-sp="u" ${sp.ut ? 'checked' : ''}>Untrained</label></div>`;
+function oldEst(sp, B, i) { // every DV that fits and, unless untrained, every stat experience
+  const f = statFit(B[i], sp.l, 1, !i, oldStat(sp, B, i), 93), n = v => v.toLocaleString('en');
+  if (sp.ut) return estRun('DV', (f.lo + 1) >> 1, Math.min(f.hi, 30) >> 1);
+  const t0 = Math.max(0, f.lo - 30), t1 = Math.min(63, f.hi); // points of stat experience: ⌊⌈√exp⌉ ÷ 4⌋
+  return `${estRun('DV', Math.max(0, (f.lo - 62) >> 1), Math.min(15, f.hi >> 1))} · ${estRun('Exp', t0 ? (4 * t0 - 1) ** 2 + 1 : 0, t1 > 62 ? 65535 : (4 * t1 + 3) ** 2, n)}`;
+}
+function oldHtml(sp, B) {
+  return `<div class="spr2 raw old" data-spread><div class="spt"><label>Level<input type="number" inputmode="numeric" min="1" max="100" data-sp="l" value="${sp.l}"></label></div>${untrainedChip(sp)}
+  <div class="spg"><span></span><span class="h">Base</span><span class="h">Stat</span><span class="h">Estimate</span>
+    ${statIx(sp.g).map(i => `<span class="l">${statLab(STATS, i, sp.g)}</span><span class="b">${B[i]}</span><input type="number" inputmode="numeric" min="${calcOld(B[i], sp.l, 0, 0, !i)}" max="${calcOld(B[i], sp.l, 15, 63, !i)}" data-sp="st${i}" value="${oldStat(sp, B, i)}" aria-label="${statLab(STATN, i, sp.g)}"><span class="est" data-est="${i}">${oldEst(sp, B, i)}</span>`).join('')}</div>
+  <p class="note"><b>Stat = ((Base + DV) × 2 + √Stat Exp ÷ 4) × Level ÷ 100 + 5.</b> HP adds Level + 10 instead of 5. A stat shows only DV × 2 + √Stat Exp ÷ 4 as one number, so the estimate is every DV and stat experience that fits it. Untrained means no stat experience: then it can only be the DV.</p></div>`;
+}
+function oldInput(sp, t, B) {
+  const k = t.dataset.sp, root = t.closest('[data-spread]'), box = i => root.querySelector(`[data-sp="st${i}"]`), IX = statIx(sp.g);
+  let bad = [];
+  if (k === 'l') sp.l = Math.max(1, Math.min(100, parseInt(t.value, 10) || 0));
+  else { if (k === 'u') sp.ut = t.checked ? 1 : 0; bad = oldFit(sp, B, [0, 1, 2, 3, 4, 5].map(i => parseInt((box(i) || box(3)).value, 10) || 0), sp.g, +k[2]);
+    if (k === 'u' && sp.ut) { for (const i of bad) sp.se[i] = 0; sp.se[4] = sp.se[3]; bad = []; } } // switched on: a stat that was trained loses its stat experience
+  for (const i of IX) { const no = bad.includes(i); box(i).classList.toggle('bad', no); box(i).setAttribute('aria-invalid', no); }
+  oldPaint(root, sp, B, t);
+}
+function oldPaint(root, sp, B, skip) {
+  root.querySelector('[data-sp="u"]').checked = !!sp.ut;
+  for (const i of statIx(sp.g)) {
+    const st = root.querySelector(`[data-sp="st${i}"]`), bad = st.classList.contains('bad');
+    st.min = calcOld(B[i], sp.l, 0, 0, !i); st.max = calcOld(B[i], sp.l, 15, 63, !i);
+    if (!bad && st !== skip) st.value = oldStat(sp, B, i);
+    root.querySelector(`[data-est="${i}"]`).textContent = bad ? '–' : oldEst(sp, B, i);
+  }
+}
+const spreadShed = (e, i) => e.s === 292 && !i;
+function spreadSet(sp, B, i, stat) { // false when no IV and EVs give the stat at this level and nature (no IV alone, if untrained)
+  const f = statFit(B[i], sp.l, natMul(sp.n, i), !i, stat, sp.ut ? 31 : 94); if (!f) return false;
+  if (sp.ut) sp.ev[i] = 0;
+  const cur = sp.iv[i] + Math.floor(sp.ev[i] / 4);
+  if (cur < f.lo || cur > f.hi) { const x = (f.lo + f.hi) >> 1; sp.iv[i] = Math.min(x, 31); sp.ev[i] = Math.max(0, x - 31) * 4; } // the middle of the run: the best guess for another level
+  return true;
+}
+const spreadFit = (sp, B, i, e) => spreadShed(e, i) ? null : statFit(B[i], sp.l, natMul(sp.n, i), !i, spreadStat(sp, B, i, e));
+function spreadEst(sp, B, i, e) { // every IV that fits and, unless untrained, every EV total: a stat can't tell them apart
+  const f = spreadFit(sp, B, i, e); if (!f) return '–';
+  if (sp.ut) return estRun('IV', f.lo, Math.min(f.hi, 31));
+  return `${estRun('IV', Math.max(0, f.lo - 63), Math.min(31, f.hi))} · ${estRun('EV', Math.max(0, f.lo - 31) * 4, Math.min(252, f.hi * 4))}`;
+}
+function spreadSum(sp, B, e, raw) { // the line under the grid: [text, over the 510 limit]
+  if (!raw) { const n = sp.ev.reduce((a, b) => a + b, 0); return [`EVs ${n} / 510`, n > 510]; }
+  const n = sp.ut ? 0 : STATS.reduce((a, s, i) => { const f = spreadFit(sp, B, i, e); return a + (f ? Math.max(0, f.lo - 31) * 4 : 0); }, 0); // the fewest EVs these stats can have
+  return [`EVs ${n}${sp.ut || n >= 510 ? '' : '+'} / 510`, n > 510];
+}
+const spreadLim = (sp, B, i, e) => spreadShed(e, i) ? [1, 1] : [calc(B[i], sp.l, 0, 0, natMul(sp.n, i), !i), calc(B[i], sp.l, 31, 252, natMul(sp.n, i), !i)];
 function spreadHtml(sp, B, e, stg) { // stg: a list of six stat stages, for a Stage column (the damage calculator's sheet)
-  const evs = sp.ev.reduce((a, b) => a + b, 0), nats = Object.entries(META.nat).sort((a, b) => a[1][0].localeCompare(b[1][0]));
-  const num = (k, v, max) => `<input type="number" inputmode="numeric" min="0" max="${max}" data-sp="${k}" value="${v}" aria-label="${k.slice(0, 2).toUpperCase()} ${STATN[+k[2]]}">`;
-  return `<div class="spr2" data-spread><div class="spt"><label>Level<input type="number" inputmode="numeric" min="1" max="100" data-sp="l" value="${sp.l}"></label>
-    <label>Nature<select data-sp="n">${nats.map(([k, [n, u, d]]) => `<option value="${k}" ${+k === sp.n ? 'selected' : ''}>${esc(n)}${u !== d ? ` (+${STATS[u]} −${STATS[d]})` : ''}</option>`).join('')}</select></label></div>
-  <div class="spg ${stg ? 'sg' : ''}"><span></span><span class="h">Base</span><span class="h">IV</span><span class="h">EV</span>${stg ? '<span class="h">Stage</span>' : ''}<span class="h r">Stat</span>
-    ${STATS.map((s, i) => `<span class="${spreadCls(sp, i)}" data-lab="${i}">${s}</span><span class="b">${B[i]}</span>${num('iv' + i, sp.iv[i], 31)}${num('ev' + i, sp.ev[i], 252)}${!stg ? '' : !i ? '<span></span>' : `<select data-bt="bo${i}" aria-label="${STATN[i]} stage">${[6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map(n => `<option value="${n}" ${n === (stg[i] || 0) ? 'selected' : ''}>${n ? (n > 0 ? '+' : '') + n : '–'}</option>`).join('')}</select>`}<span class="v" data-out="${i}">${spreadStat(sp, B, i, e)}</span>`).join('')}
-    <span class="evsum ${evs > 510 ? 'over' : ''}" data-evt>EVs ${evs} / 510</span></div></div>`;
+  if (sp.o) return oldHtml(sp, B);
+  const raw = !!store.get('spraw'), [sum, over] = spreadSum(sp, B, e, raw), nats = Object.entries(META.nat).sort((a, b) => a[1][0].localeCompare(b[1][0]));
+  const num = (k, v, max) => `<input class="ie" type="number" inputmode="numeric" min="0" max="${max}" data-sp="${k}" value="${v}" aria-label="${k.slice(0, 2).toUpperCase()} ${STATN[+k[2]]}">`;
+  const stat = i => { const [lo, hi] = spreadLim(sp, B, i, e); return `<input class="rw" type="number" inputmode="numeric" min="${lo}" max="${hi}" data-sp="st${i}" value="${spreadStat(sp, B, i, e)}" aria-label="${STATN[i]}" ${spreadShed(e, i) ? 'disabled' : ''}><span class="est rw" data-est="${i}">${spreadEst(sp, B, i, e)}</span>`; };
+  return `<div class="spr2 ${raw ? 'raw' : ''}" data-spread><div class="seg">${['IV / EV', 'Stats'].map((l, i) => `<button class="${i === +raw ? 'on' : ''}" data-spm="${i}" aria-pressed="${i === +raw}">${l}</button>`).join('')}</div>
+  <div class="spt"><label>Level<input type="number" inputmode="numeric" min="1" max="100" data-sp="l" value="${sp.l}"></label>
+    <label>Nature<select data-sp="n">${nats.map(([k, [n, u, d]]) => `<option value="${k}" ${+k === sp.n ? 'selected' : ''}>${esc(n)}${u !== d ? ` (+${STATS[u]} −${STATS[d]})` : ''}</option>`).join('')}</select></label></div><div class="rw">${untrainedChip(sp)}</div>
+  <div class="spg ${stg ? 'sg' : ''}"><span></span><span class="h">Base</span><span class="h ie">IV</span><span class="h ie">EV</span><span class="h rw">Stat</span><span class="h rw">Estimate</span>${stg ? '<span class="h">Stage</span>' : ''}<span class="h r ie">Stat</span>
+    ${STATS.map((s, i) => `<span class="${spreadCls(sp, i)}" data-lab="${i}">${s}</span><span class="b">${B[i]}</span>${num('iv' + i, sp.iv[i], 31)}${num('ev' + i, sp.ev[i], 252)}${stat(i)}${!stg ? '' : !i ? '<span></span>' : `<select data-bt="bo${i}" aria-label="${STATN[i]} stage">${[6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map(n => `<option value="${n}" ${n === (stg[i] || 0) ? 'selected' : ''}>${n ? (n > 0 ? '+' : '') + n : '–'}</option>`).join('')}</select>`}<span class="v ie" data-out="${i}">${spreadStat(sp, B, i, e)}</span>`).join('')}
+    <span class="evsum ${over ? 'over' : ''}" data-evt>${sum}</span></div>
+  <p class="note"><b>Stat = (Base × 2 + IV + EV ÷ 4) × Level ÷ 100 + 5,</b> then × 1.1 or × 0.9 for the nature. HP adds Level + 10 instead of 5 and has no nature.<span class="rw"> A stat shows only IV + EV ÷ 4 as one number, so the estimate is every IV and EV that fits it. Untrained means no EVs: then it can only be the IV.</span></p></div>`;
 }
-// Takes one edited box into the spread, then refreshes the results around it (not the boxes, so typing isn't disturbed).
+// Takes one edited box into the spread, then refreshes everything around it (not that box, so typing isn't disturbed).
+// A stat box that nothing gives turns red and leaves the spread alone. A new level moves the stats with it, as
+// growing does; a new nature is a correction, so the stats typed are kept and fitted again.
 function spreadInput(sp, t, B, e) {
-  const k = t.dataset.sp, v = parseInt(t.value, 10) || 0, lim = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
-  if (k === 'l') sp.l = lim(v, 1, 100); else if (k === 'n') sp.n = META.nat[v] ? v : 1;
-  else sp[k.slice(0, 2)][+k[2]] = lim(v, 0, k[0] === 'i' ? 31 : 252);
-  spreadPaint(t.closest('[data-spread]'), sp, B, e);
+  if (sp.o) return oldInput(sp, t, B);
+  const k = t.dataset.sp, v = parseInt(t.value, 10) || 0, lim = (x, lo, hi) => Math.max(lo, Math.min(hi, x)), root = t.closest('[data-spread]');
+  const box = i => root.querySelector(`[data-sp="st${i}"]`), fit = (i, el) => { const ok = spreadShed(e, i) || spreadSet(sp, B, i, parseInt(el.value, 10) || 0); el.classList.toggle('bad', !ok); el.setAttribute('aria-invalid', !ok); };
+  if (k === 'l') { sp.l = lim(v, 1, 100); STATS.forEach((s, i) => box(i).classList.remove('bad')); }
+  else if (k === 'u') { sp.ut = t.checked ? 1 : 0; STATS.forEach((s, i) => { fit(i, box(i)); if (sp.ut) { sp.ev[i] = 0; box(i).classList.remove('bad'); } }); } // switched on: a stat that fits an IV alone is kept, one that was trained loses its EVs
+  else if (k === 'n') { sp.n = META.nat[v] ? v : 1; STATS.forEach((s, i) => root.classList.contains('raw') ? fit(i, box(i)) : box(i).classList.remove('bad')); }
+  else if (k[0] === 's') fit(+k[2], t);
+  else { sp[k.slice(0, 2)][+k[2]] = lim(v, 0, k[0] === 'i' ? 31 : 252); box(+k[2]).classList.remove('bad'); if (sp.ev.some(Boolean)) sp.ut = 0; }
+  spreadPaint(root, sp, B, e, t);
 }
-function spreadPaint(root, sp, B, e) {
+function spreadPaint(root, sp, B, e, skip) {
   if (!root) return;
-  for (let i = 0; i < 6; i++) { root.querySelector(`[data-out="${i}"]`).textContent = spreadStat(sp, B, i, e); root.querySelector(`[data-lab="${i}"]`).className = spreadCls(sp, i); }
-  const n = sp.ev.reduce((a, b) => a + b, 0), el = root.querySelector('[data-evt]');
-  el.textContent = `EVs ${n} / 510`; el.classList.toggle('over', n > 510);
+  if (sp.o) return oldPaint(root, sp, B, skip);
+  root._c = [sp, B, e]; // for the switch between the two faces: so every grid drawn is painted once
+  const set = (el, v) => { if (el !== skip) el.value = v; };
+  root.querySelector('[data-sp="u"]').checked = !!sp.ut;
+  for (let i = 0; i < 6; i++) {
+    const st = root.querySelector(`[data-sp="st${i}"]`), bad = st.classList.contains('bad'), [lo, hi] = spreadLim(sp, B, i, e);
+    root.querySelector(`[data-out="${i}"]`).textContent = spreadStat(sp, B, i, e); root.querySelector(`[data-lab="${i}"]`).className = spreadCls(sp, i);
+    set(root.querySelector(`[data-sp="iv${i}"]`), sp.iv[i]); set(root.querySelector(`[data-sp="ev${i}"]`), sp.ev[i]);
+    st.min = lo; st.max = hi; if (!bad) { set(st, spreadStat(sp, B, i, e)); st.removeAttribute('aria-invalid'); }
+    root.querySelector(`[data-est="${i}"]`).textContent = bad ? '–' : spreadEst(sp, B, i, e);
+  }
+  const [sum, over] = spreadSum(sp, B, e, root.classList.contains('raw')), el = root.querySelector('[data-evt]');
+  el.textContent = sum; el.classList.toggle('over', over);
 }
-// Gen I and II: DVs (0-15) and stat experience (worth up to 63 points) instead of IVs, EVs and natures.
-function calcOld(b, lv, dv, se, hp) { return Math.floor(((b + dv) * 2 + se) * lv / 100) + (hp ? lv + 10 : 5); }
+document.addEventListener('click', ev => { // IV / EV or Stats: every grid on the page changes face
+  const b = ev.target.closest && ev.target.closest('[data-spm]'); if (!b) return;
+  const raw = +b.dataset.spm; store.set('spraw', raw);
+  for (const root of document.querySelectorAll('[data-spread]:not(.old)')) {
+    root.classList.toggle('raw', !!raw);
+    for (const x of root.querySelectorAll('[data-spm]')) { const on = +x.dataset.spm === raw; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }
+    for (const x of root.querySelectorAll('.bad')) x.classList.remove('bad');
+    if (root._c) spreadPaint(root, ...root._c);
+  }
+});
 function evoHtml(n, cur, ty, gen) { // ty: a Pokémon's types in the game being shown; gen: that game's generation
   const e = bySp.get(n.s), ix = statIx(gen), b = baseStats(e, gen);
   let h = `<div class="evo"><a class="evn ${n.s === cur ? 'cur' : ''}" href="#p${e.i}">${spr(e.x, false)}<span class="num">${pad(n.s)}</span><b>${esc(e.n)}</b><div class="ts">${ty(e).map(tb).join('')}</div>
@@ -1184,6 +1338,7 @@ async function showPokemon(pid) {
   const det = sd.p[pid], sp = sd.s[e.s];
   const pk = pickVg(det), vg = vgById.get(pk.vg), gen = vg.g, types = pokeTypes(e, det, gen);
   const vers = vg.v, B = baseStats(e, gen), SI = statIx(gen), tot = statTot(B, gen);
+  const calcSp = () => hasSpread(vg) ? S.calc || (S.calc = spread0()) : gen < 3 ? (S.calcO && S.calcO.g === gen ? S.calcO : (S.calcO = oldOf(S.calcO || {}, gen))) : null; // the Calculator's spread
   const evoTy = x => x.i === pid ? types : pokeTypes(x, null, gen); // the Evolution tab shows each relative's types in this game
   let dflt = IDX.filter(x => x.d !== 0), di = dflt.filter(inScope()).findIndex(x => x.s === e.s);
   if (di >= 0) dflt = dflt.filter(inScope()); else di = dflt.findIndex(x => x.s === e.s); // ‹ › stay inside the picked game, unless this Pokémon is outside it
@@ -1258,7 +1413,7 @@ async function showPokemon(pid) {
       ${SI.map(i => { const b = B[i], lo = shed && !i ? 1 : gen < 3 ? calcOld(b, lv, 0, 0, !i) : calc(b, lv, 0, 0, .9, !i), hi = shed && !i ? 1 : gen < 3 ? calcOld(b, lv, 15, 63, !i) : calc(b, lv, 31, 252, 1.1, !i);
         return `<span class="l">${statLab(STATN, i, gen)}</span><span class="v">${lo}</span><span class="v">${hi}</span>`; }).join('')}</div>
       <p class="note">${gen < 3 ? 'Min: 0 DVs, no stat experience. Max: 15 DVs, full stat experience.' : 'Min: 0 IVs, 0 EVs, hindering nature. Max: 31 IVs, 252 EVs, helpful nature.'}</p>
-      ${hasSpread(vg) ? `<h2>Calculator</h2><div id="spc">${spreadHtml(S.calc || (S.calc = spread0()), B, e)}</div>` : ''}`;
+      ${calcSp() ? `<h2>Calculator</h2><div id="spc">${spreadHtml(calcSp(), B, e)}</div>` : ''}`;
     }],
     dmg: ['Matchups', () => `${gameLine}<h2>Defense <small>Gen ${ROMAN[gen]} chart</small></h2>${defRows(typesFor(gen), types, gen)}
       <h2>Attack</h2>${types.map(a => `<div class="muh">${tb(a)}</div>${atkRows(typesFor(gen), a, gen)}`).join('')}`],
@@ -1305,7 +1460,7 @@ async function showPokemon(pid) {
   const drawTab = jump => {
     mark();
     tc.style.minHeight = Math.max(0, sc.clientHeight - nav.offsetHeight) + 'px'; // keeps the tab bar pinned on short tabs
-    tc.innerHTML = TABS[curTab()][1]();
+    tc.innerHTML = TABS[curTab()][1](); if (calcSp()) spreadPaint(tc.querySelector('#spc [data-spread]'), calcSp(), B, e);
     const top = hero.offsetTop + hero.offsetHeight;
     if (jump && sc.scrollTop > top - 16) sc.scrollTop = top;
   };
@@ -1323,7 +1478,7 @@ async function showPokemon(pid) {
   disc.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); disc.onclick(); } };
   $('#cmpb').onclick = ev => { const b = ev.currentTarget, r = toggleCmp(pid); b.classList.toggle('on', r.on); b.setAttribute('aria-pressed', r.on); toast(r.msg, '#compare', 'View'); };
   $('#tplus').onclick = ev => { const r = addToTeam(pid); if (r.ok) ev.currentTarget.textContent = '✓'; toast(r.msg, '#teams', 'View'); };
-  view.oninput = ev => { if (ev.target.dataset.sp && S.calc && ev.target.closest('#spc')) spreadInput(S.calc, ev.target, B, e); };
+  view.oninput = ev => { if (ev.target.dataset.sp && calcSp() && ev.target.closest('#spc')) spreadInput(calcSp(), ev.target, B, e); };
   view.onclick = ev => {
     const tab = ev.target.closest('[data-tab]'); if (tab) { goTab(tab.dataset.tab); return; }
     if (ev.target.closest('[data-chg]')) { ev.preventDefault(); openGames(); return; }
@@ -1951,12 +2106,12 @@ function openMember(team, ix, det) {
     saveTeams(); if (curHash === 'teams') keep(showTeams);
   };
   // Held item (from Gen II) and stat spread (see hasSpread).
-  const B = baseStats(e, gen), sp = hasSpread(vg) ? spreadOf(m) : null;
+  const B = baseStats(e, gen), sp = spreadFor(vg, m);
   const items = gen >= 2 && !NOSPREAD.has(vg.i) || vg.i === 32;
   const drawI = () => { if (!items) return; const it = m.it && itById.get(m.it);
     $('#ei').innerHTML = `<div class="gg">Item</div><div class="wrap">${m.it ? `<button class="chip on" data-unit aria-label="Remove item">${esc(it ? it.n : 'Item')}<i>×</i></button>` : '<button class="chip" data-additem>+ Item</button>'}</div>`; };
   if (sp) { $('#esp').innerHTML = '<div class="gg">Stats</div>' + spreadHtml(sp, B, e); spreadPaint($('#esp [data-spread]'), sp, B, e); }
-  el.oninput = ev => { if (!sp || !ev.target.dataset.sp) return; spreadInput(sp, ev.target, B, e); Object.assign(m, {l: sp.l, n: sp.n, iv: sp.iv.slice(), ev: sp.ev.slice()}); saveTeams(); };
+  el.oninput = ev => { if (!sp || !ev.target.dataset.sp) return; spreadInput(sp, ev.target, B, e); spreadSave(m, sp); saveTeams(); };
   const itemIn = x => heldIn(x, vg);
   const addItem = async () => {
     try { await loadItems(); } catch (err) { toast('No connection'); return; }
@@ -2123,6 +2278,7 @@ function calcMon(G, s, vg) {
   if (!G.species.get(id) && /gmax$/.test(id)) { id = id.slice(0, -4); o.isDynamaxed = true; } // Gigantamax: the base Pokémon, Dynamaxed
   const sp = G.species.get(id); if (!sp) return null;
   if (hasSpread(vg)) { const x = spreadOf(s), st = a => ({hp: a[0], atk: a[1], def: a[2], spa: a[3], spd: a[4], spe: a[5]}); Object.assign(o, {level: x.l, nature: META.nat[x.n][0], ivs: st(x.iv), evs: st(x.ev)}); }
+  else if (vg.g < 3) { const x = oldOf(s, vg.g), st = a => ({hp: a[0], atk: a[1], def: a[2], spa: a[3], spd: a[4], spe: a[5]}); Object.assign(o, {level: x.l, ivs: st(x.dv.map(v => v * 2)), evs: st(x.se.map(v => v * 4))}); } // the calculator halves IVs into DVs and counts EVs in fours
   const ab = abById.get(s.a || (pokeAbils(e, null, vg.g)[0] || [0])[0]), abn = ab && T.ab.get(CALC.toID(ab.n)); if (abn) o.ability = abn;
   const it = itById.get(s.it), itn = it && T.it.get(CALC.toID(it.n)); if (itn) o.item = itn;
   const bo = s.bo || []; o.boosts = {atk: bo[1] || 0, def: bo[2] || 0, spa: bo[3] || 0, spd: bo[4] || 0, spe: bo[5] || 0};
@@ -2555,14 +2711,15 @@ async function showCalc() {
 }
 // One side's sheet: ability, held item and stat spread, as on a team member.
 function openSide(k, vg, again, pickMon) {
-  const s = DC[k], e = byId.get(s.p), g = vg.g, abs = pokeAbils(e, null, g), B = baseStats(e, g), sp = hasSpread(vg) ? spreadOf(s) : null;
+  const s = DC[k], e = byId.get(s.p), g = vg.g, abs = pokeAbils(e, null, g), B = baseStats(e, g), sp = hasSpread(vg) ? spreadOf(s) : null, osp = g < 3 ? oldOf(s, g) : null; // osp: Gen I and II, whose stages stay under Battle
   openSheet(`<div class="fsh"><a class="mini" href="#p${e.i}">${spr(e.x, false)}<h3>${esc(e.n)}</h3></a><button class="fsx" data-x aria-label="Close">×</button></div>
   <div class="fsb ed"><div id="ea"></div><div id="ei"></div><div id="esp"></div><div id="ebt"></div></div>
   <div class="fsf"><button class="rs" data-chg>Change</button><button class="ap" data-x>Done</button></div>`, 'fs tall mid');
   const el = $('#sheetIn'), cur = () => { const ids = abs.map(a => a[0]); return ids.includes(s.a) ? s.a : ids[0] || 0; };
   const drawA = () => { $('#ea').innerHTML = abs.length ? '<div class="gg">Ability</div>' + abs.map(([a, h]) => { const x = abById.get(a), on = a === cur(); return `<button class="opt ${on ? 'on' : ''}" data-ab="${a}" aria-pressed="${on}"><b>${esc(x.n)}${h ? ' <span class="tag">Hidden</span>' : ''}</b><span>${esc(x.e || x.f || '')}</span></button>`; }).join('') : ''; };
   const drawI = () => { if (g < 2) return; const it = itById.get(s.it); $('#ei').innerHTML = `<div class="gg">Item</div><div class="wrap">${it ? `<button class="chip on" data-unit aria-label="Remove item">${esc(it.n)}<i>×</i></button>` : '<button class="chip" data-additem>+ Item</button>'}</div>`; };
-  $('#esp').innerHTML = sp ? '<div class="gg">Stats</div>' + spreadHtml(sp, B, e, s.bo || []) : `<div class="gg">Level</div><div class="spt"><label>Level<input type="number" inputmode="numeric" min="1" max="100" data-lv value="${s.l || S.lvl}"></label></div>`;
+  $('#esp').innerHTML = sp ? '<div class="gg">Stats</div>' + spreadHtml(sp, B, e, s.bo || []) : osp ? '<div class="gg">Stats</div>' + spreadHtml(osp, B, e) : `<div class="gg">Level</div><div class="spt"><label>Level<input type="number" inputmode="numeric" min="1" max="100" data-lv value="${s.l || S.lvl}"></label></div>`;
+  if (sp || osp) spreadPaint($('#esp [data-spread]'), sp || osp, B, e);
   const bo = () => s.bo || (s.bo = [0, 0, 0, 0, 0, 0]), sel = (k, opts, cur) => `<select data-bt="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   $('#ebt').innerHTML = `<div class="gg">Battle</div>
     <div class="mins bo" style="grid-template-columns:repeat(${sp ? 2 : 7},minmax(0,1fr))">${(sp ? [] : [1, 2, 3, 4, 5]).map(i => `<label><span>${statLab(STATS, i, g)}</span>${sel('bo' + i, [6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map(n => [n, n ? stage(n) : '–']), (s.bo || [])[i] || 0)}</label>`).join('')}${[['acc', sp ? 'Accuracy' : 'Acc'], ['eva', sp ? 'Evasion' : 'Eva']].map(([f, l]) => `<label><span>${l}</span>${sel(f, [6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map(n => [n, n ? stage(n) : '–']), s[f] || 0)}</label>`).join('')}</div>
@@ -2573,7 +2730,7 @@ function openSide(k, vg, again, pickMon) {
   el.oninput = ev => {
     const bt = ev.target.dataset.bt, v = ev.target.value;
     if (bt) { if (bt === 'st' || bt === 'gd') s[bt] = v; else if (bt === 'af' || bt === 'mu') s[bt] = +v; else if (bt === 'te') s.te = +v; else if (bt === 'acc' || bt === 'eva') s[bt] = +v; else if (bt === 'hp') s.hp = Math.max(1, Math.min(100, parseInt(v, 10) || 100)); else bo()[+bt.slice(2)] = +v; saveDC(); return; }
-    if (sp && ev.target.dataset.sp) { spreadInput(sp, ev.target, B, e); Object.assign(s, {l: sp.l, n: sp.n, iv: sp.iv.slice(), ev: sp.ev.slice()}); }
+    if ((sp || osp) && ev.target.dataset.sp) { spreadInput(sp || osp, ev.target, B, e); spreadSave(s, sp || osp); }
     else if (ev.target.dataset.lv !== undefined) s.l = Math.max(1, Math.min(100, parseInt(ev.target.value, 10) || 1));
     else return;
     saveDC();
