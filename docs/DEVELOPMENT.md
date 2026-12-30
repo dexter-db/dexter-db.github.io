@@ -69,7 +69,7 @@ docs/
 - **Game choice** decides which version group's moves, encounters, held items
   and type chart are shown. If a Pokémon isn't in the chosen game, the page
   falls back to the closest earlier game it is in, and says so.
-- **Scrolling** happens inside `#sc`, not the window, so the header, the section
+- **Scrolling** happens inside `#sc`, not the window, so the search bar, the section
   tabs and the bottom bar behave the same in a browser, as an installed app and
   when embedded in an iframe.
 - **Move filters on the Pokémon list** (`learners`, `loadLearn`) read the picked
@@ -111,7 +111,27 @@ docs/
   applies Trick Room and the move's priority. It feeds Zoom Lens.
 - **Settings the library takes** are passed straight through: per side in
   `calcMon` (ability active, Dynamax, Z-Moves, gender, allies fainted) and
-  per field in `showCalc` (the More group under Field).
+  per field in `showCalc` (the groups under Field).
+- **The shell** is one bar at the bottom: Pokémon, Data, the lens (`#findBtn`), Tools, Teams. The lens puts `srch` on
+  the body, which swaps the red strip at the top for the search bar (`.top`) and shows the recent pages; `hideRes` takes
+  it off again. The game and the gear (`#tr`) lie over the top right of every page inside `#sc` and scroll with it, so a
+  page's first row keeps 132px clear there (`main>.pad:first-child`, `.mvh`, a first `.notice`, or a `.trs` spacer).
+- **Theme** (`THEMES`, `setTheme`) is the device's, light or dark, kept as `pdex.theme` and set as `data-theme` on the root.
+- **Breakdown parts.** Which part of the formula an ability, item or field effect acts on is read off the library's own
+  steps, not kept in a list. `loadCalc` reads `vendor/calc.min.js` as text and runs it with its inner object handed out
+  as `calc._` (the file on disk stays as published). `calcBreak` calls that object's power, attack and defense
+  functions for the generation (`calculateBasePower…`, `calculateAttack…`, `calculateDefense…`; Gen III and IV also
+  `calculateBPMods…`) to get the three numbers in the formula, then takes the causes away one at a time (abilities,
+  items, terrain, weather, each field switch) and calls them again: the number that moved is the part, and its change
+  the multiplier. An ability or item that moves none of them but changes the library's damage is a multiplier on the
+  result. Gen II has no such functions; its three stat items are placed by name (see the comment there). If a new
+  version of the library renames these functions, the Breakdown falls back to one "Other" line.
+- **Text size** (`TZ`, `setTz`) is one of four steps kept as `pdex.tz`. It sets `--z` on the root, and the parts of
+  the shell (`.top`, `.tabs`, `main`, `#trw`, `#res`, a sheet's `.in`, `#toast`) take it as CSS `zoom`, so spacing and tap
+  targets grow with the text. Sheets divide their viewport heights by it. The slider and status pop-ups are not zoomed.
+- **Folds that stay as left.** The Damage page's Field groups (`S.fo`) and each move's Odds (`S.mo`) are `<details>`
+  whose open state is kept for the session; the Catch page's Encounter and Trainer folds are `S.cfo`. The Trainer
+  settings (`TRK`) are saved per game in `pdex.ct.tr`.
 - **Stats typed in.** The stat grid (`spreadHtml`, shared by the Stats tab, a team member and a calculator side)
   has two faces, IV / EV and Stats, switched for every grid at once and kept as `pdex.spraw`. Both sets of boxes are
   always in the page; the `raw` class on the grid shows one. A typed stat is fitted to an IV and EVs that give exactly
@@ -269,7 +289,7 @@ network-first, so app changes arrive on the next visit. Data is cache-first,
 which is safe because every data build changes the cache name (`const V`),
 and that makes installed copies drop the old files.
 
-The menu behind the blue circle (`openMenu`) gives people the same controls:
+The menu behind the gear (`openMenu`) gives people the same controls:
 
 - **Update** asks the browser to re-check `sw.js`, waits for a new worker to
   take over if there is one, then fetches the newest `index.html` from the

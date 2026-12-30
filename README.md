@@ -109,7 +109,7 @@ an app you can install on your home screen.
 1. Open <https://dexter-db.github.io> on your phone.
 2. **iPhone (Safari):** tap Share → **Add to Home Screen**.
    **Android (Chrome):** tap ⋮ → **Install app**.
-3. In the app, tap the blue circle at the top left to open the menu, then tap
+3. In the app, tap the gear at the top right to open the menu, then tap
    **Save everything for offline**. The same menu has **Update now**, which
    loads the newest app and data.
 
