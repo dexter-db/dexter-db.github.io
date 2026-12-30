@@ -34,9 +34,13 @@ jobs:
         with:
           ref: ${{ github.ref }}
 
-      # The app's menu shows this as its version (BUILT in site/index.html).
+      # The app's menu shows this as its version (BUILT in site/index.html). version.txt holds the same stamp alone:
+      # a downloaded app reads it once a day to see whether a newer version is out.
       - name: Stamp the version with the commit's time
-        run: sed -i "s/__BUILT__/$(git log -1 --format=%cI)/" site/index.html
+        run: |
+          stamp=$(git log -1 --format=%cI)
+          sed -i "s/__BUILT__/$stamp/" site/index.html
+          echo "$stamp" > site/version.txt
 
       - name: Upload the site folder
         uses: actions/upload-pages-artifact@v4

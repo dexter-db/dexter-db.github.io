@@ -119,6 +119,12 @@ docs/
 - **Version and last check.** The menu's Update row shows the version, which is the published commit's time: `deploy.yml`
   writes it over the `__BUILT__` placeholder in the uploaded `index.html` (`BUILT`; an undeployed copy goes by the page's
   own date), and when Update last reached the server (`pdex.chk`).
+- **Downloaded means frozen.** Once every file is saved, the page puts an `offline-flag` entry in the cache
+  (`flagOffline`). `sw.js` then serves the saved page without asking the server, and a newer worker neither fetches its
+  files nor clears the older cache until the page's Update sends it `skip` (`swRefresh`), after which `prune` removes
+  the older caches, the flag with them. A downloaded app's only request of its own is `dailyLook`: once a day it
+  reads `version.txt` (the deploy workflow's stamp) and puts a dot on the gear when a newer version is out. "Checked"
+  (`lastCheck`) is the latest of Update, that look and the page fetch a copy that isn't downloaded makes on opening.
 - **Theme** (`THEMES`, `setTheme`) is the device's, light or dark, kept as `pdex.theme` and set as `data-theme` on the root.
 - **Breakdown parts.** Which part of the formula an ability, item or field effect acts on is read off the library's own
   steps, not kept in a list. `loadCalc` reads `vendor/calc.min.js` as text and runs it with its inner object handed out

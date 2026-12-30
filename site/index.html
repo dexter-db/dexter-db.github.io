@@ -54,7 +54,7 @@ button,summary{-webkit-tap-highlight-color:transparent}
 #tr{position:absolute;top:10px;right:max(14px,env(safe-area-inset-right));display:flex;gap:6px}
 .game,.gearb{flex:none;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--ink);cursor:pointer}
 .game{min-width:54px;padding:0 10px;font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.02em}
-.gearb{width:40px;padding:0;display:grid;place-items:center}.gearb svg{width:22px;height:22px}
+.gearb{position:relative;width:40px;padding:0;display:grid;place-items:center}.gearb.new::after{content:'';position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--bg)}.gearb svg{width:22px;height:22px}
 main>.pad:first-child,.mvh{padding-right:132px}main>.notice:first-child,#mcut:first-child .notice{margin-right:132px;min-height:40px}
 .trs{height:52px}
 #res .gh::after{content:none}
@@ -728,12 +728,16 @@ async function offlineStatus() {
   const base = new URL('.', location.href).pathname;
   return {n: files.filter(f => have.has(base + f)).length, total: files.length, files};
 }
-// Ask the browser to look for a newer sw.js and wait until it has taken over. Throws when the server can't be reached.
+// Ask the browser to look for a newer sw.js, tell it to take over and wait until it has. Throws when the server can't be reached.
 async function swRefresh() {
   const reg = await navigator.serviceWorker.getRegistration(); if (!reg) return;
   await reg.update();
-  const w = reg.installing || reg.waiting; if (!w) return;
-  await new Promise(done => { const t = setTimeout(done, 20000), chk = () => { if (w.state === 'activated' || w.state === 'redundant') { clearTimeout(t); done(); } }; w.addEventListener('statechange', chk); chk(); });
+  const w = reg.installing || reg.waiting;
+  if (w) { // a downloaded app's new worker waits to be asked (see sw.js)
+    w.postMessage('skip');
+    await new Promise(done => { const t = setTimeout(done, 20000), chk = () => { if (w.state === 'activated' || w.state === 'redundant') { clearTimeout(t); done(); } }; w.addEventListener('statechange', chk); chk(); });
+  }
+  if (reg.active) reg.active.postMessage('prune'); // and the files of the version before it go
 }
 // Load a fresh copy of the app without reloading the page. An installed app can lay the screen out
 // wrongly after a real reload (the bottom bar ends up off screen until the app is reopened), so
@@ -747,6 +751,20 @@ function swapPage(html) { try { document.open(); document.write(html); document.
 // The version is the time of the commit that was published: the deploy workflow writes it over the placeholder below.
 // A copy that was never deployed (the dev server) goes by when its page was last changed. pdex.chk is when Update
 // last reached the server.
+// Downloaded: every file is saved (the Offline button). sw.js reads this entry and then serves the saved page without
+// asking the server, so a downloaded app changes only through Update.
+const flagOffline = async () => { try { const k = await cacheName(); if (k) await (await caches.open(k)).put('offline-flag', new Response('1')); } catch (e) {} };
+const isDownloaded = async () => { try { return !!(await caches.match('offline-flag')); } catch (e) { return false; } };
+// When the server was last reached: by Update or the daily look (pdex.chk), or by the page being fetched on opening (sw.js keeps that time).
+const lastCheck = async () => { let t = 0; try { const r = await caches.match('checked'); t = r ? +(await r.text()) || 0 : 0; } catch (e) {} return Math.max(t, store.get('chk', 0) || 0); };
+// A downloaded app looks once a day, when online, for the published version's stamp (version.txt, a few bytes written
+// by the deploy workflow). A newer one puts a dot on the gear; nothing else is fetched until Update is tapped.
+const markNew = () => $('#menuBtn').classList.toggle('new', !!store.get('newv', '') && store.get('newv', '') !== BUILT);
+async function dailyLook() {
+  if (!/^\d{4}-/.test(BUILT) || navigator.onLine === false || !(await isDownloaded()) || Date.now() - (await lastCheck()) < 864e5) return;
+  try { const r = await fetch('version.txt', {cache: 'reload'}); if (!r.ok) return; const v = (await r.text()).trim(); if (!/^\d{4}-/.test(v)) return;
+    store.set('chk', Date.now()); store.set('newv', new Date(v) > builtAt ? v : ''); markNew(); } catch (e) {}
+}
 const BUILT = '__BUILT__', builtAt = new Date(/^\d{4}-/.test(BUILT) ? BUILT : document.lastModified);
 const when = t => { const d = new Date(t); return isNaN(d) ? '' : d.toLocaleString(undefined, Object.assign({month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}, d.getFullYear() === new Date().getFullYear() ? {} : {year: 'numeric'})); };
 function openMenu(note) {
@@ -759,7 +777,7 @@ function openMenu(note) {
       <div class="seg hs" role="group" aria-label="Text size">${TZ.map(([k, , l], i) => `<button data-tz="${k}" aria-label="${l}" style="font-size:${13 + i * 3}px">A</button>`).join('')}</div></div>
     <div class="mi tz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg><div><b>Theme</b></div>
       <div class="seg hs" role="group" aria-label="Theme">${THEMES.map(([k, l]) => `<button data-th="${k}" style="min-width:0;padding:0 11px;font-weight:600">${l}</button>`).join('')}</div></div>
-    <button class="mi" id="mUpd">${ICON.upd}<div><b>Update</b><span class="s" id="mUpdS">${esc((note ? note + ' · ' : '') + 'Version ' + when(builtAt))}</span><span class="s" id="mUpdC">Checked ${esc(when(store.get('chk', 0) || NaN) || 'never')}</span></div></button>
+    <button class="mi" id="mUpd">${ICON.upd}<div><b>Update</b><span class="s" id="mUpdS">${esc((note || ($('#menuBtn').classList.contains('new') ? 'Update available' : '')) + ' · ').replace(/^ · /, '')}Version ${esc(when(builtAt))}</span><span class="s" id="mUpdC">Checked …</span></div></button>
     <button class="mi" id="mOff" ${swOK ? '' : 'disabled'}>${ICON.off}<div><b>Offline</b><span class="s" id="mOffS">${swOK ? 'Checking…' : 'Not available in this browser'}</span><div class="prog" hidden><i></i></div></div></button>
     ${more(ICON.home, 'Install', standalone ? 'Installed' : 'Add to home screen', standalone ? '<p>Installed.</p>' : '<p><b>iPhone:</b> Safari → Share → <b>Add to Home Screen</b></p><p><b>Android:</b> Chrome → ⋮ → <b>Install app</b></p>')}
     ${swOK ? more(ICON.fix, 'Reset', 'Clear saved files', '<p>Clears saved files and reloads. Settings, teams and history are kept.</p><button class="btn" id="mReset">Reset</button><p class="mut sm" id="mResetS" style="margin-top:8px"></p>') : ''}
@@ -772,7 +790,8 @@ function openMenu(note) {
   showTz();
   const showTh = () => { const k = store.get('theme', ''); for (const b of el.querySelectorAll('[data-th]')) { b.classList.toggle('on', b.dataset.th === k); b.setAttribute('aria-pressed', b.dataset.th === k); } };
   showTh();
-  const showOff = st => { offS.textContent = st.n >= st.total ? `Saved · ${st.total} files` : `${st.n} of ${st.total} files · tap to save all (27 MB)`; };
+  lastCheck().then(t => { const c = $('#mUpdC'); if (c) c.textContent = 'Checked ' + (when(t || NaN) || 'never'); });
+  const showOff = st => { if (st.n >= st.total) flagOffline(); offS.textContent = st.n >= st.total ? `Saved · ${st.total} files` : `${st.n} of ${st.total} files · tap to save all (27 MB)`; };
   if (swOK) offlineStatus().then(showOff, () => { offS.textContent = 'Tap to save all (27 MB)'; });
   let busy = false;
   const update = async () => {
@@ -782,7 +801,7 @@ function openMenu(note) {
       const before = await cacheName();
       if (swOK) await swRefresh();
       const html = await freshPage();
-      store.set('chk', Date.now());
+      store.set('chk', Date.now()); store.set('newv', '');
       sessionStorage.setItem('pdex.upd', before || '-');
       swapPage(html);
     } catch (e) { updS.textContent = 'No connection'; }
@@ -796,7 +815,7 @@ function openMenu(note) {
       const worker = async () => { while (i < files.length) { const f = files[i++]; try { const r = await fetch(f); if (!r.ok) failed++; } catch (e) { failed++; } done++; bar.firstChild.style.width = (done / files.length * 100) + '%'; offS.textContent = `Saving ${done} / ${files.length}`; } };
       await Promise.all([1, 2, 3, 4, 5, 6].map(worker));
       if (failed) offS.textContent = `${failed} failed · tap to retry`;
-      else { store.set('offline', new Date().toLocaleDateString()); showOff({n: files.length, total: files.length}); }
+      else { store.set('offline', new Date().toLocaleDateString()); await flagOffline(); showOff({n: files.length, total: files.length}); }
     } catch (e) { offS.textContent = 'No connection'; }
     bar.hidden = true;
   };
@@ -828,6 +847,7 @@ function openMenu(note) {
   };
 }
 $('#menuBtn').addEventListener('click', () => openMenu());
+markNew(); if (swOK) setTimeout(dailyLook, 4000);
 // After "Update now" or a reset reloads the page, say what happened.
 async function afterReload() {
   let was; try { was = sessionStorage.getItem('pdex.upd'); sessionStorage.removeItem('pdex.upd'); } catch (e) {}
