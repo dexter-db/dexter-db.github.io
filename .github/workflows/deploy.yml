@@ -34,6 +34,10 @@ jobs:
         with:
           ref: ${{ github.ref }}
 
+      # The app's menu shows this as its version (BUILT in site/index.html).
+      - name: Stamp the version with the commit's time
+        run: sed -i "s/__BUILT__/$(git log -1 --format=%cI)/" site/index.html
+
       - name: Upload the site folder
         uses: actions/upload-pages-artifact@v4
         with:

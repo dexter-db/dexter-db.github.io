@@ -116,6 +116,9 @@ docs/
   the body, which swaps the red strip at the top for the search bar (`.top`) and shows the recent pages; `hideRes` takes
   it off again. The game and the gear (`#tr`) lie over the top right of every page inside `#sc` and scroll with it, so a
   page's first row keeps 132px clear there (`main>.pad:first-child`, `.mvh`, a first `.notice`, or a `.trs` spacer).
+- **Version and last check.** The menu's Update row shows the version, which is the published commit's time: `deploy.yml`
+  writes it over the `__BUILT__` placeholder in the uploaded `index.html` (`BUILT`; an undeployed copy goes by the page's
+  own date), and when Update last reached the server (`pdex.chk`).
 - **Theme** (`THEMES`, `setTheme`) is the device's, light or dark, kept as `pdex.theme` and set as `data-theme` on the root.
 - **Breakdown parts.** Which part of the formula an ability, item or field effect acts on is read off the library's own
   steps, not kept in a list. `loadCalc` reads `vendor/calc.min.js` as text and runs it with its inner object handed out
