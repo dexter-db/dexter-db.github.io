@@ -125,6 +125,8 @@ docs/
   the older caches, the flag with them. A downloaded app's only request of its own is `dailyLook`: once a day it
   reads `version.txt` (the deploy workflow's stamp) and puts a dot on the gear when a newer version is out. "Checked"
   (`lastCheck`) is the latest of Update, that look and the page fetch a copy that isn't downloaded makes on opening.
+- **Packs** (`PACK_ID`, `packAdd`, `getJSON`) are other games' data sets, ROM hacks, added from a file or a link and kept in
+  IndexedDB. With one in use it stands in for all of `data/`, and saved state goes under its own keys. See [PACKS.md](PACKS.md).
 - **Theme** (`THEMES`, `setTheme`) is the device's, light or dark, kept as `pdex.theme` and set as `data-theme` on the root.
 - **Breakdown parts.** Which part of the formula an ability, item or field effect acts on is read off the library's own
   steps, not kept in a list. `loadCalc` reads `vendor/calc.min.js` as text and runs it with its inner object handed out

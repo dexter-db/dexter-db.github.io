@@ -231,13 +231,17 @@ h2 small{font:500 14px Barlow,system-ui,sans-serif;color:var(--mut)}
 .menu .mb{padding:10px 16px 14px;border-bottom:1px solid var(--line);font-size:15px;background:var(--card)}
 .menu .mb p{margin:0 0 8px}.menu .mb p:last-child{margin:0}
 .menu .mb .btn{margin:6px 0 0;width:100%}
+.sheet .btn.alt{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.pkr{display:flex;align-items:center;gap:8px;margin:0 0 10px}.pkr>div{flex:1;min-width:0}.pkr b{display:block;font-weight:600}.pkr .s{display:block;font-size:14px;color:var(--mut)}
+.menu .mb .pkr .btn{width:auto;margin:0;min-height:38px;padding:0 14px;font-size:15px}.menu .mb .pkr .btn[disabled]{opacity:.55}
+.menu .mb .tin{width:100%;margin:2px 0 0}
 .sheet{position:fixed;inset:0;z-index:40;background:#0008;display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
 .sheet .in{background:var(--bg);width:100%;max-width:560px;max-height:calc(82vh/var(--z));overflow-y:auto;overscroll-behavior:contain;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%);padding:6px 0 calc(16px + env(safe-area-inset-bottom))}
 .sheet h3{font:700 22px 'Barlow Condensed',sans-serif;margin:10px 16px}
 .sheet .gg{font:700 14px Barlow,system-ui,sans-serif;color:var(--mut);padding:10px 16px 2px;text-transform:uppercase;letter-spacing:.04em}
-.sheet button[data-vg]{display:flex;width:100%;text-align:left;border:0;background:none;padding:12px 16px;min-height:48px;font-size:16px;align-items:center;justify-content:space-between}
-.sheet button[data-vg].on{background:var(--hi);font-weight:700}
+.sheet button[data-vg],.sheet button[data-pk]{display:flex;width:100%;text-align:left;border:0;background:none;padding:12px 16px;min-height:48px;font-size:16px;align-items:center;justify-content:space-between}
+.sheet button[data-vg].on,.sheet button[data-pk].on{background:var(--hi);font-weight:700}
 .fbtn{height:40px;padding:0 14px;border-radius:3px;border:1px solid var(--line);background-color:var(--card);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
 .fbtn svg{width:18px;height:18px}
 .fbtn.dir{width:40px;padding:0;justify-content:center}.fbtn.dir svg{width:20px;height:20px}
@@ -564,10 +568,72 @@ input[type=number]:not(:focus){-webkit-user-select:none;user-select:none;-webkit
 const $ = s => document.querySelector(s);
 const view = $('#view'), sc = $('#sc');
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Packs: another game's whole data set (a ROM hack), added from a file or a link (docs/PACKS.md). The one in use is
+// pdex.pack. Its files are kept in IndexedDB and stand in for data/ (getJSON), and what is saved while it is in use
+// (the game, teams, calculator settings, history) goes under its own keys, so the official games' are left alone.
+const PACK_ID = (() => { try { return localStorage.getItem('pdex.pack') || ''; } catch (e) { return ''; } })();
+const OWN = new Set(['theme', 'tz', 'chk', 'newv', 'offline']); // the app's own, whichever data is in use
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('pdex.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('pdex.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  key: k => 'pdex.' + (PACK_ID && !OWN.has(k) ? 'pk.' + PACK_ID + '.' : '') + k,
+  get(k, d) { try { const v = localStorage.getItem(store.key(k)); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(store.key(k), JSON.stringify(v)); return true; } catch (e) { return false; } }
 };
+const packList = () => { try { return JSON.parse(localStorage.getItem('pdex.packs')) || []; } catch (e) { return []; } }; // [{id, name, short, version, built, url}]
+const packOp = (mode, f) => new Promise((res, rej) => {
+  const o = indexedDB.open('dexter-packs', 1);
+  o.onupgradeneeded = () => o.result.createObjectStore('packs', {keyPath: 'id'});
+  o.onerror = () => rej(o.error);
+  o.onsuccess = () => { const db = o.result, t = db.transaction('packs', mode), q = f(t.objectStore('packs'));
+    t.oncomplete = () => { db.close(); res(q.result); }; t.onerror = t.onabort = () => { db.close(); rej(t.error); }; };
+});
+let PACK = null; // the pack in use, once read
+const packP = PACK_ID ? packOp('readonly', s => s.get(PACK_ID)).then(p => (PACK = p || null), () => null) : Promise.resolve(null);
+function packUse(id) { // switch data: a pack's id, or '' for the official games
+  try { id ? localStorage.setItem('pdex.pack', id) : localStorage.removeItem('pdex.pack'); } catch (e) {}
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} // ids in the address belong to the data left behind
+  location.reload();
+}
+// Take a pack in: the bytes of a .dexpack (JSON, usually gzipped). Its text is only ever shown as text; angle
+// brackets are swapped out here as well, in case some part of a page puts a value in unescaped.
+async function packAdd(buf, url) {
+  let u = new Uint8Array(buf);
+  if (u[0] === 31 && u[1] === 139) u = new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const p = JSON.parse(new TextDecoder().decode(u)), f = p && p.files;
+  if (p && p.dexpack > 1) throw new Error('new');
+  if (!p || p.dexpack !== 1 || !/^[a-z0-9-]{1,32}$/.test(p.id) || typeof p.name !== 'string' || !Number.isInteger(p.vg) || p.vg < 1000 || !f || typeof f !== 'object'
+    || ['index', 'meta', 'moves', 'chains'].some(n => !f[n + '.json'])) throw new Error('pack');
+  const clean = v => typeof v === 'string' ? v.replace(/</g, '‹').replace(/>/g, '›') : Array.isArray(v) ? v.map(clean)
+    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [clean(k), clean(x)])) : v;
+  const q = clean(p), str = v => typeof v === 'string' ? v : '';
+  await packOp('readwrite', s => s.put(q));
+  localStorage.setItem('pdex.packs', JSON.stringify([...packList().filter(x => x.id !== q.id), {id: q.id, name: q.name, short: str(q.short), version: str(q.version), built: str(q.built), url: url || ''}]));
+  return q;
+}
+// A link to a pack: a GitHub page link is turned into the file's own. '' when it isn't an https link.
+const packUrl = u => { u = String(u || '').trim().replace(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/(?:blob|raw)\/(.+)$/, 'https://raw.githubusercontent.com/$1/$2'); return /^https:\/\//.test(u) ? u : ''; };
+const packGet = async u => { const r = await fetch(u); if (!r.ok) throw 0; return r.arrayBuffer(); };
+const packErr = e => e && e.message === 'new' ? 'Needs a newer Dexter' : e && (e.message === 'pack' || e instanceof SyntaxError) ? 'Not a pack' : 'Could not load';
+// Opened as ?pack=<link> (a pack's own page sends people here): ask, and only then fetch it, add it and switch to it.
+function packAsk() {
+  let u = ''; try { u = packUrl(new URLSearchParams(location.search).get('pack')); } catch (e) {}
+  if (!location.search) return false;
+  try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+  if (!u) return false;
+  openSheet(`<h3>Add pack</h3><p style="padding:0 16px 4px;overflow-wrap:anywhere">${esc(u)}</p><p class="mut sm" id="paS" style="padding:0 16px;min-height:20px"></p><button class="btn" id="paY">Add</button><button class="btn alt" id="paN">Cancel</button>`);
+  let busy = false;
+  $('#sheetIn').onclick = async e => {
+    if (e.target.id === 'paN') return closeSheet();
+    if (e.target.id !== 'paY' || busy) return;
+    busy = true; $('#paS').textContent = 'Adding…';
+    try { packUse((await packAdd(await packGet(u), u)).id); } catch (x) { busy = false; $('#paS').textContent = packErr(x); }
+  };
+  return true;
+}
+async function packDel(id) {
+  try { await packOp('readwrite', s => s.delete(id)); } catch (e) {}
+  try { localStorage.setItem('pdex.packs', JSON.stringify(packList().filter(x => x.id !== id))); } catch (e) {}
+  if (id === PACK_ID) packUse('');
+}
 const VGN = {19:'Let’s Go Pikachu / Eevee',21:'Sword / Shield: Isle of Armor',22:'Sword / Shield: Crown Tundra',26:'Scarlet / Violet: Teal Mask',27:'Scarlet / Violet: Indigo Disk',32:'Pokémon Champions'};
 const VGS = {28:'RG',29:'Bl',1:'RB',2:'Y',3:'GS',4:'C',5:'RS',6:'E',12:'Colo',13:'XD',7:'FRLG',8:'DP',9:'Pt',10:'HGSS',11:'BW',14:'B2W2',15:'XY',16:'ORAS',17:'SM',18:'USUM',19:'LGPE',20:'SwSh',21:'IoA',22:'CT',23:'BDSP',24:'PLA',25:'SV',26:'TM',27:'ID',30:'Z-A',31:'MD',32:'Champ'};
 const STATN = ['HP','Attack','Defense','Sp. Atk','Sp. Def','Speed'];
@@ -722,7 +788,14 @@ function atkRows(T, a, gen) { // damage this type deals
   const at = v => T.filter(d => factor(a, d, gen) === v);
   return muRows([['good', '×2', 'Strong', at(2)], ['bad', '×0.5', 'Weak', at(.5)], ['zero', '×0', 'No effect', at(0)]]);
 }
-async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error(u); return r.json(); }
+async function netJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error(u); return r.json(); }
+// With a pack in use every data file is the pack's. One it doesn't have is missing, as if offline: never the official one.
+async function getJSON(u) {
+  if (!PACK_ID || !u.startsWith('data/')) return netJSON(u);
+  const p = await packP, f = u.slice(5);
+  if (!p || !Object.hasOwn(p.files, f)) throw new Error(u);
+  return p.files[f];
+}
 async function shard(sid) {
   const k = Math.floor((sid - 1) / META.shard);
   if (!shards.has(k)) { const r = getJSON(`data/p${k}.json`); r.catch(() => shards.delete(k)); shards.set(k, r); } // a failed load can be retried
@@ -736,8 +809,11 @@ function openGames(pick, cur) {
   gamePick = typeof pick === 'function' ? pick : null;
   const on = gamePick ? cur : S.vg;
   const list = META.vgs.slice().sort((a, b) => b.o - a.o);
-  let h = '<h3>Game</h3>' + (gamePick ? '' : `<button data-vg="0" class="${on ? '' : 'on'}">All games</button>`), g = 0;
-  for (const v of list) {
+  const packs = gamePick ? [] : packList(), solo = PACK && !gamePick; // a pack is one game: the picker then only switches data
+  let h = '<h3>Game</h3>' + (gamePick || PACK ? '' : `<button data-vg="0" class="${on ? '' : 'on'}">All games</button>`), g = 0;
+  if (packs.length) h += '<div class="gg">Packs</div>' + packs.map(p => `<button data-pk="${esc(p.id)}" class="${p.id === PACK_ID ? 'on' : ''}">${esc(p.name)}<span class="mut sm">${esc(p.short)}</span></button>`).join('');
+  if (solo) h += '<div class="gg">Official</div><button data-pk="">All games</button>';
+  for (const v of solo ? [] : list) {
     if (v.g !== g) { g = v.g; h += `<div class="gg">Gen ${ROMAN[g]}</div>`; }
     h += `<button data-vg="${v.i}" class="${v.i === on ? 'on' : ''}">${esc(vgName(v.i))}<span class="mut sm">${esc(VGS[v.i] || '')}</span></button>`;
   }
@@ -751,6 +827,7 @@ const MI = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const ICON = {
   upd: MI('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>'), off: MI('<path d="M12 3v12m0 0-4-4m4 4 4-4M4 20h16"/>'),
   home: MI('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'), fix: MI('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/>'),
+  pack: MI('<path d="m3 8 9-5 9 5v8l-9 5-9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>'),
   info: MI('<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-9v.5"/>'), save: MI('<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>')
 };
 // The service worker (sw.js) is what keeps files for offline use. It needs https or localhost.
@@ -758,7 +835,7 @@ const swOK = (() => { try { return 'serviceWorker' in navigator && 'caches' in w
 const cacheName = async () => { try { return (await caches.keys()).find(k => k.startsWith('dexter-')) || ''; } catch (e) { return ''; } };
 // How much of the app is really in the offline cache right now, counted from the cache itself.
 async function offlineStatus() {
-  const files = await getJSON('data/files.json'), k = await cacheName();
+  const files = await netJSON('data/files.json'), k = await cacheName();
   const have = new Set(k ? (await (await caches.open(k)).keys()).map(r => new URL(r.url).pathname) : []);
   const base = new URL('.', location.href).pathname;
   return {n: files.filter(f => have.has(base + f)).length, total: files.length, files};
@@ -806,6 +883,9 @@ function openMenu(note) {
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const built = META.src ? new Date(META.src.built + 'T12:00:00').toLocaleDateString(undefined, {year: 'numeric', month: 'short', day: 'numeric'}) : '';
   const more = (icon, title, sub, body) => `<details><summary class="mi">${icon}<div><b>${title}</b><span class="s">${sub}</span></div><i class="chev">›</i></summary><div class="mb">${body}</div></details>`;
+  const packRows = () => packList().map(p => `<div class="pkr"><div><b>${esc(p.name)}</b><span class="s">${esc([p.version, p.built].filter(Boolean).join(' · '))}</span></div><button class="btn" data-pku="${esc(p.id)}"${p.id === PACK_ID ? ' disabled' : ''}>${p.id === PACK_ID ? 'In use' : 'Use'}</button><button class="btn alt" data-pkd="${esc(p.id)}">Remove</button></div>`).join('')
+    + (PACK_ID ? '<div class="pkr"><div><b>Official games</b></div><button class="btn" data-pku="">Use</button></div>' : '');
+  const credit = c => `<p class="mut sm">${esc(c.what)}: ${/^https:\/\//.test(c.url || '') ? `<a href="${esc(c.url)}" style="text-decoration:underline">${esc(c.who)}</a>` : esc(c.who)}${c.terms ? ' · ' + esc(c.terms) : ''}</p>`;
   openSheet(`<div class="fsh"><h3>Dexter</h3><button class="fsx" data-x aria-label="Close">×</button></div>
   <div class="fsb menu">
     <div class="mi tz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 19 8 5l5.500 14M4.500 14h7M15 19l3.250-8.500L21.500 19M16.200 16h4.100"/></svg><div><b>Text size</b><span class="s" id="mTzS"></span></div>
@@ -816,8 +896,9 @@ function openMenu(note) {
     <button class="mi" id="mOff" ${swOK ? '' : 'disabled'}>${ICON.off}<div><b>Offline</b><span class="s" id="mOffS">${swOK ? 'Checking…' : 'Not available in this browser'}</span><div class="prog" hidden><i></i></div></div></button>
     ${more(ICON.home, 'Install', standalone ? 'Installed' : 'Add to home screen', standalone ? '<p>Installed.</p>' : '<p><b>iPhone:</b> Safari → Share → <b>Add to Home Screen</b></p><p><b>Android:</b> Chrome → ⋮ → <b>Install app</b></p>')}
     ${swOK ? more(ICON.fix, 'Reset', 'Clear saved files', '<p>Clears saved files and reloads. Settings, teams and history are kept.</p><button class="btn" id="mReset">Reset</button><p class="mut sm" id="mResetS" style="margin-top:8px"></p>') : ''}
+    ${more(ICON.pack, 'Packs', esc(PACK ? PACK.name : 'ROM hacks'), `<div id="pkL">${packRows()}</div><input class="tin" id="pkU" type="url" placeholder="Link to a pack" aria-label="Link to a pack" autocomplete="off" spellcheck="false"><div class="two"><button class="btn" id="pkLink">Add link</button><button class="btn alt" id="pkFile">Add file</button></div><input type="file" id="pkF" hidden><p class="mut sm" id="pkS" style="margin-top:8px"></p>`)}
     ${more(ICON.save, 'Backup', 'Teams', '<textarea class="tin ta" id="bk" rows="4" placeholder="Paste a backup" aria-label="Backup text" autocomplete="off" spellcheck="false"></textarea><div class="two"><button class="btn" id="bkCopy">Copy</button><button class="btn" id="bkLoad" style="background:var(--bg);color:var(--ink);border:1px solid var(--line)">Restore</button></div><p class="mut sm" id="bkS" style="margin-top:8px"></p>')}
-    ${more(ICON.info, 'About', 'Data and credits', `<p>Data and sprites: <a href="https://pokeapi.co" style="text-decoration:underline">PokéAPI</a>${built ? ', ' + esc(built) : ''}. Settings, teams and history stay on this device.</p>
+    ${more(ICON.info, 'About', 'Data and credits', `${PACK ? `<p><b>${esc(PACK.name)}</b>${PACK.version ? ' ' + esc(PACK.version) : ''} is a pack: its data is not part of Dexter.</p>${(Array.isArray(PACK.credits) ? PACK.credits : []).map(credit).join('')}` : ''}<p>Data and sprites: <a href="https://pokeapi.co" style="text-decoration:underline">PokéAPI</a>${built ? ', ' + esc(built) : ''}. Settings, teams and history stay on this device.</p>
       <p class="mut sm">Pokémon and all related names and images are © and ™ Nintendo, Creatures Inc., GAME FREAK inc. and The Pokémon Company. Dexter is an unofficial, non-commercial fan reference and is not affiliated with or endorsed by them, PokéAPI or Serebii. <a href="https://github.com/dexter-db/dexter-db.github.io" style="text-decoration:underline">Source code and licenses</a></p>`)}
   </div>`, 'fs');
   const el = $('#sheetIn'), offS = $('#mOffS'), updS = $('#mUpdS');
@@ -846,7 +927,7 @@ function openMenu(note) {
     try {
       await navigator.serviceWorker.ready;
       if (!navigator.serviceWorker.controller) { offS.textContent = 'Not ready. Update first.'; bar.hidden = true; return; }
-      const files = await getJSON('data/files.json'); let done = 0, i = 0, failed = 0;
+      const files = await netJSON('data/files.json'); let done = 0, i = 0, failed = 0;
       const worker = async () => { while (i < files.length) { const f = files[i++]; try { const r = await fetch(f); if (!r.ok) failed++; } catch (e) { failed++; } done++; bar.firstChild.style.width = (done / files.length * 100) + '%'; offS.textContent = `Saving ${done} / ${files.length}`; } };
       await Promise.all([1, 2, 3, 4, 5, 6].map(worker));
       if (failed) offS.textContent = `${failed} failed · tap to retry`;
@@ -872,11 +953,25 @@ function openMenu(note) {
     try { const k = teamsImport($('#bk').value.trim()); $('#bkS').textContent = `Restored · ${k} team${k === 1 ? '' : 's'}`; if (curHash === 'teams') showTeams(); }
     catch (e) { $('#bkS').textContent = 'Not a backup'; }
   };
+  const packIn = async (get, url) => { // a pack from a file or a link; one already here is replaced
+    const s = $('#pkS'); s.textContent = 'Adding…';
+    try { const p = await packAdd(await get(), url); if (p.id === PACK_ID) return packUse(p.id); s.textContent = 'Added · ' + p.name; $('#pkL').innerHTML = packRows(); $('#pkU').value = ''; }
+    catch (e) { s.textContent = packErr(e); }
+  };
+  const packLink = () => {
+    const u = packUrl($('#pkU').value);
+    if (!u) { $('#pkS').textContent = 'Needs an https link'; return; }
+    return packIn(() => packGet(u), u);
+  };
+  $('#pkF').onchange = () => { const f = $('#pkF').files[0]; $('#pkF').value = ''; if (f) packIn(() => f.arrayBuffer(), ''); };
   el.onclick = async e => {
     if (e.target.closest('[data-x]')) return closeSheet();
+    const pu = e.target.closest('[data-pku]'); if (pu) return packUse(pu.dataset.pku);
+    const pd = e.target.closest('[data-pkd]'); if (pd) { await packDel(pd.dataset.pkd); const l = $('#pkL'); if (l) l.innerHTML = packRows(); return; }
+    if (e.target.closest('#pkFile')) return $('#pkF').click();
     const th = e.target.closest('[data-th]'); if (th) { store.set('theme', th.dataset.th); setTheme(th.dataset.th); return showTh(); }
     const tz = e.target.closest('[data-tz]'); if (tz) { store.set('tz', tz.dataset.tz); setTz(tz.dataset.tz); return showTz(); }
-    const act = e.target.closest('#mUpd') ? update : e.target.closest('#mOff') ? save : e.target.closest('#mReset') ? reset : e.target.closest('#bkCopy') ? backup : e.target.closest('#bkLoad') ? restore : null;
+    const act = e.target.closest('#mUpd') ? update : e.target.closest('#mOff') ? save : e.target.closest('#mReset') ? reset : e.target.closest('#bkCopy') ? backup : e.target.closest('#bkLoad') ? restore : e.target.closest('#pkLink') ? packLink : null;
     if (!act || busy) return;
     busy = true; try { await act(); } finally { busy = false; }
   };
@@ -892,6 +987,8 @@ async function afterReload() {
   openMenu(was !== '-' && now && now !== was ? 'Updated · new data' : 'Up to date');
 }
 $('#sheet').addEventListener('click', e => {
+  const k = e.target.closest('button[data-pk]');
+  if (k) { if (k.dataset.pk === PACK_ID) closeSheet(); else packUse(k.dataset.pk); return; }
   const b = e.target.closest('button[data-vg]');
   if (b && gamePick) gamePick(+b.dataset.vg);
   else if (b) { S.vg = +b.dataset.vg; store.set('vg', S.vg); gameBtn(); route(true); }
@@ -3556,10 +3653,18 @@ Promise.all([...['index', 'meta', 'moves', 'chains'].map(n => getJSON(`data/${n}
   for (const x of META.abil) { abById.set(x.i, x); if (AB_RULES[x.n]) abRule.set(x.i, AB_RULES[x.n]); }
   for (const x of META.vgs) vgById.set(x.i, x);
   if (S.vg && !vgById.has(S.vg)) S.vg = 0;
-  gameBtn(); route(); afterReload();
+  if (PACK && vgById.has(PACK.vg)) { // a pack is one game, always picked
+    S.vg = PACK.vg; VGS[PACK.vg] = PACK.short || 'Pack';
+    if (!PACK.calc) NOCALC.add(PACK.vg);
+    if (!PACK.catch) NOCATCH.add(PACK.vg);
+  }
+  gameBtn(); route(); if (!packAsk()) afterReload();
   loadItems().catch(() => {});
   loadText();
-}).catch(() => { view.innerHTML = '<div class="empty">No connection · <a href="" style="text-decoration:underline">Reload</a></div>'; });
+}).catch(() => {
+  if (PACK_ID) { view.innerHTML = '<div class="empty">Pack not readable · <a href="#" id="pkOff" style="text-decoration:underline">Official games</a></div>'; $('#pkOff').onclick = e => { e.preventDefault(); packUse(''); }; return; }
+  view.innerHTML = '<div class="empty">No connection · <a href="" style="text-decoration:underline">Reload</a></div>';
+});
 if (swOK) navigator.serviceWorker.register('sw.js').catch(() => {});
 /* ---------- status: one button; tap it for the choices, or hold it and slide to one ---------- */
 // The choices open around the finger (around the button, for a tap): None in the middle, under the finger, with

@@ -45,6 +45,9 @@ an app you can install on your home screen.
   description, a Pokémon's types, abilities and base stats, and an ability's
   effect are shown as that game had them. Pick
   *All games* to browse everything.
+- **Packs for ROM hacks:** add another game's data from a file or a link under *Packs* in the menu, and it
+  joins the game picker with its own teams and settings. The first is
+  [Pokémon Unbound](https://dexter-db.github.io/dexter-pack-unbound/); [docs/PACKS.md](docs/PACKS.md) says how to make one.
 - **Browse and filter:** open *Filters* on the Pokémon list to narrow it by one
   or two types, generation, evolution stage, legendary status and forms, then
   sort by any stat. The same sheet finds Pokémon by what they can do: up to
