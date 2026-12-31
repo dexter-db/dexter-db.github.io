@@ -340,6 +340,13 @@ fetches past that cache.
 
 - Phone first: 44 px touch targets, 16 px inputs (so iOS doesn't zoom), safe-area
   padding for notches, and light and dark themes via `light-dark()`.
+- The look: an oxblood casing above and below (`--case`), open sides, corners cut at an angle. A cut corner is a
+  `clip-path` plus two gradients that redraw the border along the cut, in one block at the end of the CSS; add a
+  selector there to cut something new, and give it a `background-color`, not the `background` shorthand. `--fill` is
+  a filled button or tab under white text; `--red` is the red for text, lines and bars, lighter in the dark theme.
+- Each type has a toned colour for labels (`--tc`, set by `.t1`–`.t18`) and a brighter one for light (`--g1`–`--g18`).
+  `lit(types)` puts the brighter pair on an element as `--a` and `--b`: the ring and glow on a Pokémon's page, and the
+  frames in lists (`frame`).
 - Escape all data before it goes into HTML (`esc()`), even though it comes
   from our own build.
 - Keep the app one file unless that becomes truly painful. It's easier to
