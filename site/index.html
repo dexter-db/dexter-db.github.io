@@ -109,8 +109,12 @@ h2 small{font:500 14px Barlow,system-ui,sans-serif;color:var(--mut)}
 .spr.none{background:none}
 .row{display:flex;align-items:center;gap:10px;padding:3px 14px;border-bottom:1px solid var(--line);min-height:68px;content-visibility:auto;contain-intrinsic-size:auto 68px}
 .row:active{background:var(--card)}
-.fr{flex:none;width:62px;height:62px;padding:3px;background:linear-gradient(108deg,var(--a) 50%,var(--b) 50%)}
-.fr,.fr>i{clip-path:polygon(0 0,calc(100% - var(--k)) 0,100% var(--k),100% 100%,var(--k) 100%,0 calc(100% - var(--k)))}.fr{--k:13px}.fr>i{--k:12px;display:flex;height:100%;background:var(--card)}.fr .spr{width:64px;height:64px;margin:-4px}
+/* A list picture: a sunken well with a thin grey edge, and each type glowing in softly from its own side. */
+.fr{flex:none;width:62px;height:62px;padding:1px;background:linear-gradient(160deg,light-dark(#a3acb6,#2a3038) 20%,light-dark(#c9d0d7,#56616d))}
+.fr,.fr>i{clip-path:polygon(0 0,calc(100% - var(--k)) 0,100% var(--k),100% 100%,var(--k) 100%,0 calc(100% - var(--k)))}.fr{--k:13px}.fr>i{--k:12.5px;display:flex;height:100%;box-shadow:inset 0 5px 9px -3px light-dark(#7c8794,#000),inset 4px 0 8px -4px light-dark(#7c8794,#000);
+  --a1:light-dark(color-mix(in srgb,var(--a) 50%,#0000),color-mix(in srgb,var(--a) 62%,#0000));--a2:light-dark(color-mix(in srgb,var(--a) 16%,#0000),color-mix(in srgb,var(--a) 24%,#0000));
+  --b1:light-dark(color-mix(in srgb,var(--b) 50%,#0000),color-mix(in srgb,var(--b) 62%,#0000));--b2:light-dark(color-mix(in srgb,var(--b) 16%,#0000),color-mix(in srgb,var(--b) 24%,#0000));
+  background:radial-gradient(circle at 0 72%,var(--a1),var(--a2) 32%,#0000 62%),radial-gradient(circle at 100% 72%,var(--b1),var(--b2) 32%,#0000 62%),linear-gradient(160deg,light-dark(#cfd5dc,#08090b),light-dark(#e6eaee,#12151a) 55%,light-dark(#fff,#1c2127))}.fr .spr{width:64px;height:64px;margin:-2px;filter:drop-shadow(0 2px 2px light-dark(#0004,#0009))}
 .row>.num{font-size:19px;letter-spacing:.03em}
 .row .nm{flex:1}.row b{display:block;font-weight:600;font-size:17px;line-height:1.15}
 .num{font:600 14px 'Barlow Condensed',sans-serif;color:var(--mut);font-variant-numeric:tabular-nums}
