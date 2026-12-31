@@ -347,7 +347,7 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .sheet .mv.on{background:var(--hi)}
 .tm .tmi{flex:1}.tm>a{display:flex;flex:none}
 .tm .spr{width:52px;height:52px}
-.tm b{display:block;font-weight:600;font-size:16px;line-height:1.15}
+.tm b{display:block;font-weight:600;font-size:16px;line-height:1.15}.tm b small{font:600 14px 'Barlow Condensed',sans-serif;color:var(--mut);margin-right:6px;font-variant-numeric:tabular-nums}
 .tm select,.tm .abn{flex:none;max-width:112px;font-size:14px}
 .tm select{height:36px;border-radius:3px;border:1px solid var(--line);background:var(--card);padding:0 4px}
 .tm .abn{color:var(--mut);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
@@ -2399,7 +2399,7 @@ async function showTeams() {
   view.innerHTML = `<div class="pad"><h1>Teams</h1></div>
   <div class="ctrl"><select id="tsel" aria-label="Team">${TM.list.map(t => `<option value="${t.id}" ${t === team ? 'selected' : ''}>${esc(t.n)} · ${t.m.length}/6</option>`).join('')}<option value="+">＋ New team</option></select><button class="fbtn" id="tedit">Edit</button></div>
   <div class="notice" style="background:var(--card);margin-top:0">Game: <b>${esc(vgName(C.vg.i))}</b>${teamFrom(team) ? ` · made for ${esc(teamFrom(team))}` : ''} · <a href="#" id="tgame" style="text-decoration:underline">${teamFrom(team) && PACK ? 'move here' : 'change'}</a></div>
-  <div style="margin-top:8px">${C.M.map(x => `<div class="tmw" data-ed="${x.ix}" role="button" tabindex="0"><div class="tm">${spr(x.e.x, false)}<div class="tmi"><b>${esc(x.e.n)}</b><div class="ts">${x.types.map(tb).join('')}</div></div>${
+  <div style="margin-top:8px">${C.M.map(x => `<div class="tmw" data-ed="${x.ix}" role="button" tabindex="0"><div class="tm">${spr(x.e.x, false)}<div class="tmi"><b><small>Lv ${team.m[x.ix].l || S.lvl}</small>${esc(x.e.n)}</b><div class="ts">${x.types.map(tb).join('')}</div></div>${
     x.ab || itById.get(team.m[x.ix].it) ? `<span class="abn">${x.ab ? esc(abById.get(x.ab).n) : ''}${itById.get(team.m[x.ix].it) ? `<br>${esc(itById.get(team.m[x.ix].it).n)}` : ''}</span>` : ''}<button class="rm" data-rm="${x.ix}" aria-label="Remove ${esc(x.e.n)}">×</button></div>${
     x.moves.length || x.learn.length ? `<div class="tmv">${x.moves.map(v => `<span class="mvc t${v.t}">${esc(v.n)}</span>`).join('') || '<span class="mvadd">＋ Moves</span>'}</div>` : ''}</div>`).join('')}</div>
   ${room ? `<button class="tadd" id="tadd">＋ Add Pokémon · ${team.m.length}/6</button>` : ''}
