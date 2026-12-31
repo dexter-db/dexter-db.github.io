@@ -570,15 +570,16 @@ const view = $('#view'), sc = $('#sc');
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Packs: another game's whole data set (a ROM hack), added from a file or a link (docs/PACKS.md). The one in use is
 // pdex.pack. Its files are kept in IndexedDB and stand in for data/ (getJSON), and what is saved while it is in use
-// (the game, teams, calculator settings, history) goes under its own keys, so the official games' are left alone.
+// (the game, calculator settings, history) goes under its own keys, so the official games' are left alone. Teams are
+// the exception: one list, whichever data is in use (see loadTeams).
 const PACK_ID = (() => { try { return localStorage.getItem('pdex.pack') || ''; } catch (e) { return ''; } })();
 const OWN = new Set(['theme', 'tz', 'chk', 'newv', 'offline']); // the app's own, whichever data is in use
 const store = {
-  key: k => 'pdex.' + (PACK_ID && !OWN.has(k) ? 'pk.' + PACK_ID + '.' : '') + k,
+  key: k => 'pdex.' + (PACK_ID && !OWN.has(k) && !k.startsWith('teams') ? 'pk.' + PACK_ID + '.' : '') + k,
   get(k, d) { try { const v = localStorage.getItem(store.key(k)); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(store.key(k), JSON.stringify(v)); return true; } catch (e) { return false; } }
 };
-const packList = () => { try { return JSON.parse(localStorage.getItem('pdex.packs')) || []; } catch (e) { return []; } }; // [{id, name, short, version, built, url}]
+const packList = () => { try { return JSON.parse(localStorage.getItem('pdex.packs')) || []; } catch (e) { return []; } }; // [{id, name, short, version, built, url, vg}]
 const packOp = (mode, f) => new Promise((res, rej) => {
   const o = indexedDB.open('dexter-packs', 1);
   o.onupgradeneeded = () => o.result.createObjectStore('packs', {keyPath: 'id'});
@@ -588,10 +589,14 @@ const packOp = (mode, f) => new Promise((res, rej) => {
 });
 let PACK = null; // the pack in use, once read
 const packP = PACK_ID ? packOp('readonly', s => s.get(PACK_ID)).then(p => (PACK = p || null), () => null) : Promise.resolve(null);
-function packUse(id) { // switch data: a pack's id, or '' for the official games
+// Switch data: a pack's id, or '' for the official games. Nothing in memory is carried across: the page starts
+// again, written over itself from its saved copy as Update does (swapPage), since a real reload can leave an
+// installed app's bottom bar off screen.
+async function packUse(id) {
   try { id ? localStorage.setItem('pdex.pack', id) : localStorage.removeItem('pdex.pack'); } catch (e) {}
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} // ids in the address belong to the data left behind
-  location.reload();
+  try { const r = await fetch('index.html'); if (!r.ok) throw 0; const html = await r.text(); if (!html.includes('id="sheetIn"')) throw 0; swapPage(html); }
+  catch (e) { location.reload(); }
 }
 // Take a pack in: the bytes of a .dexpack (JSON, usually gzipped). Its text is only ever shown as text; angle
 // brackets are swapped out here as well, in case some part of a page puts a value in unescaped.
@@ -606,7 +611,7 @@ async function packAdd(buf, url) {
     : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [clean(k), clean(x)])) : v;
   const q = clean(p), str = v => typeof v === 'string' ? v : '';
   await packOp('readwrite', s => s.put(q));
-  localStorage.setItem('pdex.packs', JSON.stringify([...packList().filter(x => x.id !== q.id), {id: q.id, name: q.name, short: str(q.short), version: str(q.version), built: str(q.built), url: url || ''}]));
+  localStorage.setItem('pdex.packs', JSON.stringify([...packList().filter(x => x.id !== q.id), {id: q.id, name: q.name, short: str(q.short), version: str(q.version), built: str(q.built), url: url || '', vg: q.vg}]));
   return q;
 }
 // A link to a pack: a GitHub page link is turned into the file's own. '' when it isn't an https link.
@@ -2164,8 +2169,21 @@ $('#toast').addEventListener('click', () => { $('#toast').hidden = true; });
 // Shape: {v, cur: team id, list: [{id, n: name, vg: game, m: [{p: Pokémon id, a: ability id, mv: [move ids]}]}]}
 const TEAMS_V = 1;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+// One list for the official games and every pack. A team keeps the game it was made for; where the data in use
+// doesn't have that game it is worked out for the game picked here (teamVg) until "change" gives it one.
 function loadTeams() {
-  const t = store.get('teams', null);
+  let t = store.get('teams', null);
+  try { // teams once kept apart per pack join the one list
+    for (const k of Object.keys(localStorage).filter(k => /^pdex\.pk\.[a-z0-9-]+\.teams$/.test(k))) {
+      const o = JSON.parse(localStorage.getItem(k));
+      if (o && Array.isArray(o.list) && o.list.length) {
+        if (!t || typeof t !== 'object' || !Array.isArray(t.list)) t = {v: o.v || TEAMS_V, cur: '', list: []};
+        for (const x of o.list) if (x && !t.list.some(y => y && y.id === x.id)) t.list.push(x);
+        if (!store.set('teams', t)) continue;
+      }
+      localStorage.removeItem(k);
+    }
+  } catch (e) {}
   if (!t || typeof t !== 'object' || !Array.isArray(t.list)) return {v: TEAMS_V, cur: '', list: []};
   const from = t.v || 1;
   if (from < TEAMS_V) { store.set('teams.v' + from, t); /* migrations go here, one per version: if (from < 2) { ... } */ t.v = TEAMS_V; }
@@ -2189,6 +2207,8 @@ function teamsImport(text) { // adds the teams in a backup; one with the same id
   if (!curTeam() && TM.list[0]) TM.cur = TM.list[0].id;
   saveTeams(); return k;
 }
+const teamVg = team => vgById.get(team.vg) || vgById.get(S.vg || 25) || META.vgs[0];
+const teamFrom = team => vgById.has(team.vg) ? '' : VGS[team.vg] || (packList().find(p => p.vg === team.vg) || {}).name || 'another game'; // the game it was made for, when that isn't in the data in use
 const curTeam = () => TM.list.find(t => t.id === TM.cur) || TM.list[0] || null;
 const inTeam = pid => { const t = curTeam(); return !!t && t.m.some(m => m.p === pid); };
 function newTeam(from) {
@@ -2225,7 +2245,7 @@ function abFactor(f, atk, ab, gen) {
 const fmtF = f => String(+f.toFixed(3));
 const clsF = f => f === 0 ? 'x0' : f <= .25 ? 'x025' : f < 1 ? 'x05' : f >= 3 ? 'x4' : f > 1 ? 'x2' : '';
 function teamCalc(team, dets) {
-  const vg = vgById.get(team.vg) || vgById.get(S.vg || 25), gen = vg.g, T = typesFor(gen);
+  const vg = teamVg(team), gen = vg.g, T = typesFor(gen);
   const M = team.m.map((m, ix) => {
     const e = byId.get(m.p); if (!e) return null;
     const types = pokeTypes(e, dets.get(m.p), gen), b = baseStats(e, gen);
@@ -2297,7 +2317,7 @@ async function showTeams() {
   if (!tkeys.includes(S.ttab)) S.ttab = 'def';
   view.innerHTML = `<div class="pad"><h1>Teams</h1></div>
   <div class="ctrl"><select id="tsel" aria-label="Team">${TM.list.map(t => `<option value="${t.id}" ${t === team ? 'selected' : ''}>${esc(t.n)} · ${t.m.length}/6</option>`).join('')}<option value="+">＋ New team</option></select><button class="fbtn" id="tedit">Edit</button></div>
-  <div class="notice" style="background:var(--card);margin-top:0">Game: <b>${esc(vgName(C.vg.i))}</b> · <a href="#" id="tgame" style="text-decoration:underline">change</a></div>
+  <div class="notice" style="background:var(--card);margin-top:0">Game: <b>${esc(vgName(C.vg.i))}</b>${teamFrom(team) ? ` · made for ${esc(teamFrom(team))}` : ''} · <a href="#" id="tgame" style="text-decoration:underline">${teamFrom(team) && PACK ? 'move here' : 'change'}</a></div>
   <div style="margin-top:8px">${C.M.map(x => `<div class="tmw" data-ed="${x.ix}" role="button" tabindex="0"><div class="tm">${spr(x.e.x, false)}<div class="tmi"><b>${esc(x.e.n)}</b><div class="ts">${x.types.map(tb).join('')}</div></div>${
     x.ab || itById.get(team.m[x.ix].it) ? `<span class="abn">${x.ab ? esc(abById.get(x.ab).n) : ''}${itById.get(team.m[x.ix].it) ? `<br>${esc(itById.get(team.m[x.ix].it).n)}` : ''}</span>` : ''}<button class="rm" data-rm="${x.ix}" aria-label="Remove ${esc(x.e.n)}">×</button></div>${
     x.moves.length || x.learn.length ? `<div class="tmv">${x.moves.map(v => `<span class="mvc t${v.t}">${esc(v.n)}</span>`).join('') || '<span class="mvadd">＋ Moves</span>'}</div>` : ''}</div>`).join('')}</div>
@@ -2314,7 +2334,7 @@ async function showTeams() {
   const again = () => { saveTeams(); keep(showTeams); };
   $('#tsel').onchange = e => { if (e.target.value === '+') newTeam(); else TM.cur = e.target.value; saveTeams(); showTeams(); };
   $('#tedit').onclick = () => openTeamEdit(team);
-  $('#tgame').onclick = e => { e.preventDefault(); openGames(v => { team.vg = v; again(); }, team.vg); };
+  $('#tgame').onclick = e => { e.preventDefault(); if (teamFrom(team) && PACK) { team.vg = C.vg.i; return again(); } openGames(v => { team.vg = v; again(); }, C.vg.i); };
   if (room) $('#tadd').onclick = () => openPicker(team);
   view.onclick = e => {
     const rm = e.target.closest('[data-rm]'); if (rm) { team.m.splice(+rm.dataset.rm, 1); again(); return; }
@@ -2342,7 +2362,7 @@ function openTeamEdit(team) {
   };
 }
 function openMember(team, ix, det) {
-  const m = team.m[ix], e = byId.get(m.p), vg = vgById.get(team.vg) || vgById.get(S.vg || 25), gen = vg.g;
+  const m = team.m[ix], e = byId.get(m.p), vg = teamVg(team), gen = vg.g;
   const abs = pokeAbils(e, det, gen), ord = x => [1, 4, 3, 2].indexOf(x) + 1 || 9, seen = new Set();
   // one row per move: level-up first (by level), then TM / HM, tutor, egg
   const L = ((det && det.mv[vg.i]) || []).slice().sort((a, b) => ord(a[1]) - ord(b[1]) || (a[1] === 1 ? a[2] - b[2] : 0) || String(a[3] || '').localeCompare(String(b[3] || ''), undefined, {numeric: true}))
@@ -2404,7 +2424,7 @@ const heldIn = (x, vg) => { if (x.tm || !HELD.has(x.c)) return false; const k = 
 // Item categories a Pokémon can usefully hold (PokéAPI's own "holdable" flag is missing for newer items).
 const HELD = new Set([3, 4, 5, 6, 7, 12, 13, 14, 15, 16, 17, 18, 19, 36, 42, 44, 45, 46]);
 function openPicker(team) {
-  const vg = vgById.get(team.vg), inSet = gameSet(vg.i), dataV = AV ? vg.v.filter(v => AV.wild.has(v)) : [];
+  const vg = teamVg(team), inSet = gameSet(vg.i), dataV = AV ? vg.v.filter(v => AV.wild.has(v)) : [];
   const find = dataV.length ? catchFinder(dataV, false) : null;
   openSheet(`<div class="fsh"><h3 id="ph"></h3><button class="fsx" data-x aria-label="Close">×</button></div>
   <div class="pk"><input class="tin" id="pq" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-label="Search Pokémon">${find ? fChk('pc', 'Catchable in ' + esc(VGS[vg.i] || vgName(vg.i)), false).replace('data-f="pc"', 'id="pc"') : ''}</div><div class="fsb" id="pl"></div>`, 'fs tall');
@@ -3655,6 +3675,7 @@ Promise.all([...['index', 'meta', 'moves', 'chains'].map(n => getJSON(`data/${n}
   if (S.vg && !vgById.has(S.vg)) S.vg = 0;
   if (PACK && vgById.has(PACK.vg)) { // a pack is one game, always picked
     S.vg = PACK.vg; VGS[PACK.vg] = PACK.short || 'Pack';
+    try { const L = packList(), x = L.find(p => p.id === PACK.id); if (x && x.vg !== PACK.vg) { x.vg = PACK.vg; localStorage.setItem('pdex.packs', JSON.stringify(L)); } } catch (e) {} // lists from before vg was kept
     if (!PACK.calc) NOCALC.add(PACK.vg);
     if (!PACK.catch) NOCATCH.add(PACK.vg);
   }

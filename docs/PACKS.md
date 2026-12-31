@@ -48,11 +48,15 @@ The file is one JSON object, gzipped or not:
   (an ability's effect on matchups, say) go on working. Whatever the hack adds takes an id of 200000 or more.
 - **Pictures** are not in a pack yet. A Pokémon or item uses Dexter's sprite slot (`x`) for the same id.
 - **Text** is plain text. The app shows it escaped, and `packAdd` swaps `<` and `>` out when a pack is taken in.
-- **Saved state** (the picked game, teams, calculator settings, history) is kept per pack, under
-  `pdex.pk.<id>.…`. Text size, theme and the update stamps are the app's own (`OWN`).
+- **Saved state** (the picked game, calculator settings, history) is kept per pack, under `pdex.pk.<id>.…`.
+  Text size, theme and the update stamps are the app's own (`OWN`).
+- **Teams are one list** for the official games and every pack. A team keeps the game it was made for; where the
+  data in use doesn't have that game, it is worked out for the game picked here and says "made for …"
+  (`teamVg`, `teamFrom`). A member or move the data in use doesn't have is hidden, not deleted.
 
 ## In the code
 
 `PACK_ID`, `store.key`, `packOp`, `packAdd`, `packDel` and `packUse` near the top of the script; the Packs rows in
 `openMenu` and `openGames`; and the lines after the data arrives that pick the pack's game and switch the
-calculators off for it. Switching data reloads the page: nothing in memory is carried across.
+calculators off for it. Switching data starts the page again (`packUse`, written over itself as Update does):
+nothing in memory is carried across.
