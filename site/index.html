@@ -383,6 +383,7 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .sheet.mid .in{width:calc(100% - 24px);border-radius:3px}
 .sheet.mid .in.fs.tall{height:calc(80vh/var(--z));height:calc(80dvh/var(--z))}
 .sheet.mid .fsf{padding-bottom:10px}
+.sheet.mid .in.wide{max-width:920px;width:calc(100% - 16px)}.sheet.mid .in.fs.tall.wide{height:calc(94vh/var(--z));height:calc(94dvh/var(--z))}
 .fsh .mini h3{margin:0}.fsh .mini .spr{width:48px;height:48px;margin-left:-8px}
 .opt{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 16px;cursor:pointer}
 .opt b{display:block;font-weight:600;font-size:16px}.opt span{display:block;font-size:14px;line-height:1.3;color:var(--mut)}.opt .tag{display:inline}
@@ -403,9 +404,9 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .dr{padding:10px 14px;border-bottom:1px solid var(--line)}
 .drh{display:flex;align-items:center;gap:8px}.drh b{font-weight:600;font-size:17px}
 /* A shaded box is a link to that thing's own page; the rest of a move's row opens and shuts its Odds, the rest of a side's card edits it. */
-.drh a{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;margin-left:-10px;border-radius:3px;background:var(--card)}.drh a::after{content:'›';font-size:20px;line-height:1;color:var(--mut)}.drh .tb{margin-left:auto}
+.drh a{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;margin-left:-10px;border-radius:3px;background:var(--card)}.drh a::after{content:'›';font-size:20px;line-height:1;color:var(--mut)}
 .dr{cursor:pointer}.dc .tm>a{border-radius:3px;background:var(--card)}.dc:active .tm>a{background:var(--line)}
-.drh .rm{flex:none;width:36px;height:36px;margin:-6px -8px -6px 0;border:0;background:none;font-size:22px;color:var(--mut);cursor:pointer}
+.drh .rm{flex:none;width:36px;height:36px;margin:-6px -8px -6px auto;border:0;background:none;font-size:22px;color:var(--mut);cursor:pointer}
 .drv{display:flex;align-items:baseline;gap:10px;margin-top:2px}.drv b{font:700 24px/1.1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}.drv span{font-size:14px;color:var(--mut)}
 .dx{display:flex;gap:6px;margin-top:8px}.dx div{flex:1;min-width:0;padding:5px 8px 4px;border-radius:3px;background:var(--card)}.dx span{display:block;font-size:13px;font-weight:600;color:var(--mut)}.dx b{font:700 18px/1.15 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
 .drw{position:relative;margin-top:8px;padding:3px 0}
@@ -517,6 +518,7 @@ input[type=number]:not(:focus){-webkit-user-select:none;user-select:none;-webkit
 .btc .me i{width:5px;height:5px;border-radius:50%;background:currentColor;margin:0 0 9px 3px}
 .btc.best{box-shadow:0 0 0 2px var(--ink)}
 .bkey i{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:4px}.bkey span{margin-right:12px;white-space:nowrap}
+.bph{display:flex;align-items:center;gap:8px;padding:12px 16px 2px 8px}.bph .spr{width:52px;height:52px}.bph b{font-size:17px;font-weight:600}.bph .dch{margin:0}
 .btn2{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.btn2 b{font-size:17px;font-weight:600}
 .bm{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 8px;padding:10px 14px 12px 8px;border-bottom:1px solid var(--line)}
 .bmh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.bmh b{font-size:17px;font-weight:600}.bmh .npc{margin-left:auto}
@@ -3041,6 +3043,65 @@ function calcBreak(r, vg, id, more = '', label = '') {
     ${line('Damage', rolls[0] === max ? max : `${rolls[0]}–${max}`, hits > 1 ? `Each of ${hits} hits` : '')}${more}</div>
     ${plot}</details>`;
 }
+// One move's row on the Battle page: the damage, its bar, and Odds and the Breakdown folded under it.
+// c: {G, vg, A, D: the library's attacker and target, field, X: the turn order's inputs, k: whose move it is ('a' or 'd'),
+// key: what its folds are remembered under, edit: with a remove button}. The helpers under calcRow read the attacker's and
+// target's own settings from DC.a and DC.d, so a row for the other direction, or for another pair, is made inside facing().
+function battleRow(c, id) {
+  const {G, vg, A, D, field, X} = c, g = vg.g;
+  const dx = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
+    const mv = mvG(id, vg.i), r = A && D ? calcRow(G, A, D, mv, vg, field, X) : {no: ''};
+    // The bar is the target's HP. On it: the range of damage, the range of a critical hit, and a mark at the expected damage.
+    const at = x => Math.min(100, x / r.left * 100), band = (tag, a, b) => `<${tag} style="left:${Math.min(99, at(a))}%;width:${Math.max(1, at(b) - Math.min(99, at(a)))}%"></${tag}>`;
+    const rng = (a, b) => a === b ? a : `${a}–${b}`, pc = x => Math.round(x / r.left * 100), of = () => `<span>/ ${r.left} HP${r.hi && r.left ? ` (${rng(pc(r.lo), pc(r.hi))}%)` : ''}</span>`, e1 = x => Math.round(x * 10) / 10, how = t => t ? `<div class="how">${esc(t)}</div>` : '';
+    const scl = A && D ? statChanges(id, g, A, D) : [], scs = scl.map(c => how(c.text + (c.off ? ` · stopped by ${c.off}` : ''))).join('');
+    // A move's other effect and its chance (burn, flinch ...); stat changes have their own line above.
+    const fx = () => { if (!mv.ec || scl.length || !mv.e || !A || !D) return ''; const aa = abOf(A), off = g >= 5 && aa === 'sheerforce' ? 'Sheer Force' : g >= 3 && !BREAK.includes(aa) && abOf(D) === 'shielddust' ? 'Shield Dust' : g >= 9 && itOf(D) === 'covertcloak' ? 'Covert Cloak' : '';
+      return how(`${mv.e.replace(/\.$/, '')} · ${off ? 'stopped by ' + off : Math.min(100, mv.ec * (g >= 3 && aa === 'serenegrace' ? 2 : 1)) + '%'}`); };
+    const order = r.ord && r.ord.pr ? how(`Priority ${stage(r.ord.pr)} · moves ${r.ord.first ? 'first' : 'last'}`) : '';
+    const kos = r.kos && r.kos.length ? `<div class="dko"><span>KO</span>${r.kos.map(([k, p]) => `<div><b>${pct(p)}</b><i>${k === 1 ? '1 use' : k + ' uses'}</i></div>`).join('')}</div>` : '';
+    // Hit is only worth a tile when it can miss.
+    const tiles = r.H ? `<div class="dx">${r.fixed || r.ohko || !r.C ? '' : dx('Crit', pct(r.C.p))}${r.H.p < 1 ? dx('Hit', pct(r.H.p)) : ''}${r.act && r.act.p < 1 ? dx('Moves', pct(r.act.p)) : ''}</div>`.replace('<div class="dx"></div>', '') : '';
+    const notes = () => how(r.as ? `Used as ${r.as}` : '') + how(r.bare ? 'Effects not modelled' : '') + (r.per ? '' : how(r.hitsNote)) + how(r.rec) + order + scs + fx() + how(r.act && r.act.p < 1 ? r.act.why.join(' · ') : '');
+    // Under the damage: the uses a KO takes, from the fewest that can do it to the number that always does.
+    // "3+" when no number is certain (it can miss, or it takes more than is worked out).
+    const koR = !r.kos || !r.left ? '' : !r.kos.length ? (r.hi ? 'KO in 9+ uses' : '') : (([a], [z, p]) => `KO in ${p > .9995 ? rng(a, z) : a + '+'} ${p > .9995 && z === 1 ? 'use' : 'uses'}`)(r.kos[0], r.kos[r.kos.length - 1]);
+    // The rest of a move's numbers are folded under Odds, and stay open through redraws (S.mo).
+    const odds = (h, lead = '') => h ? `<details class="dmo" data-mo="${c.key}${id}" ${S.mo && S.mo.has(c.key + id) ? 'open' : ''}><summary><b>${esc(lead)}</b><span>Odds</span></summary>${h}</details>` : lead ? `<div class="dkr">${esc(lead)}</div>` : '';
+    const bkd = () => (r.bk || '').replace('<details', S.bk && S.bk.has(String(id)) ? '<details open' : '<details');
+    const body = r.no !== undefined ? `<div class="how">${esc(r.no)}</div>${tiles}${r.H ? how(r.H.why.join(' · ')) : ''}${order}${scs}`
+      : r.ohko ? `<div class="drv"><b>${r.H.p ? r.left : 0}</b>${of()}</div>${odds(`${tiles}${kos}${how(r.H.why.join(' · '))}${notes()}`, r.ko)}`
+      : `<div class="drv"><b>${rng(r.lo, r.hi)}</b>${of()}</div>
+      <div class="drw"><div class="drb">${r.hi ? `<u style="width:${at(r.lo)}%"></u>${r.chi ? band('s', r.clo, r.chi) : ''}${band('i', r.lo, r.hi)}` : ''}</div>${r.H ? `<em style="left:${at(r.exp)}%"></em>` : ''}</div>
+      ${r.H ? odds(`<div class="dlg"><span><i class="k1"></i>Damage <b>${rng(r.lo, r.hi)}</b></span>${r.chi ? `<span><i class="k2"></i>Crit <b>${rng(r.clo, r.chi)}</b></span>` : ''}<span><i class="k3"></i>Expected <b>${e1(r.exp)}</b></span></div>
+      ${r.per ? `<div class="dhl">${r.per.map(([n, w, l, h, cl, ch, ex]) => `<div class="drw"><div class="drb"><u style="width:${at(l)}%"></u>${ch ? band('s', cl, ch) : ''}${band('i', l, h)}</div><em style="left:${at(ex)}%"></em></div><p><span>${n} hits <b>${rng(l, h)}</b>${ch ? ` · Crit <b>${rng(cl, ch)}</b>` : ''} · Expected <b>${e1(ex)}</b></span><i>${pct(w)}</i></p>`).join('')}</div>` : ''}
+      ${tiles}${kos}${notes()}${bkd()}`, koR || r.ko) : how(r.ko)}`;
+    return `<div class="dr"><div class="drh"><a href="#m${id}"><b>${esc(mv.n)}</b></a>${tb(mv.t)}${c.edit ? `<button class="rm" data-unmv="${id}" data-k="${c.k}" aria-label="Remove ${esc(mv.n)}">×</button>` : ''}</div>
+      ${body}</div>`;
+}
+function facing(a, d, f, fn) { // run fn with DC's attacker, target and field set to these, and put DC back
+  const was = [DC.a, DC.d, DC.f]; DC.a = a; DC.d = d; DC.f = f;
+  try { return fn(); } finally { [DC.a, DC.d, DC.f] = was; }
+}
+// The Field switches each side has, by the key it is saved under in DC.f: a is your side, d the opponent's. Both have the same set.
+const SIDEK = {a: {rf: 'rfa', ls: 'lsa', av: 'ava', sr: 'sra', sp: 'spa', tw: 'twa', fl: 'fla', hh: 'hh', bt: 'bt', ps: 'ps', ss: 'ss', gm: 'gma', fg: 'fga', pt: 'pta', sw: 'swa', sd: 'sda', sl: 'sla', fs: 'fsa'},
+  d: {rf: 'rf', ls: 'ls', av: 'av', sr: 'sr', sp: 'sp', tw: 'twd', fl: 'fld', hh: 'hhd', bt: 'btd', ps: 'psd', ss: 'ssd', gm: 'gm', fg: 'fg', pt: 'pt', sw: 'sw', sd: 'sd', sl: 'sl', fs: 'fs'}};
+// The library's field for one direction. F: the page's switches, where "a" is your side and "d" the opponent's; rev: the opponent attacking you.
+function battleField(F, vg, rev) {
+  const g = vg.g, dbl = F.dbl && g >= 3, WX = {Snow: g < 9 ? 'Hail' : 'Snow'};
+  const hit = K => ({isHelpingHand: F[K.hh] && dbl, isTailwind: F[K.tw] && g >= 4, isBattery: F[K.bt] && dbl && g >= 7, isPowerSpot: F[K.ps] && dbl && g >= 8, isSteelySpirit: F[K.ss] && dbl && g >= 8, isFlowerGift: F[K.fl] && dbl && g >= 4}); // a side as the one attacking
+  const take = K => Object.assign({isReflect: F[K.rf], isLightScreen: F[K.ls], isAuroraVeil: F[K.av] && g >= 7, isSR: F[K.sr] && g >= 4, spikes: g >= 2 ? F[K.sp] || 0 : 0, isTailwind: F[K.tw] && g >= 4, isFriendGuard: F[K.fg] && dbl && g >= 5, isFlowerGift: F[K.fl] && dbl && g >= 4,
+    isProtected: F[K.pt] && (canZ(vg) || canMax(vg)), isSeeded: !!F[K.sd], isSaltCured: F[K.sl] && g >= 9, isForesight: F[K.fs] && g >= 2, isSwitching: F[K.sw] && g >= 2 ? 'out' : undefined}, F[K.gm] && canMax(vg) ? {[F[K.gm]]: true} : {}); // and as the one being hit
+  return new CALC.Field({gameType: dbl ? 'Doubles' : 'Singles', weather: g >= 2 && F.w && (g >= 6 || !/ /.test(F.w)) ? WX[F.w] || F.w : undefined, terrain: g >= 6 && F.t ? F.t : undefined, isGravity: F.gv && g >= 4,
+    isMagicRoom: F.mr && g >= 5, isWonderRoom: F.wr && g >= 5, isFairyAura: F.fa && g >= 6, isDarkAura: F.da && g >= 6, isAuraBreak: F.ab && g >= 6,
+    isSwordOfRuin: F.r1 && g >= 9, isBeadsOfRuin: F.r2 && g >= 9, isTabletsOfRuin: F.r3 && g >= 9, isVesselOfRuin: F.r4 && g >= 9,
+    attackerSide: hit(SIDEK[rev ? 'd' : 'a']), defenderSide: take(SIDEK[rev ? 'a' : 'd'])});
+}
+// The clicks a move row answers by itself, wherever it is drawn: a roll picked on the Breakdown's strip, and a tap on the row opening its Odds.
+function battleRowClick(e) {
+  const rt = e.target.closest('.rl .rt'); if (rt) { const rl = rt.closest('.rl'); rl.querySelectorAll('.rt').forEach(x => x.classList.toggle('on', x === rt)); rl.querySelector('.rle b').textContent = `${rt.dataset.roll} · ${rt.dataset.p}`; return true; }
+  return false;
+}
 async function showCalc() {
   const vg = vgById.get(S.vg || 25), head = `<div class="pad"><h1>Battle</h1>${S.vg ? '' : `<div class="mut sm">${esc(vgName(vg.i))}</div>`}</div>`;
   const tabs = `<div class="seg pg" role="group" aria-label="View">${[[false, '1 v 1'], [true, 'Team']].map(([v, l]) => `<button class="${!!DC.t.on === v ? 'on' : ''}" data-bmode="${v ? 1 : ''}" aria-pressed="${!!DC.t.on === v}">${l}</button>`).join('')}</div>`;
@@ -3052,19 +3113,15 @@ async function showCalc() {
     return;
   }
   const atk = byId.get(DC.a.p);
-  if (atk) try { det = (await shard(atk.s)).p[atk.i]; } catch (e) {} // for the attacker's move list; without it every move is offered
+  const def = byId.get(DC.d.p); let detD = null;
+  if (atk) try { det = (await shard(atk.s)).p[atk.i]; } catch (e) {} // for each side's move list; without it every move is offered
+  if (def) try { detD = (await shard(def.s)).p[def.i]; } catch (e) {}
   if (PACK) for (const e of [atk, byId.get(DC.d.p)]) if (e) try { const w = (await shard(e.s)).p[e.i].w; if (w) PKW.set(e.i, w / 10); } catch (x) {} // a pack's weights, kept with each Pokémon's details
   if (curHash !== 'calc') return;
   if (DC.t.on) return showMatch(vg, head + tabs);
   const G = CALC.Generations.get(vg.g), g = vg.g, inGame = gameSet(vg.i), ok = e => inGame ? inGame.has(e.i) : e.g <= g;
   const A = atk ? calcMon(G, DC.a, vg) : null, D = byId.get(DC.d.p) ? calcMon(G, DC.d, vg) : null, F = DC.f;
-  const dbl = F.dbl && g >= 3, WX = {Snow: g < 9 ? 'Hail' : 'Snow'};
-  const field = new CALC.Field({gameType: dbl ? 'Doubles' : 'Singles', weather: g >= 2 && F.w && (g >= 6 || !/ /.test(F.w)) ? WX[F.w] || F.w : undefined, terrain: g >= 6 && F.t ? F.t : undefined, isGravity: F.gv && g >= 4,
-    isMagicRoom: F.mr && g >= 5, isWonderRoom: F.wr && g >= 5, isFairyAura: F.fa && g >= 6, isDarkAura: F.da && g >= 6, isAuraBreak: F.ab && g >= 6,
-    isSwordOfRuin: F.r1 && g >= 9, isBeadsOfRuin: F.r2 && g >= 9, isTabletsOfRuin: F.r3 && g >= 9, isVesselOfRuin: F.r4 && g >= 9,
-    attackerSide: {isHelpingHand: F.hh && dbl, isTailwind: F.twa && g >= 4, isBattery: F.bt && dbl && g >= 7, isPowerSpot: F.ps && dbl && g >= 8, isSteelySpirit: F.ss && dbl && g >= 8, isFlowerGift: F.fla && dbl && g >= 4},
-    defenderSide: Object.assign({isReflect: F.rf, isLightScreen: F.ls, isAuroraVeil: F.av && g >= 7, isSR: F.sr && g >= 4, spikes: g >= 2 ? F.sp || 0 : 0, isTailwind: F.twd && g >= 4, isFriendGuard: F.fg && dbl && g >= 5, isFlowerGift: F.fld && dbl && g >= 4,
-      isProtected: F.pt && (canZ(vg) || canMax(vg)), isSeeded: !!F.sd, isSaltCured: F.sl && g >= 9, isForesight: F.fs && g >= 2, isSwitching: F.sw && g >= 2 ? 'out' : undefined}, F.gm && canMax(vg) ? {[F.gm]: true} : {})});
+  const dbl = F.dbl && g >= 3, field = battleField(F, vg, false), fieldR = battleField(F, vg, true);
   // The two Speeds as the library has them after stages, paralysis, items, abilities and Tailwind, for the turn order.
   let X = {tr: F.tr && g >= 4, terrain: field.terrain}; if (A && D) try { const pr = CALC.calculate(G, A, D, new CALC.Move(G, 'Pound'), field); X.sa = pr.attacker.stats.spe; X.sd = pr.defender.stats.spe; } catch (e) {}
   const first = X.sa === undefined ? '' : `<div class="dord">${X.sa === X.sd ? 'Speed tie' : `<b>${esc(byId.get((X.tr ? X.sa < X.sd : X.sa > X.sd) ? DC.a.p : DC.d.p).n)}</b> moves first`} <span>Speed ${X.sa} against ${X.sd}${X.tr ? ' · Trick Room' : ''}</span></div>`;
@@ -3083,38 +3140,11 @@ async function showCalc() {
       <div class="how">${mon ? `Lv ${sp ? sp.l : s.l || S.lvl}${sp ? ` · ${esc(META.nat[sp.n][0])}${evs ? ' · ' + esc(evs) : ''}` : ''}` : `Not in the calculator for ${esc(vgName(vg.i))}`}</div>
       ${PACK && mon && ab && g >= 3 && !calcAb(g, ab) ? `<div class="how">${esc(ab.n)} · Not modelled</div>` : ''}${mon && state(s) ? `<div class="how" style="color:var(--ink)">${esc(state(s))}</div>` : ''}${mon ? stats(s, mon) : ''}</div>`;
   };
-  const dx = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
-  const row = id => {
-    const mv = mvG(id, vg.i), r = A && D ? calcRow(G, A, D, mv, vg, field, X) : {no: ''};
-    // The bar is the target's HP. On it: the range of damage, the range of a critical hit, and a mark at the expected damage.
-    const at = x => Math.min(100, x / r.left * 100), band = (tag, a, b) => `<${tag} style="left:${Math.min(99, at(a))}%;width:${Math.max(1, at(b) - Math.min(99, at(a)))}%"></${tag}>`;
-    const rng = (a, b) => a === b ? a : `${a}–${b}`, pc = x => Math.round(x / r.left * 100), of = () => `<span>/ ${r.left} HP${r.hi && r.left ? ` (${rng(pc(r.lo), pc(r.hi))}%)` : ''}</span>`, e1 = x => Math.round(x * 10) / 10, how = t => t ? `<div class="how">${esc(t)}</div>` : '';
-    const scl = A && D ? statChanges(id, g, A, D) : [], scs = scl.map(c => how(c.text + (c.off ? ` · stopped by ${c.off}` : ''))).join('');
-    // A move's other effect and its chance (burn, flinch ...); stat changes have their own line above.
-    const fx = () => { if (!mv.ec || scl.length || !mv.e || !A || !D) return ''; const aa = abOf(A), off = g >= 5 && aa === 'sheerforce' ? 'Sheer Force' : g >= 3 && !BREAK.includes(aa) && abOf(D) === 'shielddust' ? 'Shield Dust' : g >= 9 && itOf(D) === 'covertcloak' ? 'Covert Cloak' : '';
-      return how(`${mv.e.replace(/\.$/, '')} · ${off ? 'stopped by ' + off : Math.min(100, mv.ec * (g >= 3 && aa === 'serenegrace' ? 2 : 1)) + '%'}`); };
-    const order = r.ord && r.ord.pr ? how(`Priority ${stage(r.ord.pr)} · moves ${r.ord.first ? 'first' : 'last'}`) : '';
-    const kos = r.kos && r.kos.length ? `<div class="dko"><span>KO</span>${r.kos.map(([k, p]) => `<div><b>${pct(p)}</b><i>${k === 1 ? '1 use' : k + ' uses'}</i></div>`).join('')}</div>` : '';
-    // Hit is only worth a tile when it can miss.
-    const tiles = r.H ? `<div class="dx">${r.fixed || r.ohko || !r.C ? '' : dx('Crit', pct(r.C.p))}${r.H.p < 1 ? dx('Hit', pct(r.H.p)) : ''}${r.act && r.act.p < 1 ? dx('Moves', pct(r.act.p)) : ''}</div>`.replace('<div class="dx"></div>', '') : '';
-    const notes = () => how(r.as ? `Used as ${r.as}` : '') + how(r.bare ? 'Effects not modelled' : '') + (r.per ? '' : how(r.hitsNote)) + how(r.rec) + order + scs + fx() + how(r.act && r.act.p < 1 ? r.act.why.join(' · ') : '');
-    // Under the damage: the uses a KO takes, from the fewest that can do it to the number that always does.
-    // "3+" when no number is certain (it can miss, or it takes more than is worked out).
-    const koR = !r.kos || !r.left ? '' : !r.kos.length ? (r.hi ? 'KO in 9+ uses' : '') : (([a], [z, p]) => `KO in ${p > .9995 ? rng(a, z) : a + '+'} ${p > .9995 && z === 1 ? 'use' : 'uses'}`)(r.kos[0], r.kos[r.kos.length - 1]);
-    // The rest of a move's numbers are folded under Odds, and stay open through redraws (S.mo).
-    const odds = (h, lead = '') => h ? `<details class="dmo" data-mo="${id}" ${S.mo && S.mo.has(String(id)) ? 'open' : ''}><summary><b>${esc(lead)}</b><span>Odds</span></summary>${h}</details>` : lead ? `<div class="dkr">${esc(lead)}</div>` : '';
-    const bkd = () => (r.bk || '').replace('<details', S.bk && S.bk.has(String(id)) ? '<details open' : '<details');
-    const body = r.no !== undefined ? `<div class="how">${esc(r.no)}</div>${tiles}${r.H ? how(r.H.why.join(' · ')) : ''}${order}${scs}`
-      : r.ohko ? `<div class="drv"><b>${r.H.p ? r.left : 0}</b>${of()}</div>${odds(`${tiles}${kos}${how(r.H.why.join(' · '))}${notes()}`, r.ko)}`
-      : `<div class="drv"><b>${rng(r.lo, r.hi)}</b>${of()}</div>
-      <div class="drw"><div class="drb">${r.hi ? `<u style="width:${at(r.lo)}%"></u>${r.chi ? band('s', r.clo, r.chi) : ''}${band('i', r.lo, r.hi)}` : ''}</div>${r.H ? `<em style="left:${at(r.exp)}%"></em>` : ''}</div>
-      ${r.H ? odds(`<div class="dlg"><span><i class="k1"></i>Damage <b>${rng(r.lo, r.hi)}</b></span>${r.chi ? `<span><i class="k2"></i>Crit <b>${rng(r.clo, r.chi)}</b></span>` : ''}<span><i class="k3"></i>Expected <b>${e1(r.exp)}</b></span></div>
-      ${r.per ? `<div class="dhl">${r.per.map(([n, w, l, h, cl, ch, ex]) => `<div class="drw"><div class="drb"><u style="width:${at(l)}%"></u>${ch ? band('s', cl, ch) : ''}${band('i', l, h)}</div><em style="left:${at(ex)}%"></em></div><p><span>${n} hits <b>${rng(l, h)}</b>${ch ? ` · Crit <b>${rng(cl, ch)}</b>` : ''} · Expected <b>${e1(ex)}</b></span><i>${pct(w)}</i></p>`).join('')}</div>` : ''}
-      ${tiles}${kos}${notes()}${bkd()}`, koR || r.ko) : how(r.ko)}`;
-    return `<div class="dr"><div class="drh"><a href="#m${id}"><b>${esc(mv.n)}</b></a>${tb(mv.t)}<button class="rm" data-unmv="${id}" aria-label="Remove ${esc(mv.n)}">×</button></div>
-      ${body}</div>`;
-  };
-  const mvs = DC.a.mv.filter(id => mvById.has(id)), tog = (k, l) => `<button class="chip ${F[k] ? 'on' : ''}" data-ft="${k}" aria-pressed="${!!F[k]}">${l}</button>`;
+  // Both ways at once: your moves on the opponent, then the opponent's on you, with the sides, the field and the turn order turned round.
+  const mvs = DC.a.mv.filter(id => mvById.has(id)), mvsD = (DC.d.mv || []).filter(id => mvById.has(id)), XR = Object.assign({}, X, {sa: X.sd, sd: X.sa});
+  const row = id => battleRow({G, vg, A, D, field, X, k: 'a', key: '', edit: true}, id);
+  const rowD = id => facing(DC.d, DC.a, F, () => battleRow({G, vg, A: D, D: A, field: fieldR, X: XR, k: 'd', key: 'd', edit: true}, id));
+  const tog = (k, l) => `<button class="chip ${F[k] ? 'on' : ''}" data-ft="${k}" aria-pressed="${!!F[k]}">${l}</button>`;
   const one = (k, opts) => opts.map(([v, l]) => `<button class="chip ${F[k] === v ? 'on' : ''}" data-fo="${k}" data-v="${v}" aria-pressed="${F[k] === v}">${l}</button>`).join('');
   // Field, in groups by what each thing is in the games. A group is one row saying what is set; it opens in place and
   // stays as it was left (S.fo). T: a switch, O: one of several; each is {h: its chips, on: its name while set}.
@@ -3129,19 +3159,22 @@ async function showCalc() {
     + (g >= 6 ? fgrp('t', 'Terrain', [['', [O('t', [['Electric', 'Electric'], ['Grassy', 'Grassy'], ['Psychic', 'Psychic'], ['Misty', 'Misty']])]]]) : '')
     + fgrp('e', 'Field effects', [['', [T('tr', 'Trick Room', g >= 4), T('gv', 'Gravity', g >= 4), T('mr', 'Magic Room', g >= 5), T('wr', 'Wonder Room', g >= 5)]]])
     + fgrp('b', 'Abilities', [['', [T('fa', 'Fairy Aura', g >= 6), T('da', 'Dark Aura', g >= 6), T('ab', 'Aura Break', g >= 6)]], ['', [T('r1', 'Sword of Ruin', g >= 9), T('r2', 'Beads of Ruin', g >= 9), T('r3', 'Tablets of Ruin', g >= 9), T('r4', 'Vessel of Ruin', g >= 9)]]])
-    + fgrp('a', 'Attacker’s side', [['', [T('twa', 'Tailwind', g >= 4), T('hh', 'Helping Hand', dbl), T('bt', 'Battery', dbl && g >= 7), T('ps', 'Power Spot', dbl && g >= 8), T('ss', 'Steely Spirit', dbl && g >= 8), T('fla', 'Flower Gift', dbl && g >= 4)]]])
-    + fgrp('d', 'Defender’s side', [['Screens', [T('rf', 'Reflect'), T('ls', 'Light Screen'), T('av', 'Aurora Veil', g >= 7)]],
-      ['Hazards', [T('sr', 'Stealth Rock', g >= 4), g >= 2 ? {h: `<button class="chip ${F.sp ? 'on' : ''}" data-spk aria-label="Spikes, ${F.sp || 0} of 3 layers">Spikes${F.sp ? ' ×' + F.sp : ''}</button>`, on: F.sp ? 'Spikes ×' + F.sp : ''} : null]],
-      ['G-Max', [canMax(vg) ? O('gm', [['steelsurge', 'Steelsurge'], ['vinelash', 'Vine Lash'], ['wildfire', 'Wildfire'], ['cannonade', 'Cannonade'], ['volcalith', 'Volcalith']]) : null]],
-      ['Other', [T('twd', 'Tailwind', g >= 4), T('fg', 'Friend Guard', dbl && g >= 5), T('fld', 'Flower Gift', dbl && g >= 4), T('pt', 'Protect', canZ(vg) || canMax(vg)), T('sw', 'Switching out', g >= 2), T('sd', 'Leech Seed'), T('sl', 'Salt Cure', g >= 9), T('fs', 'Foresight', g >= 2)]]]);
-  view.innerHTML = `${head}${tabs}<div class="dcs">${card('a', 'Attacker')}<button class="fbtn dir dsw" id="dswap" aria-label="Swap attacker and defender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>${card('d', 'Defender')}</div>${first}
-  <h2>Moves <small>${mvs.length}/4</small><span class="hcr"><small>Crit</small><span class="seg hs" role="group" aria-label="Critical hits">${[[false, 'Odds'], [true, 'Always']].map(([v, l]) => `<button class="${!!F.crit === v ? 'on' : ''}" data-crit="${v ? 1 : ''}" aria-pressed="${!!F.crit === v}">${l}</button>`).join('')}</span></span></h2>${mvs.map(row).join('')}
-  ${atk && mvs.length < 4 ? '<button class="tadd" id="dmv">＋ Move</button>' : ''}${!atk ? '<div class="txt mut">Choose an attacker first</div>' : ''}
+    + [['a', 'Your side'], ['d', 'Opponent’s side']].map(([k, title]) => { const K = SIDEK[k];
+      return fgrp(k, title, [['Screens', [T(K.rf, 'Reflect'), T(K.ls, 'Light Screen'), T(K.av, 'Aurora Veil', g >= 7)]],
+        ['Hazards', [T(K.sr, 'Stealth Rock', g >= 4), g >= 2 ? {h: `<button class="chip ${F[K.sp] ? 'on' : ''}" data-spk="${K.sp}" aria-label="Spikes, ${F[K.sp] || 0} of 3 layers">Spikes${F[K.sp] ? ' ×' + F[K.sp] : ''}</button>`, on: F[K.sp] ? 'Spikes ×' + F[K.sp] : ''} : null]],
+        ['G-Max', [canMax(vg) ? O(K.gm, [['steelsurge', 'Steelsurge'], ['vinelash', 'Vine Lash'], ['wildfire', 'Wildfire'], ['cannonade', 'Cannonade'], ['volcalith', 'Volcalith']]) : null]],
+        ['Allies', [T(K.hh, 'Helping Hand', dbl), T(K.fg, 'Friend Guard', dbl && g >= 5), T(K.bt, 'Battery', dbl && g >= 7), T(K.ps, 'Power Spot', dbl && g >= 8), T(K.ss, 'Steely Spirit', dbl && g >= 8), T(K.fl, 'Flower Gift', dbl && g >= 4)]],
+        ['Other', [T(K.tw, 'Tailwind', g >= 4), T(K.pt, 'Protect', canZ(vg) || canMax(vg)), T(K.sw, 'Switching out', g >= 2), T(K.sd, 'Leech Seed'), T(K.sl, 'Salt Cure', g >= 9), T(K.fs, 'Foresight', g >= 2)]]]); }).join('');
+  view.innerHTML = `${head}${tabs}<div class="dcs">${card('a', 'Yours')}${card('d', 'Opponent')}</div>${first}
+  <h2>Yours <small>${mvs.length}/4</small><span class="hcr"><small>Crit</small><span class="seg hs" role="group" aria-label="Critical hits">${[[false, 'Odds'], [true, 'Always']].map(([v, l]) => `<button class="${!!F.crit === v ? 'on' : ''}" data-crit="${v ? 1 : ''}" aria-pressed="${!!F.crit === v}">${l}</button>`).join('')}</span></span></h2>${mvs.map(row).join('')}
+  ${atk && mvs.length < 4 ? '<button class="tadd" data-addmv="a">＋ Move</button>' : ''}${!atk ? '<div class="txt mut">Choose a Pokémon first</div>' : ''}
+  <h2>Opponent <small>${mvsD.length}/4</small></h2>${mvsD.map(rowD).join('')}
+  ${def && mvsD.length < 4 ? '<button class="tadd" data-addmv="d">＋ Move</button>' : ''}${!def ? '<div class="txt mut">Choose a Pokémon first</div>' : ''}
   <h2>Field${fset ? ` <small>${fset} set</small>` : ''}</h2>
   ${g >= 3 ? `<div class="seg pg" style="margin-bottom:12px">${[[false, 'Singles'], [true, 'Doubles']].map(([v, l]) => `<button class="${F.dbl === v ? 'on' : ''}" data-dbl="${v ? 1 : ''}" aria-pressed="${F.dbl === v}">${l}</button>`).join('')}</div>` : ''}
   <div class="fgs">${fgroups}</div>`;
   const again = () => { saveDC(); keep(showCalc); };
-  const learn = new Set(((det && det.mv[vg.i]) || []).map(x => x[0]));
+  const learns = {a: new Set(((det && det.mv[vg.i]) || []).map(x => x[0])), d: new Set(((detD && detD.mv[vg.i]) || []).map(x => x[0]))};
   const pickMon = k => { // every Pokémon in the game, one from a team with its set (the current team first), or one of a boss's
     const BOSS0 = 1e6, boss = bossSets(vg.i).filter(x => byId.has(x.m.p) && ok(byId.get(x.m.p)));
     const cur = curTeam(), mem = [...TM.list].sort((a, b) => (b === cur) - (a === cur)).flatMap(tm => tm.m.filter(m => byId.has(m.p) && ok(byId.get(m.p))).map(m => ({m, tm})));
@@ -3149,7 +3182,7 @@ async function showCalc() {
     const rows = [...IDX.filter(ok).map(e => ({g: 'all', i: e.i, x: e.x, n: e.n, s: `${pad(e.s)} · ${pokeTypes(e, null, g).map(tname).join(' / ')}`})),
       ...mem.map(({m, tm}, i) => ({g: 'team', i: -1 - i, x: byId.get(m.p).x, n: byId.get(m.p).n, s: [tm.n, line(m)].filter(Boolean).join(' · ')})),
       ...boss.map(({n, st, m}, i) => ({g: 'boss', i: -BOSS0 - i, x: byId.get(m.p).x, n: byId.get(m.p).n, q: [n.nm, n.pl, n.cl], s: [n.nm, st.lb, n.sp === 'Rematch' ? n.sp : n.pl, 'Lv ' + m.l, m.it && m.it[1]].filter(Boolean).join(' · ')}))];
-    pickFrom(k === 'a' ? 'Attacker' : 'Defender', rows, id => {
+    pickFrom(k === 'a' ? 'Yours' : 'Opponent', rows, id => {
       closeSheet(); if (!id) return;
       DC[k] = id <= -BOSS0 ? bossSide(boss[-BOSS0 - id].m) : id < 0 ? Object.assign(side0(), JSON.parse(JSON.stringify(mem[-1 - id].m)), {mv: (mem[-1 - id].m.mv || []).slice(0, 4)}) : Object.assign(side0(), {p: id});
       again();
@@ -3162,30 +3195,30 @@ async function showCalc() {
     const bm = e.target.closest('[data-bmode]'); if (bm) { DC.t.on = !!bm.dataset.bmode; return again(); }
     const cr = e.target.closest('[data-crit]'); if (cr) { F.crit = !!cr.dataset.crit; return again(); }
     const sm = e.target.closest('.bk summary'); if (sm) { const dt = sm.parentNode; setTimeout(() => { S.bk = S.bk || new Set(); dt.open ? S.bk.add(dt.dataset.bk) : S.bk.delete(dt.dataset.bk); }); return; } // stays open through redraws
-    const rt = e.target.closest('.rl .rt'); if (rt) { const rl = rt.closest('.rl'); rl.querySelectorAll('.rt').forEach(x => x.classList.toggle('on', x === rt)); rl.querySelector('.rle b').textContent = `${rt.dataset.roll} · ${rt.dataset.p}`; return; }
+    if (battleRowClick(e)) return;
     if (e.target.closest('.bk')) return;
     const pk = e.target.closest('[data-pick]'); if (pk) return pickMon(pk.dataset.pick);
-    const un = e.target.closest('[data-unmv]'); if (un) { DC.a.mv = DC.a.mv.filter(x => x !== +un.dataset.unmv); return again(); }
+    const un = e.target.closest('[data-unmv]'); if (un) { DC[un.dataset.k].mv = DC[un.dataset.k].mv.filter(x => x !== +un.dataset.unmv); return again(); }
     if (e.target.closest('a[href]')) return;
     if (e.target.closest('.dc a[href]')) return; // the picture: its Pokémon's page
     const sd = e.target.closest('[data-side]'); if (sd) return openSide(sd.dataset.side, vg, again, pickMon);
-    if (e.target.closest('#dswap')) { [DC.a, DC.d] = [DC.d, DC.a]; return again(); }
-    if (e.target.closest('#dmv')) {
-      const L = movesNow().filter(m => genOK(m) && !DC.a.mv.includes(m.i)).sort((a, b) => learn.has(b.i) - learn.has(a.i) || a.n.localeCompare(b.n));
-      return pickFrom('Moves', L.map(m => ({i: m.i, n: m.n, s: `${learn.has(m.i) ? 'Learns · ' : ''}${tname(m.t)} · ${CAT[m.c]}${m.p ? ' · ' + m.p : ''}`})), id => { closeSheet(); if (id) { DC.a.mv = [...DC.a.mv.filter(x => mvById.has(x)), id].slice(0, 4); again(); } });
+    const am = e.target.closest('[data-addmv]'); if (am) {
+      const k = am.dataset.addmv, learn = learns[k], have = DC[k].mv || [];
+      const L = movesNow().filter(m => genOK(m) && !have.includes(m.i)).sort((a, b) => learn.has(b.i) - learn.has(a.i) || a.n.localeCompare(b.n));
+      return pickFrom('Moves', L.map(m => ({i: m.i, n: m.n, s: `${learn.has(m.i) ? 'Learns · ' : ''}${tname(m.t)} · ${CAT[m.c]}${m.p ? ' · ' + m.p : ''}`})), id => { closeSheet(); if (id) { DC[k].mv = [...have.filter(x => mvById.has(x)), id].slice(0, 4); again(); } });
     }
     const dr = e.target.closest('.dr'); if (dr) { // anywhere else on a move's row: its Odds
       const dt = dr.querySelector('.dmo'); if (dt && !e.target.closest('button,summary,.rl')) { dt.open = !dt.open; const set = S.mo || (S.mo = new Set()); dt.open ? set.add(dt.dataset.mo) : set.delete(dt.dataset.mo); }
       return;
     }
     const dbl = e.target.closest('[data-dbl]'); if (dbl) { F.dbl = !!dbl.dataset.dbl; return again(); }
-    if (e.target.closest('[data-spk]')) { F.sp = ((F.sp || 0) + 1) % 4; return again(); }
+    const spk = e.target.closest('[data-spk]'); if (spk) { F[spk.dataset.spk] = ((F[spk.dataset.spk] || 0) + 1) % 4; return again(); }
     const ft = e.target.closest('[data-ft]'); if (ft) { F[ft.dataset.ft] = !F[ft.dataset.ft]; return again(); }
     const fo = e.target.closest('[data-fo]'); if (fo) { F[fo.dataset.fo] = F[fo.dataset.fo] === fo.dataset.v ? '' : fo.dataset.v; return again(); }
   };
 }
 // The Battle page's Team view: every one of yours against every one of the opponent's. A cell is the best single hit each way,
-// as the top of its range in % of the target's full HP, with no field set and no critical hit; a tap opens the pair in 1 v 1.
+// as the top of its range in % of the target's full HP, with no field set and no critical hit; a tap opens the pair in a sheet to read.
 function showMatch(vg, top) {
   const G = CALC.Generations.get(vg.g), g = vg.g, inGame = gameSet(vg.i), T = DC.t, field = new CALC.Field({gameType: 'Singles'}), names = calcNames(g);
   const again = () => { saveDC(); keep(showCalc); };
@@ -3198,23 +3231,24 @@ function showMatch(vg, top) {
     return o;
   };
   const A = load(T.a), D = load(T.d);
-  const best = (a, d) => { // a's strongest move on d: {hi, id, t: its type, e: e2 super effective / e1 neutral / e0 resisted or no effect}, or null with no damaging move
-    let b = null;
-    for (const id of a.s.mv) {
-      const mv = mvById.has(id) && mvG(id, vg.i); if (!mv || mv.c === 1) continue;
-      const ov = PACK ? packMove(G, mv) : null, name = names.mv.get(CALC.toID(mv.n)) || (ov && ov.name); if (!name || OHKO.has(CALC.toID(mv.n))) continue;
-      try { const hi = Math.round(CALC.calculate(G, a.mon, d.mon, new CALC.Move(G, name, ov ? {overrides: ov} : {}), field).range()[1] / d.mon.maxHP() * 100); if (!b || hi > b.hi) b = {hi, id, t: mv.t}; } catch (e) {}
-    }
-    if (b) { const f = pokeTypes(d.e, null, g).reduce((x, ty) => x * factor(b.t, ty, g), 1); b.e = !b.hi ? 'e0' : f > 1 ? 'e2' : f < 1 ? 'e0' : 'e1'; } // the type chart alone; what an ability or item does shows in the number
-    return b;
-  };
+  // Every move of a's on d: {mv, no: why there is no damage} or {mv, lo, hi: the range in % of d's HP, dl, dh: in HP, ko: the library's words, t: type, e: e2 super effective / e1 neutral / e0 resisted or no effect}
+  const hits = (a, d) => a.s.mv.filter(id => mvById.has(id)).map(id => {
+    const mv = mvG(id, vg.i); if (!mv) return null; if (mv.c === 1) return {mv, no: 'Status move'};
+    const ov = PACK ? packMove(G, mv) : null, name = names.mv.get(CALC.toID(mv.n)) || (ov && ov.name); if (!name) return {mv, no: 'Not in the calculator'}; if (OHKO.has(CALC.toID(mv.n))) return {mv, no: 'One-hit KO move'};
+    try {
+      const r = CALC.calculate(G, a.mon, d.mon, new CALC.Move(G, name, ov ? {overrides: ov} : {}), field), [dl, dh] = r.range(), hp = d.mon.maxHP(), f = pokeTypes(d.e, null, g).reduce((x, ty) => x * factor(mv.t, ty, g), 1);
+      let ko = ''; try { ko = dh ? r.kochance().text : ''; } catch (e) {}
+      return {mv, dl, dh, hp, lo: Math.round(dl / hp * 100), hi: Math.round(dh / hp * 100), ko, id, t: mv.t, e: !dh ? 'e0' : f > 1 ? 'e2' : f < 1 ? 'e0' : 'e1'}; // e: the type chart alone; what an ability or item does shows in the number
+    } catch (e) { return {mv, no: 'Not in the calculator'}; }
+  }).filter(Boolean);
+  const best = L => L.filter(h => !h.no).reduce((b, h) => !b || h.hi > b.hi ? h : b, null); // the strongest of them, or null with no damaging move
   const card = (k, label, o) => `<div class="dc" data-tside="${k}" role="button" tabindex="0"><div class="dch">${label}</div>${o ? `<div class="btn2"><b>${esc(o.name)}</b><span class="mut sm">${esc(o.sub)}</span></div>` : `<div class="tadd" style="margin:0;width:100%">＋ Team</div>`}</div>`;
-  let grid = '';
+  let grid = '', C = [];
   if (A && D && A.M.length && D.M.length) {
-    const C = A.M.map(a => D.M.map(d => {
-      let fast = false; try { const pr = CALC.calculate(G, a.mon, d.mon, new CALC.Move(G, 'Pound'), field); fast = pr.attacker.stats.spe > pr.defender.stats.spe; } catch (e) {}
-      const deal = best(a, d), take = best(d, a);
-      return {deal, take, fast, score: (deal ? Math.min(deal.hi, 100) : 0) - (take ? Math.min(take.hi, 100) : 0) + (fast ? .5 : 0)};
+    C = A.M.map(a => D.M.map(d => {
+      let fast = false, sa, sd; try { const pr = CALC.calculate(G, a.mon, d.mon, new CALC.Move(G, 'Pound'), field); sa = pr.attacker.stats.spe; sd = pr.defender.stats.spe; fast = sa > sd; } catch (e) {}
+      const out = hits(a, d), inn = hits(d, a), deal = best(out), take = best(inn);
+      return {deal, take, fast, sa, sd, out, inn, score: (deal ? Math.min(deal.hi, 100) : 0) - (take ? Math.min(take.hi, 100) : 0) + (fast ? .5 : 0)};
     }));
     const top1 = D.M.map((d, j) => A.M.length > 1 ? C.reduce((bi, r, i) => r[j].score > C[bi][j].score ? i : bi, 0) : -1);
     const hd = x => `<a class="bth" href="#p${x.e.i}" aria-label="${esc(x.e.n)}">${spr(x.e.x, false)}${x.mon.level}</a>`;
@@ -3235,7 +3269,23 @@ function showMatch(vg, top) {
     const bm = e.target.closest('[data-bmode]'); if (bm) { T.on = !!bm.dataset.bmode; return again(); }
     if (e.target.closest('#tswap')) { [T.a, T.d] = [T.d, T.a]; return again(); }
     const sd = e.target.closest('[data-tside]'); if (sd) return pick(sd.dataset.tside);
-    const c = e.target.closest('[data-bt]'); if (c) { const [i, j] = c.dataset.bt.split(',').map(Number); DC.a = JSON.parse(JSON.stringify(A.M[i].s)); DC.d = JSON.parse(JSON.stringify(D.M[j].s)); T.on = false; sc.scrollTop = 0; saveDC(); return showCalc(); }
+    const c = e.target.closest('[data-bt]'); if (c) return pair(...c.dataset.bt.split(',').map(Number));
+  };
+  // One cell opened: both Pokémon and every move each way, drawn as on 1 v 1 with their bars, Odds and Breakdown, to read.
+  // Nothing here changes either team or the 1 v 1 view.
+  const pair = (i, j) => {
+    const a = A.M[i], d = D.M[j], c = C[i][j], F0 = {dbl: false, crit: false}, X = {tr: false, terrain: field.terrain, sa: c.sa, sd: c.sd}, XR = {tr: false, terrain: field.terrain, sa: c.sd, sd: c.sa};
+    const who = (x, label) => { const ab = abById.get(x.s.a || (pokeAbils(x.e, null, g)[0] || [0])[0]), it = itById.get(x.s.it);
+      return `<div class="bph"><a href="#p${x.e.i}" aria-label="${esc(x.e.n)}">${spr(x.e.x, false)}</a><div><div class="dch">${label}</div><b>${esc(x.e.n)}</b> <span class="mut sm">${['Lv ' + x.mon.level, ab && g >= 3 ? esc(ab.n) : '', it ? esc(it.n) : ''].filter(Boolean).join(' · ')}</span></div></div>`; };
+    const rows = (x, y, X, key) => facing(x.s, y.s, F0, () => x.s.mv.filter(id => mvById.has(id)).map(id => battleRow({G, vg, A: x.mon, D: y.mon, field, X, k: key, key: 'p' + key}, id)).join('')) || '<div class="txt mut">No moves picked</div>';
+    openSheet(`<div class="fsh"><h3>${esc(a.e.n)} · ${esc(d.e.n)}</h3><button class="fsx" data-x aria-label="Close">×</button></div>
+    <div class="fsb">${c.sa === undefined ? '' : `<div class="dord">${c.sa === c.sd ? 'Speed tie' : `<b>${esc((c.sa > c.sd ? a : d).e.n)}</b> moves first`} <span>Speed ${c.sa} against ${c.sd}</span></div>`}
+    ${who(a, 'Yours')}${rows(a, d, X, 'a')}${who(d, 'Opponent')}${rows(d, a, XR, 'd')}</div>`, 'fs tall wide mid');
+    $('#sheetIn').onclick = ev => {
+      if (ev.target.closest('[data-x]') || ev.target.closest('a[href]')) return closeSheet();
+      if (battleRowClick(ev) || ev.target.closest('.bk,summary,button')) return;
+      const dt = (ev.target.closest('.dr') || document).querySelector('.dmo'); if (dt && ev.target.closest('.dr')) dt.open = !dt.open; // anywhere else on a move's row: its Odds
+    };
   };
 }
 // One side's sheet: ability, held item and stat spread, as on a team member.
