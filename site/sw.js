@@ -7,6 +7,7 @@ const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 
 // asked to: it opens from its saved page without asking the server, and a newer worker waits and leaves the saved
 // files alone until the page's Update sends 'skip'. A copy that isn't downloaded takes a new worker at once and
 // gets the newest page each time it opens.
+const ROOT = new URL(self.registration.scope).pathname, OURS = /^(?:$|index\.html$|manifest\.webmanifest$|version\.txt$|(?:data|img|fonts|vendor|icons)\/)/;
 const downloaded = () => caches.match('offline-flag').then(r => !!r);
 let asked = false; // Update asked for this worker: it may clear the caches of the ones before it
 self.addEventListener('install', e => {
@@ -28,6 +29,9 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // Only the app's own files. Other sites share this address (a pack's page at /dexter-pack-…/): their pages are
+  // not the app's page, and nothing of theirs belongs in its cache.
+  if (!url.pathname.startsWith(ROOT) || !OURS.test(url.pathname.slice(ROOT.length))) return;
   const page = req.mode === 'navigate', net = () => fetch(req).then(r => {
     if (r.ok && (page || /\/(index\.html)?$/.test(url.pathname))) { const c = r.clone(); caches.open(V).then(x => { x.put('index.html', c); x.put('checked', new Response(String(Date.now()))); }); }
     return r;
