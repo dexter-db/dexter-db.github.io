@@ -340,6 +340,17 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .tmw{border-bottom:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}.tmw:active{background:var(--card)}
 .tm{display:flex;align-items:center;gap:6px;padding:2px 4px 2px 6px;min-height:60px}
 .tmv{display:flex;flex-wrap:wrap;gap:5px;padding:0 10px 9px 66px}
+/* A Pokémon's moves two by two, as a game lists them: under its name on a narrow screen, beside it on a wide one. */
+.tmw .tm,.dc .tm{flex-wrap:wrap}
+.mv4{order:5;flex:1 0 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px 0 1px}
+.mv4 .mvc,.mv4 .mvadd{display:block;line-height:28px;overflow:hidden;text-overflow:ellipsis;cursor:inherit}.mv4 .mvadd{line-height:26px;text-align:center}
+.tmw .mv4{padding:5px 6px 1px 2px}.tmw .dst{margin:5px 10px 9px 6px}
+@media(min-width:640px){.tmw .tm,.dc .tm{flex-wrap:nowrap;gap:10px}.tmw .tm .tmi,.dc .tm .tmi{flex:0 0 176px}.tmw .mv4,.dc .mv4{order:0;flex:1 1 0;max-width:330px;padding:4px 0}.tmw .abn,.dc .abn,.tmw .grip{margin-left:auto}.tmw .abn+.grip{margin-left:0}}
+/* The handle a row is dragged by (sortable). While one is held the others slide out of its way. */
+.grip{flex:none;width:36px;height:44px;padding:10px;cursor:grab;touch-action:none;background:radial-gradient(circle,var(--mut) 1.5px,#0000 2px) 0 0/8px 8px content-box content-box}
+.sorting{-webkit-user-select:none;user-select:none}.sorting>*{transition:transform .15s}.sorting>.drag{transition:none;position:relative;z-index:2;background:var(--card);box-shadow:0 4px 14px #0007;cursor:grabbing}
+.mvr{display:flex;align-items:center;gap:2px;padding:3px 16px 3px 6px}
+.fsf .cf{flex:1;align-self:center;font-weight:600;font-size:16px}.fsf .cf~.ap{flex:none;padding:0 20px}
 .mvc,.mvadd{height:28px;padding:0 9px;border-radius:3px;font:600 14px Barlow,system-ui,sans-serif;cursor:pointer}
 .mvc{border:0;background:var(--tc);color:var(--tx,#fff);display:inline-flex;align-items:center;white-space:nowrap}
 .mvadd{display:inline-flex;align-items:center}
@@ -351,7 +362,6 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .tm select,.tm .abn{flex:none;max-width:112px;font-size:14px}
 .tm select{height:36px;border-radius:3px;border:1px solid var(--line);background:var(--card);padding:0 4px}
 .tm .abn{color:var(--mut);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
-.tm .rm{flex:none;width:40px;height:44px;border:0;background:none;color:var(--mut);font-size:24px;line-height:1;cursor:pointer}
 .tadd{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 14px 0;min-height:46px;width:calc(100% - 28px);border-radius:3px;border:2px dashed var(--line);background:none;font-weight:600;font-size:15px;color:var(--mut);cursor:pointer}
 .tdef{display:grid;grid-template-columns:44px repeat(var(--n),minmax(0,1fr)) 36px 36px;gap:3px;padding:0 14px;align-items:center}
 .tdef .spr{width:100%;height:auto;aspect-ratio:1;max-width:44px;margin:auto}
@@ -410,8 +420,9 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .dsw{position:absolute;right:26px;top:50%;margin-top:-15px;z-index:1;background:var(--bg)}
 .dr{padding:10px 14px;border-bottom:1px solid var(--line)}
 .drh{display:flex;align-items:center;gap:8px}.drh b{font-weight:600;font-size:17px}
-/* A shaded box is a link to that thing's own page; the rest of a move's row opens and shuts its Odds, the rest of a side's card edits it. */
-.drh a{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;margin-left:-10px;border-radius:3px;background:var(--card)}.drh a::after{content:'›';font-size:20px;line-height:1;color:var(--mut)}
+/* A move's box, in its type's colour with the type after a bar, is a link to its own page; the rest of a move's row opens and shuts its Odds, the rest of a side's card edits it. */
+.drh a{--k:8px;display:inline-flex;align-items:center;gap:10px;min-height:36px;padding:0 15px 0 11px;background:var(--tc,var(--card));color:var(--tx,#fff);clip-path:polygon(0 0,calc(100% - var(--k)) 0,100% var(--k),100% 100%,0 100%)}
+.drh a span{align-self:stretch;display:flex;align-items:center;padding-left:10px;border-left:1px solid #0000004d;font:700 14px/1 'Barlow Condensed',sans-serif;letter-spacing:.03em;text-transform:uppercase}
 .dr{cursor:pointer}
 /* The list's picture frame on the Teams and tool pages: its picture keeps its size there, and grids take a small one. */
 .fr{display:inline-block;vertical-align:top}.fr>i>.spr.spr{width:64px;height:64px;max-width:none;aspect-ratio:auto;margin:-2px}.fr.s{zoom:.66;margin:auto;display:block}.bth .fr.s{margin:0 auto 3px}
@@ -532,7 +543,6 @@ input[type=number]:not(:focus){-webkit-user-select:none;user-select:none;-webkit
 .bts{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 15px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}.bts.across{flex-direction:row;gap:8px;height:22px}
 .bts b,.bkey b{color:var(--mut)}.bts .g,.bkey b.g{color:#16a34a}.bts .r,.bkey b.r{color:#dc2626}.bts .z{opacity:.35}
 .bkey i{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:4px}.bkey span{margin-right:12px;white-space:nowrap}
-.bph{display:flex;align-items:center;gap:10px;padding:12px 16px 4px 14px}.bph .spr{width:52px;height:52px}.bph b{font-size:17px;font-weight:600}.bph .dch{margin:0}
 /* Yours and the opponent's pictures are one size, set by the room the whole grid has, and the rows grow to match. */
 .btw{container-type:inline-size}.bt .fr.s{zoom:.66}.bt .fr.s .spr{image-rendering:auto}
 @container (min-width:560px){.bt{--hc:66px;--rh:62px}.bt .fr.s{zoom:1}}
@@ -1857,6 +1867,40 @@ function slideTab(tc, dir, render) {
   };
   sc.addEventListener('touchend', end); sc.addEventListener('touchcancel', end);
 }
+// Drag to reorder a list's rows: by a row's grip (touch, pen or mouse) or, with a mouse, by the row itself. The rows are
+// the box's own children. done(from, to) runs once a row is let go in a new place. The list scrolls while a row is held near its edge.
+function sortable(box, sel, done) {
+  box.addEventListener('pointerdown', e => {
+    const it = e.target.closest(sel), grip = e.target.closest('.grip');
+    if (!it || it.parentNode !== box || e.button || (!grip && (e.pointerType !== 'mouse' || e.target.closest('a,button,input,select')))) return;
+    const items = [...box.children].filter(x => x.matches(sel)), from = items.indexOf(it); if (items.length < 2) return;
+    const R = items.map(x => x.getBoundingClientRect()), scr = box.closest('.fsb') || sc, z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1, sz = scr === sc ? 1 : z; // the page's own zoom: rows are measured on the screen and moved inside it
+    const step = R[from].height + (R[1].top - R[0].bottom), y0 = e.clientY, s0 = scr.scrollTop;
+    let on = false, to = from, y = y0, raf = 0;
+    const place = () => {
+      const d = Math.max(R[0].top - R[from].top, Math.min(R[items.length - 1].bottom - R[from].bottom, y - y0 + (scr.scrollTop - s0) * sz));
+      to = from; it.style.transform = `translateY(${d / z}px)`;
+      items.forEach((x, i) => { if (i === from) return; const c = (R[i].top + R[i].bottom) / 2, sh = i > from && R[from].bottom + d > c ? -step : i < from && R[from].top + d < c ? step : 0; // out of the way once the held row covers half of it
+        if (sh) to = sh < 0 ? Math.max(to, i) : Math.min(to, i); x.style.transform = sh ? `translateY(${sh / z}px)` : ''; });
+    };
+    const tick = () => { const b = scr.getBoundingClientRect(), v = y < b.top + 56 ? -9 : y > b.bottom - 56 ? 9 : 0; if (v) { scr.scrollTop += v; place(); } raf = requestAnimationFrame(tick); };
+    const move = ev => {
+      y = ev.clientY;
+      if (!on) { if (Math.abs(y - y0) < 5) return; on = true; box.classList.add('sorting'); it.classList.add('drag'); const gs = getSelection(); if (gs) gs.removeAllRanges(); raf = requestAnimationFrame(tick); }
+      ev.preventDefault(); place();
+    };
+    const end = ev => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); cancelAnimationFrame(raf);
+      if (!on) return;
+      box.classList.remove('sorting'); it.classList.remove('drag'); for (const x of items) x.style.transform = '';
+      const stop = c => { c.stopPropagation(); c.preventDefault(); }; addEventListener('click', stop, true); setTimeout(() => removeEventListener('click', stop, true), 60); // letting go is not a tap on the row
+      if (ev.type === 'pointerup' && to !== from) done(from, to);
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  });
+}
+// Up to four moves as a two-by-two block in their types' colours. L: moves as mvAt gives them.
+const mv4 = L => L.length ? `<div class="mv4">${L.map(v => `<span class="mvc t${v.t}">${esc(v.n)}</span>`).join('')}</div>` : '';
 function keep(fn) { const y = sc.scrollTop; Promise.resolve(fn()).then(() => { sc.scrollTop = y; }); }
 function moveClick(ev) {
   const r = ev.target.closest('.mv'); if (!r) return;
@@ -2421,9 +2465,11 @@ async function showTeams() {
   view.innerHTML = `<div class="pad"><h1>Teams</h1></div>
   <div class="ctrl"><select id="tsel" aria-label="Team">${TM.list.map(t => `<option value="${t.id}" ${t === team ? 'selected' : ''}>${esc(t.n)} · ${t.m.length}/6</option>`).join('')}<option value="+">＋ New team</option></select><button class="fbtn" id="tedit">Edit</button></div>
   <div class="notice" style="background:var(--card);margin-top:0">Game: <b>${esc(vgName(C.vg.i))}</b>${teamFrom(team) ? ` · made for ${esc(teamFrom(team))}` : ''} · <a href="#" id="tgame" style="text-decoration:underline">${teamFrom(team) && PACK ? 'move here' : 'change'}</a></div>
-  <div style="margin-top:8px">${C.M.map(x => `<div class="tmw" data-ed="${x.ix}" role="button" tabindex="0"><div class="tm">${frame(x.e, x.types)}<div class="tmi"><b><small>Lv ${team.m[x.ix].l || S.lvl}</small>${esc(x.e.n)}</b><div class="ts">${x.types.map(tb).join('')}</div></div>${
-    x.ab || itById.get(team.m[x.ix].it) ? `<span class="abn">${x.ab ? esc(abById.get(x.ab).n) : ''}${itById.get(team.m[x.ix].it) ? `<br>${esc(itById.get(team.m[x.ix].it).n)}` : ''}</span>` : ''}<button class="rm" data-rm="${x.ix}" aria-label="Remove ${esc(x.e.n)}">×</button></div>${
-    x.moves.length || x.learn.length ? `<div class="tmv">${x.moves.map(v => `<span class="mvc t${v.t}">${esc(v.n)}</span>`).join('') || '<span class="mvadd">＋ Moves</span>'}</div>` : ''}</div>`).join('')}</div>
+  <div style="margin-top:8px" id="tlist">${C.M.map(x => { const m = team.m[x.ix], it = itById.get(m.it), sp = spreadFor(C.vg, m);
+    return `<div class="tmw" data-ed="${x.ix}" role="button" tabindex="0"><div class="tm">${frame(x.e, x.types)}<div class="tmi"><b><small>Lv ${m.l || S.lvl}</small>${esc(x.e.n)}</b><div class="ts">${x.types.map(tb).join('')}</div></div>${
+    mv4(x.moves) || (x.learn.length ? '<div class="mv4"><span class="mvadd">＋ Moves</span></div>' : '')}${
+    x.ab || it ? `<span class="abn">${x.ab ? esc(abById.get(x.ab).n) : ''}${it ? `<br>${esc(it.n)}` : ''}</span>` : ''}${C.M.length > 1 ? '<span class="grip" aria-hidden="true"></span>' : ''}</div>${
+    sp ? `<div class="dst">${statIx(C.gen).map(i => `<div><span>${statLab(STATS, i, C.gen)}</span><b>${sp.o ? oldStat(sp, x.b, i) : spreadStat(sp, x.b, i, x.e)}</b></div>`).join('')}</div>` : ''}</div>`; }).join('')}</div>
   ${room ? `<button class="tadd" id="tadd">＋ Add Pokémon · ${team.m.length}/6</button>` : ''}
   ${n ? `<div class="secnav" style="margin-top:14px"><div class="ptabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-ttab="${k}" class="${k === S.ttab ? 'on' : ''}" aria-selected="${k === S.ttab}">${l}</button>`).join('')}</div></div><div id="tabc" role="tabpanel" style="min-height:60vh">${teamTab(C, S.ttab)}</div>` : ''}`;
   const drawT = () => { for (const b of view.querySelectorAll('[data-ttab]')) { const on = b.dataset.ttab === S.ttab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); } $('#tabc').innerHTML = teamTab(C, S.ttab); };
@@ -2439,8 +2485,8 @@ async function showTeams() {
   $('#tedit').onclick = () => openTeamEdit(team);
   $('#tgame').onclick = e => { e.preventDefault(); if (teamFrom(team) && PACK) { team.vg = C.vg.i; return again(); } openGames(v => { team.vg = v; again(); }, C.vg.i); };
   if (room) $('#tadd').onclick = () => openPicker(team);
+  sortable($('#tlist'), '.tmw', (a, b) => { const ix = C.M.map(x => x.ix); team.m.splice(ix[b], 0, team.m.splice(ix[a], 1)[0]); again(); });
   view.onclick = e => {
-    const rm = e.target.closest('[data-rm]'); if (rm) { team.m.splice(+rm.dataset.rm, 1); again(); return; }
     const ed = e.target.closest('[data-ed]'); if (ed) { openMember(team, +ed.dataset.ed, dets.get(team.m[+ed.dataset.ed].p)); return; }
     const hc = e.target.closest('[data-hit]'); if (hc) { openHits(C, +hc.dataset.hit); return; }
     const ts = e.target.closest('[data-tsort]'); if (ts) { S.tsort = S.tsort === +ts.dataset.tsort ? -1 : +ts.dataset.tsort; drawT(); return; }
@@ -2477,13 +2523,14 @@ function openMember(team, ix, det, toMoves) {
   openSheet(`<div class="fsh"><a class="mini" href="#p${e.i}">${spr(e.x, false)}<h3>${esc(e.n)}</h3></a><button class="fsx" data-x aria-label="Close">×</button></div>
   <div class="fsb ed"><div id="ea"></div><div id="ei"></div><div id="esp"></div><div id="es"></div></div>
   <div class="fsf"><button class="rs" data-del>Remove</button>${NOCALC.has(vg.i) ? '' : '<button class="rs" data-dmg>Battle</button>'}<button class="ap" data-x>Done</button></div>`, 'fs tall mid');
-  const el = $('#sheetIn');
+  const el = $('#sheetIn'), foot = el.querySelector('.fsf'), foot0 = foot.innerHTML;
   const drawA = () => { $('#ea').innerHTML = '<div class="gg">Ability</div>' + (abs.map(([a, h]) => { const x = abById.get(a), on = a === curAb();
     return `<button class="opt ${on ? 'on' : ''}" data-ab="${a}" aria-pressed="${on}"><b>${esc(x.n)}${h ? ' <span class="tag">Hidden</span>' : ''}</b><span>${esc(textAt('a', x, vg) || x.e)}</span></button>`; }).join('') || '<div class="txt mut">None</div>'); };
   const chips = s => s.map(id => { const v = mvAt(mvById.get(id), vg.i); return xLink('mvc t' + v.t, '#m' + id, v.n, `data-un="${id}"`); }).join('');
   const drawM = () => {
     const s = sel();
-    $('#es').innerHTML = `<div class="gg">Moves <small>${s.length}/4</small></div>${s.length ? `<div class="wrap">${chips(s)}</div>` : ''}${L.length ? '<button class="tadd" data-addmv>＋ Move</button>' : ''}`;
+    $('#es').innerHTML = `<div class="gg">Moves <small>${s.length}/4</small></div>${s.length ? `<div class="mvo">${s.map(id => `<div class="mvr"><span class="grip" aria-hidden="true"></span>${chips([id])}</div>`).join('')}</div>` : ''}${L.length ? '<button class="tadd" data-addmv>＋ Move</button>' : ''}`;
+    if (s.length > 1) sortable($('#es .mvo'), '.mvr', (a, b) => { const t = sel(); t.splice(b, 0, t.splice(a, 1)[0]); pick(t); drawM(); saveTeams(); if (curHash === 'teams') keep(showTeams); }); // the order they are listed in everywhere
   };
   // The move list is a screen of its own, as tall as what the keyboard leaves, so the search and its results stay in view.
   const openMoves = () => {
@@ -2519,7 +2566,9 @@ function openMember(team, ix, det, toMoves) {
     if (ev.target.closest('[data-x],a[href]')) return closeSheet();
     const s = sel(), ab = ev.target.closest('[data-ab]'), un = ev.target.closest('[data-un]');
     if (ev.target.closest('[data-addmv]')) return openMoves();
-    if (ev.target.closest('[data-del]')) { team.m.splice(ix, 1); closeSheet(); }
+    if (ev.target.closest('[data-del]')) { foot.innerHTML = `<span class="cf">Remove ${esc(e.n)}?</span><button class="rs" data-delno>Cancel</button><button class="ap" data-delyes>Remove</button>`; return; } // asked first: a set takes a while to make again
+    if (ev.target.closest('[data-delno]')) { foot.innerHTML = foot0; return; }
+    if (ev.target.closest('[data-delyes]')) { team.m.splice(ix, 1); closeSheet(); }
     else if (ab) { m.a = +ab.dataset.ab; drawA(); }
     else if (un) { pick(s.filter(x => x !== +un.dataset.un)); drawM(); }
     else return;
@@ -2723,6 +2772,31 @@ const side0 = () => ({p: 0, a: 0, it: 0, mv: []});
 // t: the Team view. on: showing it; a / d: yours and theirs, each {k: 't', id} (a saved team) or {k: 'b', n, s} (a boss's team: NPC id and set).
 const DC = (o => ({a: Object.assign(side0(), o.a), d: Object.assign(side0(), o.d), t: Object.assign({on: false, a: null, d: null}, o.t), f: Object.assign({dbl: false, w: '', t: '', rf: false, ls: false, av: false, sr: false, sp: 0, hh: false, crit: false, gv: false}, o.f)}))(store.get('dc', {}) || {});
 const saveDC = () => store.set('dc', DC);
+// BV is the battle on the page: DC itself on 1 v 1, or one pair opened from the Team grid (pairView), which has its own sides and field.
+let BV = DC, pairY = 0; // pairY: where the grid was scrolled to when a pair was opened
+// What a side carries of the battle itself, as against its build. Only these can be set on a pair; its build is its team's.
+const BKEYS = ['bo', 'st', 'hp', 'acc', 'eva', 'on', 'dm', 'z', 'fe', 'cf', 'at', 'af', 'mu', 'te', 'gd'];
+// One side of the Team view as a list of calculator sides: a saved team's members or a boss's set. ref: DC.t.a or DC.t.d.
+function matchList(ref, vg) {
+  if (ref && ref.k === 't') { const tm = TM.list.find(t => t.id === ref.id); return tm ? {name: tm.n, sub: 'Team', L: tm.m.map(m => Object.assign(side0(), JSON.parse(JSON.stringify(m)), {mv: (m.mv || []).slice(0, 4)}))} : null; }
+  const n = ref && npcById.get(ref.n), st = n && n.k === 'b' && n.g === npcGame(vg.i) && n.st[ref.s];
+  return st ? {name: n.nm, sub: [n.cl, st.lb, n.sp === 'Rematch' ? n.sp : n.pl].filter(Boolean).join(' · '), L: st.m.map(bossSide)} : null;
+}
+// The pair open on the Team view (DC.t.p: each side's place in its list) as a battle of its own, or null. Each Pokémon keeps what
+// was set on it in battle (DC.t.bs) while the same two teams face each other, and the pairs share one field (DC.t.f). The rest of
+// a side is read from its team each time, so nothing here changes a team or the 1 v 1 view.
+function pairView(vg) {
+  const T = DC.t, p = T.on && T.p; if (!p) return null;
+  const LA = matchList(T.a, vg), LD = matchList(T.d, vg), a = LA && LA.L[p.a], d = LD && LD.L[p.d];
+  if (!a || !d || !byId.has(a.p) || !byId.has(d.p)) { T.p = null; return null; }
+  const key = JSON.stringify([T.a, T.d, vg.i, LA.L.map(x => x.p), LD.L.map(x => x.p)]);
+  if (!T.bs || T.bs.key !== key) T.bs = {key, a: {}, d: {}};
+  const side = (k, i, src) => { const s = T.bs[k][i] || (T.bs[k][i] = {});
+    for (const x of Object.keys(s)) if (!BKEYS.includes(x)) delete s[x];
+    for (const x of Object.keys(src)) if (!BKEYS.includes(x)) s[x] = src[x];
+    if (src.gd && !s.gd) s.gd = src.gd; return s; };
+  return {a: side('a', p.a, a), d: side('d', p.d, d), f: T.f || (T.f = {dbl: false, crit: false})};
+}
 // A side as the calculator's Pokémon, or null when it has no such Pokémon in this generation.
 function calcMon(G, s, vg) {
   const e = byId.get(s.p), T = calcNames(vg.g), o = {level: s.l || S.lvl};
@@ -2776,7 +2850,7 @@ function hitChance(g, A, D, m, mv, field, opt = {}) {
   const id = CALC.toID(m.name), aa = abOf(A), da = BREAK.includes(aa) ? '' : abOf(D), w = field.weather || '', why = [];
   const sure = t => ({p: 1, why: [t]}), none = t => ({p: 0, why: [t]});
   if (g >= 4 && (aa === 'noguard' || abOf(D) === 'noguard')) return sure('No Guard');
-  let aS = DC.a.acc || 0, eS = DC.d.eva || 0;
+  let aS = BV.a.acc || 0, eS = BV.d.eva || 0;
   if (OHKO.has(id)) {
     if (g === 1) { if (D.stats.spe > A.stats.spe) return none('Fails against a faster target'); }
     else if (D.level > A.level) return none('Fails against a higher level');
@@ -2805,8 +2879,8 @@ function hitChance(g, A, D, m, mv, field, opt = {}) {
   if (g >= 5 && aa === 'victorystar') mods.push([1.1, 'Victory Star']);
   if (g >= 4 && itOf(A) === 'widelens') mods.push([1.1, 'Wide Lens']);
   if (g >= 4 && itOf(A) === 'zoomlens' && opt.second) mods.push([1.2, 'Zoom Lens, moving second']);
-  if (g >= 4 && da === 'tangledfeet' && DC.d.cf) mods.push([.5, 'Tangled Feet']);
-  if (g === 4 && DC.f.fog) mods.push([.6, 'Fog']);
+  if (g >= 4 && da === 'tangledfeet' && BV.d.cf) mods.push([.5, 'Tangled Feet']);
+  if (g === 4 && BV.f.fog) mods.push([.6, 'Fog']);
   if (g >= 3 && da === 'sandveil' && /Sand/.test(w)) mods.push([.8, 'Sand Veil']);
   if (g >= 4 && da === 'snowcloak' && /Hail|Snow/.test(w)) mods.push([.8, 'Snow Cloak']);
   if (g >= 3 && dit === 'brightpowder') mods.push([.9, 'Bright Powder']);
@@ -2828,12 +2902,12 @@ function hitChance(g, A, D, m, mv, field, opt = {}) {
   return {p: Math.max(0, Math.min(100, v)) / 100, why};
 }
 function critChance(g, A, D, m, id) {
-  if (DC.f.crit) return {p: 1, why: ['Set to Always']};
+  if (BV.f.crit) return {p: 1, why: ['Set to Always']};
   const src = mvById.get(id) || {}, ratio = (src.crh && src.crh[g]) || src.cr || 1, aa = abOf(A), da = BREAK.includes(aa) ? '' : abOf(D), ai = itOf(A), sp = CALC.toID(A.name), why = [];
   if (g >= 3 && (da === 'battlearmor' || da === 'shellarmor')) return {p: 0, why: [D.ability]};
   if (ratio >= 9) return {p: 1, why: ['Always a critical hit']};
   if (g >= 7 && aa === 'merciless' && /psn|tox/.test(D.status || '')) return {p: 1, why: ['Merciless against a poisoned target']};
-  const fe = !!DC.a.fe; // Focus Energy: +2 stages (+1 in Gen II); in Gen I it quarters the chance by mistake
+  const fe = !!BV.a.fe; // Focus Energy: +2 stages (+1 in Gen II); in Gen I it quarters the chance by mistake
   if (g === 1) { const b = A.species.baseStats.spe, t = Math.min(255, Math.floor(Math.floor(b / 2) / (fe ? 4 : 1)) * (ratio > 1 ? 8 : 1)); return {p: t / 256, why: [`Base Speed ${b}${ratio > 1 ? ', high-crit move' : ''}${fe ? ', quartered by Focus Energy' : ''}`]}; }
   let n = ratio - 1; if (n) why.push(`High-crit move +${n}`);
   if (fe) { n += g === 2 ? 1 : 2; why.push(`Focus Energy +${g === 2 ? 1 : 2}`); }
@@ -2856,7 +2930,7 @@ const SC_EXTRA = {curse: [[0, 100, {atk: 1, def: 1, spe: -1}]], bellydrum: [[0, 
   strengthsap: [[1, 100, {atk: -1}]], skullbash: [[0, 100, {def: 1}]], meteorbeam: [[0, 100, {spa: 1}]], electroshot: [[0, 100, {spa: 1}]]};
 const SCK = {atk: 1, def: 2, spa: 3, spd: 4, spe: 5}, SCN = {accuracy: 'Acc', evasion: 'Eva'};
 function statChanges(id, g, A, D) {
-  const src = mvById.get(id) || {}, sid = CALC.toID(src.n || ''), sun = sid === 'growth' && g >= 5 && /Sun/.test(DC.f.w || '');
+  const src = mvById.get(id) || {}, sid = CALC.toID(src.n || ''), sun = sid === 'growth' && g >= 5 && /Sun/.test(BV.f.w || '');
   let list = src.sch && src.sch[g] ? src.sch[g] : src.sc || SC_EXTRA[sid] || [];
   if (sid === 'curse' && g >= 2 && A.types.includes('Ghost')) list = [];
   if (sun) list = [[0, 100, {atk: 2, spa: 2}]];
@@ -2904,8 +2978,8 @@ function actChance(g, A, mv) {
   if (st === 'par') { p *= .75; why.push('Paralysis: 25% to lose the turn'); }
   if (st === 'slp' && id !== 'sleeptalk' && id !== 'snore') { p = 0; why.push('Asleep'); }
   if (st === 'frz' && !((mv.fl || 0) >> 12 & 1)) { const t = g === 1 ? 0 : g === 2 ? .1 : .2; p *= t; why.push(t ? `Frozen: ${t * 100}% to thaw` : 'Frozen'); }
-  if (DC.a.cf) { const hurt = g >= 7 ? 1 / 3 : .5; p *= 1 - hurt; why.push(`Confusion: ${g >= 7 ? '33' : '50'}% to hit itself`); }
-  if (DC.a.at && g >= 2) { p *= .5; why.push('Infatuation: 50% to lose the turn'); }
+  if (BV.a.cf) { const hurt = g >= 7 ? 1 / 3 : .5; p *= 1 - hurt; why.push(`Confusion: ${g >= 7 ? '33' : '50'}% to hit itself`); }
+  if (BV.a.at && g >= 2) { p *= .5; why.push('Infatuation: 50% to lose the turn'); }
   return {p, why};
 }
 // Who moves first, against a move of ordinary priority: true, false, or null for a Speed tie. The two Speeds come
@@ -2952,15 +3026,15 @@ function calcRow(G, A, D, mv, vg, field, X) { // one move's result: {lo, hi, hp,
       const p = H.p * act.p;
       return {hp: D.maxHP(), left: D.curHP(), ohko: true, H, act, ord, kos: left && p ? koBy(new Map([[0, 1 - p], [left, p]]), left) : [], ko: H.p ? 'One-hit KO when it hits' : H.why[0]};
     }
-    const data = G.moves.get(id) || ov || {}, special = ov && ov.bare ? '' : DC.a.z && canZ(vg) ? 'Z' : DC.a.dm && canMax(vg) ? 'Max' : '';
+    const data = G.moves.get(id) || ov || {}, special = ov && ov.bare ? '' : BV.a.z && canZ(vg) ? 'Z' : BV.a.dm && canMax(vg) ? 'Max' : '';
     const counts = special ? null : hitCounts(g, A, data), proxy = g === 1 && G1PROXY[id];
     const run = (crit, hits) => {
       const o = {isCrit: crit}; if (hits) o.hits = hits; if (special === 'Z') o.useZ = true; if (special === 'Max') o.useMax = true;
-      if (DC.a.mu && itOf(A) === 'metronome') o.timesUsedWithMetronome = DC.a.mu;
+      if (BV.a.mu && itOf(A) === 'metronome') o.timesUsedWithMetronome = BV.a.mu;
       if (proxy && !crit) return CALC.calculate(G, A, D, move(proxy, Object.assign(o, {overrides: {basePower: (ov || data).basePower || data.basePower}})), field);
       return CALC.calculate(G, A, D, move(name, o), field);
     };
-    const shown = counts ? (counts.find(c => c[0] === 3) || counts[0])[0] : 0, r = run(DC.f.crit, shown), hp = r.defender.maxHP();
+    const shown = counts ? (counts.find(c => c[0] === 3) || counts[0])[0] : 0, r = run(BV.f.crit, shown), hp = r.defender.maxHP();
     let ko = ''; try { ko = r.range()[1] ? r.kochance().text : ''; } catch (e) {}
     if (!r.range()[1]) return {lo: 0, hi: 0, hp, left: D.curHP(), ko: r.rawDesc && r.rawDesc.isProtected ? 'Protected' : 'No effect', bk: '', ord};
     const fixed = !Array.isArray(r.damage);
@@ -2968,11 +3042,11 @@ function calcRow(G, A, D, mv, vg, field, X) { // one move's result: {lo, hi, hp,
     const C = fixed ? {p: 0, why: ['Fixed damage']} : critChance(g, r.attacker, r.defender, r.move, special ? 0 : mv.i);
     const perHit = r.move.multiaccuracy && hitRolls(r).length > 1 && abOf(r.attacker) !== 'skilllink';
     // One spread per possible number of hits, then all of them weighed together.
-    const plain = !DC.f.crit && C.p > 0 && C.p < 1;
+    const plain = !BV.f.crit && C.p > 0 && C.p < 1;
     let lo = Infinity, hi = 0, clo = Infinity, chi = 0; const per = []; // per: [hits, chance, lowest, highest, crit lowest, crit highest, its spread] for each number of hits
     const parts = (counts || [[0, 1]]).map(([n, w]) => {
-      const r0 = n === shown && !DC.f.crit ? r : C.p < 1 ? run(false, n) : null, r1 = n === shown && DC.f.crit ? r : C.p > 0 ? run(true, n) : null;
-      const a = hitRolls(r0 || r1), b = r1 ? hitRolls(r1) : a, [l, h] = (DC.f.crit ? r1 : r0 || r1).range(); lo = Math.min(lo, l); hi = Math.max(hi, h); const row = [n, w, l, h, 0, 0]; per.push(row);
+      const r0 = n === shown && !BV.f.crit ? r : C.p < 1 ? run(false, n) : null, r1 = n === shown && BV.f.crit ? r : C.p > 0 ? run(true, n) : null;
+      const a = hitRolls(r0 || r1), b = r1 ? hitRolls(r1) : a, [l, h] = (BV.f.crit ? r1 : r0 || r1).range(); lo = Math.min(lo, l); hi = Math.max(hi, h); const row = [n, w, l, h, 0, 0]; per.push(row);
       if (r1 && r0 && C.p > 0) { const [cl, ch] = r1.range(); clo = Math.min(clo, cl); chi = Math.max(chi, ch); row[4] = cl; row[5] = ch; }
       const each = a.map((xs, i) => dMix([[1 - C.p, dUni(xs)], [C.p, dUni(b.length === a.length ? b[i] : xs)]]));
       const all = each => {
@@ -3120,7 +3194,7 @@ function calcBreak(r, vg, id, more = '', label = '') {
 // One move's row on the Battle page: the damage, its bar, and Odds and the Breakdown folded under it.
 // c: {G, vg, A, D: the library's attacker and target, field, X: the turn order's inputs, k: whose move it is ('a' or 'd'),
 // key: what its folds are remembered under, edit: with a remove button}. The helpers under calcRow read the attacker's and
-// target's own settings from DC.a and DC.d, so a row for the other direction, or for another pair, is made inside facing().
+// target's own settings from BV.a and BV.d, so a row for the other direction, or for another pair, is made inside facing().
 function battleRow(c, id) {
   const {G, vg, A, D, field, X} = c, g = vg.g;
   const dx = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
@@ -3154,14 +3228,14 @@ function battleRow(c, id) {
       ${r.H ? odds(`<div class="dlg"><span><i class="k1"></i>Damage <b>${rng(r.lo, r.hi)}</b></span>${r.chi ? `<span><i class="k2"></i>Crit <b>${rng(r.clo, r.chi)}</b></span>` : ''}<span><i class="k3"></i>Expected <b>${e1(r.exp)}</b></span></div>
       ${r.per ? `<div class="dhl">${r.per.map(([n, w, l, h, cl, ch, ex]) => `<div class="drw"><div class="drb"><u style="width:${at(l)}%"></u>${ch ? band('s', cl, ch) : ''}${band('i', l, h)}</div><em style="left:${at(ex)}%"></em></div><p><span>${n} hits <b>${rng(l, h)}</b>${ch ? ` · Crit <b>${rng(cl, ch)}</b>` : ''} · Expected <b>${e1(ex)}</b></span><i>${pct(w)}</i></p>`).join('')}</div>` : ''}
       ${tiles}${kos}${notes()}${bkd()}`, koR || r.ko, koR ? koWhy : '') : how(r.ko)}`;
-    return `<div class="dr"><div class="drh"><a href="#m${id}"><b>${esc(mv.n)}</b></a>${tb(mv.t)}${c.edit ? `<button class="rm" data-unmv="${id}" data-k="${c.k}" aria-label="Remove ${esc(mv.n)}">×</button>` : ''}</div>
+    return `<div class="dr"><div class="drh"><a class="t${mv.t}" href="#m${id}"><b>${esc(mv.n)}</b><span>${esc(tname(mv.t))}</span></a>${c.edit ? `<button class="rm" data-unmv="${id}" data-k="${c.k}" aria-label="Remove ${esc(mv.n)}">×</button>` : ''}</div>
       ${body}</div>`;
 }
-function facing(a, d, f, fn) { // run fn with DC's attacker, target and field set to these, and put DC back
-  const was = [DC.a, DC.d, DC.f]; DC.a = a; DC.d = d; DC.f = f;
-  try { return fn(); } finally { [DC.a, DC.d, DC.f] = was; }
+function facing(a, d, f, fn) { // run fn with the view's attacker, target and field set to these, and put them back
+  const was = [BV.a, BV.d, BV.f]; BV.a = a; BV.d = d; BV.f = f;
+  try { return fn(); } finally { [BV.a, BV.d, BV.f] = was; }
 }
-// The Field switches each side has, by the key it is saved under in DC.f: a is your side, d the opponent's. Both have the same set.
+// The Field switches each side has, by the key it is saved under in BV.f: a is your side, d the opponent's. Both have the same set.
 const SIDEK = {a: {rf: 'rfa', ls: 'lsa', av: 'ava', sr: 'sra', sp: 'spa', tw: 'twa', fl: 'fla', hh: 'hh', bt: 'bt', ps: 'ps', ss: 'ss', gm: 'gma', fg: 'fga', pt: 'pta', sw: 'swa', sd: 'sda', sl: 'sla', fs: 'fsa'},
   d: {rf: 'rf', ls: 'ls', av: 'av', sr: 'sr', sp: 'sp', tw: 'twd', fl: 'fld', hh: 'hhd', bt: 'btd', ps: 'psd', ss: 'ssd', gm: 'gm', fg: 'fg', pt: 'pt', sw: 'sw', sd: 'sd', sl: 'sl', fs: 'fs'}};
 // The library's field for one direction. F: the page's switches, where "a" is your side and "d" the opponent's; rev: the opponent attacking you.
@@ -3190,19 +3264,21 @@ async function showCalc() {
     if (curHash === 'calc') { view.innerHTML = head + '<div class="empty">No connection · <a href="#calc" id="retry" style="text-decoration:underline">Retry</a></div>'; $('#retry').onclick = ev => { ev.preventDefault(); showCalc(); }; }
     return;
   }
-  const atk = byId.get(DC.a.p);
-  const def = byId.get(DC.d.p); let detD = null;
+  BV = pairView(vg) || DC;
+  const ro = BV !== DC; // a pair from the Team grid: the same page, with only the battle's own things to set
+  const atk = byId.get(BV.a.p);
+  const def = byId.get(BV.d.p); let detD = null;
   if (atk) try { det = (await shard(atk.s)).p[atk.i]; } catch (e) {} // for each side's move list; without it every move is offered
   if (def) try { detD = (await shard(def.s)).p[def.i]; } catch (e) {}
-  if (PACK) for (const e of [atk, byId.get(DC.d.p)]) if (e) try { const w = (await shard(e.s)).p[e.i].w; if (w) PKW.set(e.i, w / 10); } catch (x) {} // a pack's weights, kept with each Pokémon's details
+  if (PACK) for (const e of [atk, byId.get(BV.d.p)]) if (e) try { const w = (await shard(e.s)).p[e.i].w; if (w) PKW.set(e.i, w / 10); } catch (x) {} // a pack's weights, kept with each Pokémon's details
   if (curHash !== 'calc') return;
-  if (DC.t.on) return showMatch(vg, head + tabs);
+  if (DC.t.on && !ro) return showMatch(vg, head + tabs);
   const G = CALC.Generations.get(vg.g), g = vg.g, inGame = gameSet(vg.i), ok = e => inGame ? inGame.has(e.i) : e.g <= g;
-  const A = atk ? calcMon(G, DC.a, vg) : null, D = byId.get(DC.d.p) ? calcMon(G, DC.d, vg) : null, F = DC.f;
+  const A = atk ? calcMon(G, BV.a, vg) : null, D = byId.get(BV.d.p) ? calcMon(G, BV.d, vg) : null, F = BV.f;
   const dbl = F.dbl && g >= 3, field = battleField(F, vg, false), fieldR = battleField(F, vg, true);
   // The two Speeds as the library has them after stages, paralysis, items, abilities and Tailwind, for the turn order.
   let X = {tr: F.tr && g >= 4, terrain: field.terrain}; if (A && D) try { const pr = CALC.calculate(G, A, D, new CALC.Move(G, 'Pound'), field); X.sa = pr.attacker.stats.spe; X.sd = pr.defender.stats.spe; } catch (e) {}
-  const first = X.sa === undefined ? '' : `<div class="dord">${X.sa === X.sd ? 'Speed tie' : `<b>${esc(byId.get((X.tr ? X.sa < X.sd : X.sa > X.sd) ? DC.a.p : DC.d.p).n)}</b> moves first`} <span>Speed ${X.sa} against ${X.sd}${X.tr ? ' · Trick Room' : ''}</span></div>`;
+  const first = X.sa === undefined ? '' : `<div class="dord">${X.sa === X.sd ? 'Speed tie' : `<b>${esc(byId.get((X.tr ? X.sa < X.sd : X.sa > X.sd) ? BV.a.p : BV.d.p).n)}</b> moves first`} <span>Speed ${X.sa} against ${X.sd}${X.tr ? ' · Trick Room' : ''}</span></div>`;
   const state = s => [s.on && g >= 3 ? 'Ability active' : '', s.dm && canMax(vg) ? 'Dynamax' : '', s.z && canZ(vg) ? 'Z-Moves' : '', s.fe ? 'Focus Energy' : '', s.cf ? 'Confused' : '', s.at && g >= 2 ? 'Infatuated' : '', s.af && g >= 9 ? `${s.af} fainted` : '', s.acc ? `${stage(s.acc)} Acc` : '', s.eva ? `${stage(s.eva)} Eva` : '', (STATUS.find(x => x[0] === s.st && x[0]) || [])[1], s.te && hasTera(vg) ? 'Tera ' + tname(s.te) : ''].filter(Boolean).join(' · ');
   // Each stat as it stands in battle: the stat with its stage applied, and the stage's multiplier (+1 is ×1.5, +2 is ×2 ...; -1 is ×0.67, -2 is ×0.5 ...).
   const stats = (s, mon, eff) => `<div class="dst">${[0, 1, 2, 3, 4, 5].filter(i => !(g < 2 && i === 4)).map(i => {
@@ -3211,11 +3287,11 @@ async function showCalc() {
     return `<div class="${ch ? (m > 1 ? 'up' : 'dn') : ''}"><span>${statLab(STATS, i, g)}</span><b>${i ? v : mon.curHP() < raw ? mon.curHP() + '/' + raw : raw}</b>${ch ? `<i>×${+m.toFixed(2)}</i>` : ''}</div>`;
   }).join('')}</div>`;
   const card = (k, label) => {
-    const s = DC[k], e = byId.get(s.p), mon = k === 'a' ? A : D;
+    const s = BV[k], e = byId.get(s.p), mon = k === 'a' ? A : D;
     if (!e) return `<div class="dc"><div class="dch">${label}</div><button class="tadd" data-pick="${k}" style="margin:0;width:100%">＋ Pokémon</button></div>`;
     const ab = abById.get(s.a || (pokeAbils(e, null, g)[0] || [0])[0]), it = itById.get(s.it), sp = hasSpread(vg) ? spreadOf(s) : null;
     const evs = sp ? sp.ev.map((v, i) => v ? `${v} ${STATS[i]}` : '').filter(Boolean).join(' / ') : '';
-    return `<div class="dc" data-side="${k}" role="button" tabindex="0"><div class="dch">${label}</div><div class="tm"><a href="#p${e.i}" aria-label="${esc(e.n)}">${frame(e, pokeTypes(e, null, g))}</a><div class="tmi"><b>${esc(e.n)}</b><div class="ts">${pokeTypes(e, null, g).map(tb).join('')}</div></div><span class="abn">${ab && g >= 3 ? esc(ab.n) : ''}${it ? `<br>${esc(it.n)}` : ''}</span></div>
+    return `<div class="dc" data-side="${k}" role="button" tabindex="0"><div class="dch">${label}</div><div class="tm"><a href="#p${e.i}" aria-label="${esc(e.n)}">${frame(e, pokeTypes(e, null, g))}</a><div class="tmi"><b>${esc(e.n)}</b><div class="ts">${pokeTypes(e, null, g).map(tb).join('')}</div></div>${mv4((s.mv || []).map(id => mvG(id, vg.i)).filter(Boolean))}<span class="abn">${ab && g >= 3 ? esc(ab.n) : ''}${it ? `<br>${esc(it.n)}` : ''}</span></div>
       <div class="how">${mon ? `Lv ${sp ? sp.l : s.l || S.lvl}${sp ? ` · ${esc(META.nat[sp.n][0])}${evs ? ' · ' + esc(evs) : ''}` : ''}` : `Not in the calculator for ${esc(vgName(vg.i))}`}</div>
       ${PACK && mon && ab && g >= 3 && !calcAb(g, ab) ? `<div class="how">${esc(ab.n)} · Not modelled</div>` : ''}${mon && state(s) ? `<div class="how" style="color:var(--ink)">${esc(state(s))}</div>` : ''}${mon ? stats(s, mon, EFF[k]) : ''}</div>`;
   };
@@ -3231,12 +3307,13 @@ async function showCalc() {
       EFF[k][ak] = sfx === 'ADV' ? I.calculateAttackADV(G, a, d, m, {}, false) : I['calculateAttack' + sfx](G, a, d, m, f, {}, false);
       EFF[o][dk] = sfx === 'ADV' ? I.calculateDefenseADV(G, d, m, {}, false) : I['calculateDefense' + sfx](G, a, d, m, f, {}, false);
     } } catch (e) { delete EFF[k].atk; delete EFF[k].spa; delete EFF[o].def; delete EFF[o].spd; } };
-    if (I && sfx) { side('a', 'd', A, D, field); facing(DC.d, DC.a, F, () => side('d', 'a', D, A, fieldR)); }
+    if (I && sfx) { side('a', 'd', A, D, field); facing(BV.d, BV.a, F, () => side('d', 'a', D, A, fieldR)); }
     if (X.sa !== undefined) { EFF.a.spe = X.sa; EFF.d.spe = X.sd; }
   }
-  const mvs = DC.a.mv.filter(id => mvById.has(id)), mvsD = (DC.d.mv || []).filter(id => mvById.has(id)), XR = Object.assign({}, X, {sa: X.sd, sd: X.sa});
-  const row = id => battleRow({G, vg, A, D, field, X, k: 'a', key: '', edit: true}, id);
-  const rowD = id => facing(DC.d, DC.a, F, () => battleRow({G, vg, A: D, D: A, field: fieldR, X: XR, k: 'd', key: 'd', edit: true}, id));
+  const mvs = BV.a.mv.filter(id => mvById.has(id)), mvsD = (BV.d.mv || []).filter(id => mvById.has(id)), XR = Object.assign({}, X, {sa: X.sd, sd: X.sa});
+  const row = id => battleRow({G, vg, A, D, field, X, k: 'a', key: ro ? 'p' : '', edit: !ro}, id);
+  const rowD = id => facing(BV.d, BV.a, F, () => battleRow({G, vg, A: D, D: A, field: fieldR, X: XR, k: 'd', key: ro ? 'pd' : 'd', edit: !ro}, id));
+  const none = L => ro && !L.length ? '<div class="txt mut">No moves</div>' : '';
   const tog = (k, l) => `<button class="chip ${F[k] ? 'on' : ''}" data-ft="${k}" aria-pressed="${!!F[k]}">${l}</button>`;
   const one = (k, opts) => opts.map(([v, l]) => `<button class="chip ${F[k] === v ? 'on' : ''}" data-fo="${k}" data-v="${v}" aria-pressed="${F[k] === v}">${l}</button>`).join('');
   // Field, in groups by what each thing is in the games. A group is one row saying what is set; it opens in place and
@@ -3258,11 +3335,11 @@ async function showCalc() {
         ['G-Max', [canMax(vg) ? O(K.gm, [['steelsurge', 'Steelsurge'], ['vinelash', 'Vine Lash'], ['wildfire', 'Wildfire'], ['cannonade', 'Cannonade'], ['volcalith', 'Volcalith']]) : null]],
         ['Allies', [T(K.hh, 'Helping Hand', dbl), T(K.fg, 'Friend Guard', dbl && g >= 5), T(K.bt, 'Battery', dbl && g >= 7), T(K.ps, 'Power Spot', dbl && g >= 8), T(K.ss, 'Steely Spirit', dbl && g >= 8), T(K.fl, 'Flower Gift', dbl && g >= 4)]],
         ['Other', [T(K.tw, 'Tailwind', g >= 4), T(K.pt, 'Protect', canZ(vg) || canMax(vg)), T(K.sw, 'Switching out', g >= 2), T(K.sd, 'Leech Seed'), T(K.sl, 'Salt Cure', g >= 9), T(K.fs, 'Foresight', g >= 2)]]]); }).join('');
-  view.innerHTML = `${head}${tabs}<div class="dcs">${card('a', 'Yours')}${card('d', 'Opponent')}</div>${first}
-  <h2>Yours <small>${mvs.length}/4</small><span class="hcr"><small>Crit</small><span class="seg hs" role="group" aria-label="Critical hits">${[[false, 'Odds'], [true, 'Always']].map(([v, l]) => `<button class="${!!F.crit === v ? 'on' : ''}" data-crit="${v ? 1 : ''}" aria-pressed="${!!F.crit === v}">${l}</button>`).join('')}</span></span></h2>${mvs.map(row).join('')}
-  ${atk && mvs.length < 4 ? '<button class="tadd" data-addmv="a">＋ Move</button>' : ''}${!atk ? '<div class="txt mut">Choose a Pokémon first</div>' : ''}
-  <h2>Opponent <small>${mvsD.length}/4</small></h2>${mvsD.map(rowD).join('')}
-  ${def && mvsD.length < 4 ? '<button class="tadd" data-addmv="d">＋ Move</button>' : ''}${!def ? '<div class="txt mut">Choose a Pokémon first</div>' : ''}
+  view.innerHTML = `${head}${tabs}${ro ? '<div class="ctrl" style="padding-bottom:0"><button class="fbtn" data-pback>‹ Back</button><button class="fbtn" data-preset style="margin-left:auto">Reset</button></div>' : ''}<div class="dcs">${card('a', 'Yours')}${card('d', 'Opponent')}</div>${first}
+  <h2>Yours <small>${mvs.length}/4</small><span class="hcr"><small>Crit</small><span class="seg hs" role="group" aria-label="Critical hits">${[[false, 'Odds'], [true, 'Always']].map(([v, l]) => `<button class="${!!F.crit === v ? 'on' : ''}" data-crit="${v ? 1 : ''}" aria-pressed="${!!F.crit === v}">${l}</button>`).join('')}</span></span></h2>${mvs.map(row).join('')}${none(mvs)}
+  ${!ro && atk && mvs.length < 4 ? '<button class="tadd" data-addmv="a">＋ Move</button>' : ''}${!atk ? '<div class="txt mut">Choose a Pokémon first</div>' : ''}
+  <h2>Opponent <small>${mvsD.length}/4</small></h2>${mvsD.map(rowD).join('')}${none(mvsD)}
+  ${!ro && def && mvsD.length < 4 ? '<button class="tadd" data-addmv="d">＋ Move</button>' : ''}${!def ? '<div class="txt mut">Choose a Pokémon first</div>' : ''}
   <h2>Field${fset ? ` <small>${fset} set</small>` : ''}</h2>
   ${g >= 3 ? `<div class="seg pg" style="margin-bottom:12px">${[[false, 'Singles'], [true, 'Doubles']].map(([v, l]) => `<button class="${F.dbl === v ? 'on' : ''}" data-dbl="${v ? 1 : ''}" aria-pressed="${F.dbl === v}">${l}</button>`).join('')}</div>` : ''}
   <div class="fgs">${fgroups}</div>`;
@@ -3277,7 +3354,7 @@ async function showCalc() {
       ...boss.map(({n, st, m}, i) => ({g: 'boss', i: -BOSS0 - i, x: byId.get(m.p).x, n: byId.get(m.p).n, q: [n.nm, n.pl, n.cl], s: [n.nm, st.lb, n.sp === 'Rematch' ? n.sp : n.pl, 'Lv ' + m.l, m.it && m.it[1]].filter(Boolean).join(' · ')}))];
     pickFrom(k === 'a' ? 'Yours' : 'Opponent', rows, id => {
       closeSheet(); if (!id) return;
-      DC[k] = id <= -BOSS0 ? bossSide(boss[-BOSS0 - id].m) : id < 0 ? Object.assign(side0(), JSON.parse(JSON.stringify(mem[-1 - id].m)), {mv: (mem[-1 - id].m.mv || []).slice(0, 4)}) : Object.assign(side0(), {p: id});
+      BV[k] = id <= -BOSS0 ? bossSide(boss[-BOSS0 - id].m) : id < 0 ? Object.assign(side0(), JSON.parse(JSON.stringify(mem[-1 - id].m)), {mv: (mem[-1 - id].m.mv || []).slice(0, 4)}) : Object.assign(side0(), {p: id});
       again();
     }, [['all', 'Pokémon'], ['team', 'Teams'], ...(boss.length ? [['boss', 'Bosses']] : [])]);
   };
@@ -3285,20 +3362,23 @@ async function showCalc() {
     for (const [cls, key, at] of [['fgp', 'fo', 'fg'], ['dmo', 'mo', 'mo']]) { // the field groups and each move's Odds stay as they were left
       const sm = e.target.closest(`.${cls}>summary`); if (sm) { const dt = sm.parentNode; setTimeout(() => { const set = S[key] || (S[key] = new Set()); dt.open ? set.add(dt.dataset[at]) : set.delete(dt.dataset[at]); }); return; }
     }
-    const bm = e.target.closest('[data-bmode]'); if (bm) { DC.t.on = !!bm.dataset.bmode; return again(); }
+    const toGrid = () => { DC.t.p = null; saveDC(); showCalc().then(() => { sc.scrollTop = pairY; }); };
+    const bm = e.target.closest('[data-bmode]'); if (bm) { if (ro && bm.dataset.bmode) return toGrid(); DC.t.on = !!bm.dataset.bmode; return again(); }
+    if (e.target.closest('[data-pback]')) return toGrid();
+    if (e.target.closest('[data-preset]')) { const T = DC.t; delete T.bs.a[T.p.a]; delete T.bs.d[T.p.d]; T.f = null; return again(); }
     const cr = e.target.closest('[data-crit]'); if (cr) { F.crit = !!cr.dataset.crit; return again(); }
     const sm = e.target.closest('.bk summary'); if (sm) { const dt = sm.parentNode; setTimeout(() => { S.bk = S.bk || new Set(); dt.open ? S.bk.add(dt.dataset.bk) : S.bk.delete(dt.dataset.bk); }); return; } // stays open through redraws
     if (battleRowClick(e)) return;
     if (e.target.closest('.bk')) return;
     const pk = e.target.closest('[data-pick]'); if (pk) return pickMon(pk.dataset.pick);
-    const un = e.target.closest('[data-unmv]'); if (un) { DC[un.dataset.k].mv = DC[un.dataset.k].mv.filter(x => x !== +un.dataset.unmv); return again(); }
+    const un = e.target.closest('[data-unmv]'); if (un) { BV[un.dataset.k].mv = BV[un.dataset.k].mv.filter(x => x !== +un.dataset.unmv); return again(); }
     if (e.target.closest('a[href]')) return;
     if (e.target.closest('.dc a[href]')) return; // the picture: its Pokémon's page
-    const sd = e.target.closest('[data-side]'); if (sd) return openSide(sd.dataset.side, vg, again, pickMon);
+    const sd = e.target.closest('[data-side]'); if (sd) return openSide(sd.dataset.side, vg, again, pickMon, ro);
     const am = e.target.closest('[data-addmv]'); if (am) {
-      const k = am.dataset.addmv, learn = learns[k], have = DC[k].mv || [];
+      const k = am.dataset.addmv, learn = learns[k], have = BV[k].mv || [];
       const L = movesNow().filter(m => genOK(m) && !have.includes(m.i)).sort((a, b) => learn.has(b.i) - learn.has(a.i) || a.n.localeCompare(b.n));
-      return pickFrom('Moves', L.map(m => ({i: m.i, n: m.n, s: `${learn.has(m.i) ? 'Learns · ' : ''}${tname(m.t)} · ${CAT[m.c]}${m.p ? ' · ' + m.p : ''}`})), id => { closeSheet(); if (id) { DC[k].mv = [...have.filter(x => mvById.has(x)), id].slice(0, 4); again(); } });
+      return pickFrom('Moves', L.map(m => ({i: m.i, n: m.n, s: `${learn.has(m.i) ? 'Learns · ' : ''}${tname(m.t)} · ${CAT[m.c]}${m.p ? ' · ' + m.p : ''}`})), id => { closeSheet(); if (id) { BV[k].mv = [...have.filter(x => mvById.has(x)), id].slice(0, 4); again(); } });
     }
     const dr = e.target.closest('.dr'); if (dr) { // anywhere else on a move's row: its Odds
       const dt = dr.querySelector('.dmo'); if (dt && !e.target.closest('button,summary,.rl')) { dt.open = !dt.open; const set = S.mo || (S.mo = new Set()); dt.open ? set.add(dt.dataset.mo) : set.delete(dt.dataset.mo); }
@@ -3311,16 +3391,14 @@ async function showCalc() {
   };
 }
 // The Battle page's Team view: every one of yours against every one of the opponent's. A cell is the best single hit each way,
-// as the top of its range in % of the target's full HP, with no field set and no critical hit; a tap opens the pair in a sheet to read.
+// as the top of its range in % of the target's full HP, with no field set and no critical hit; a tap opens the pair as a 1 v 1 of its own.
 function showMatch(vg, top) {
   const G = CALC.Generations.get(vg.g), g = vg.g, inGame = gameSet(vg.i), T = DC.t, field = new CALC.Field({gameType: 'Singles'}), names = calcNames(g);
   const again = () => { saveDC(); keep(showCalc); };
   if (!T.a && curTeam() && curTeam().m.length) T.a = {k: 't', id: curTeam().id};
   const load = ref => {
-    let o = null;
-    if (ref && ref.k === 't') { const tm = TM.list.find(t => t.id === ref.id); if (tm) o = {name: tm.n, sub: 'Team', L: tm.m.map(m => Object.assign(side0(), JSON.parse(JSON.stringify(m)), {mv: (m.mv || []).slice(0, 4)}))}; }
-    else if (ref) { const n = npcById.get(ref.n), st = n && n.k === 'b' && n.g === npcGame(vg.i) && n.st[ref.s]; if (st) o = {name: n.nm, sub: [n.cl, st.lb, n.sp === 'Rematch' ? n.sp : n.pl].filter(Boolean).join(' · '), L: st.m.map(bossSide)}; }
-    if (o) o.M = o.L.map(s => { const e = byId.get(s.p); return {s, e, mon: e && (inGame ? inGame.has(e.i) : e.g <= g) ? calcMon(G, s, vg) : null}; }).filter(x => x.mon);
+    const o = matchList(ref, vg);
+    if (o) o.M = o.L.map((s, li) => { const e = byId.get(s.p); return {s, li, e, mon: e && (inGame ? inGame.has(e.i) : e.g <= g) ? calcMon(G, s, vg) : null}; }).filter(x => x.mon); // li: its place in the list
     return o;
   };
   const A = load(T.a), D = load(T.d);
@@ -3368,39 +3446,23 @@ function showMatch(vg, top) {
     const bm = e.target.closest('[data-bmode]'); if (bm) { T.on = !!bm.dataset.bmode; return again(); }
     if (e.target.closest('#tswap')) { [T.a, T.d] = [T.d, T.a]; return again(); }
     const sd = e.target.closest('[data-tside]'); if (sd) return pick(sd.dataset.tside);
-    const c = e.target.closest('[data-bt]'); if (c) return pair(...c.dataset.bt.split(',').map(Number));
-  };
-  // One cell opened: both Pokémon and every move each way, drawn as on 1 v 1 with their bars, Odds and Breakdown, to read.
-  // Nothing here changes either team or the 1 v 1 view.
-  const pair = (i, j) => {
-    const a = A.M[i], d = D.M[j], c = C[i][j], F0 = {dbl: false, crit: false}, X = {tr: false, terrain: field.terrain, sa: c.sa, sd: c.sd}, XR = {tr: false, terrain: field.terrain, sa: c.sd, sd: c.sa};
-    const who = (x, label) => { const ab = abById.get(x.s.a || (pokeAbils(x.e, null, g)[0] || [0])[0]), it = itById.get(x.s.it);
-      return `<div class="bph"><a href="#p${x.e.i}" aria-label="${esc(x.e.n)}">${frame(x.e, pokeTypes(x.e, null, g))}</a><div><div class="dch">${label}</div><b>${esc(x.e.n)}</b> <span class="mut sm">${['Lv ' + x.mon.level, ab && g >= 3 ? esc(ab.n) : '', it ? esc(it.n) : ''].filter(Boolean).join(' · ')}</span></div></div>`; };
-    const rows = (x, y, X, key) => facing(x.s, y.s, F0, () => x.s.mv.filter(id => mvById.has(id)).map(id => battleRow({G, vg, A: x.mon, D: y.mon, field, X, k: key, key: 'p' + key}, id)).join('')) || '<div class="txt mut">No moves picked</div>';
-    openSheet(`<div class="fsh"><h3>${esc(a.e.n)} · ${esc(d.e.n)}</h3><button class="fsx" data-x aria-label="Close">×</button></div>
-    <div class="fsb">${c.sa === undefined ? '' : `<div class="dord">${c.sa === c.sd ? 'Speed tie' : `<b>${esc((c.sa > c.sd ? a : d).e.n)}</b> moves first`} <span>Speed ${c.sa} against ${c.sd}</span></div>`}
-    ${who(a, 'Yours')}${rows(a, d, X, 'a')}${who(d, 'Opponent')}${rows(d, a, XR, 'd')}</div>`, 'fs tall wide mid');
-    $('#sheetIn').onclick = ev => {
-      if (ev.target.closest('[data-x]') || ev.target.closest('a[href]')) return closeSheet();
-      if (battleRowClick(ev) || ev.target.closest('.bk,summary,button')) return;
-      const dt = (ev.target.closest('.dr') || document).querySelector('.dmo'); if (dt && ev.target.closest('.dr')) dt.open = !dt.open; // anywhere else on a move's row: its Odds
-    };
+    const c = e.target.closest('[data-bt]'); if (c) { const [i, j] = c.dataset.bt.split(',').map(Number); pairY = sc.scrollTop; T.p = {a: A.M[i].li, d: D.M[j].li}; saveDC(); return showCalc().then(() => { sc.scrollTop = 0; }); } // one cell opened: that pair as on 1 v 1 (pairView)
   };
 }
-// One side's sheet: ability, held item and stat spread, as on a team member.
-function openSide(k, vg, again, pickMon) {
-  const s = DC[k], e = byId.get(s.p), g = vg.g, abs = pokeAbils(e, null, g), B = baseStats(e, g), sp = hasSpread(vg) ? spreadOf(s) : null, osp = g < 3 ? oldOf(s, g) : null; // osp: Gen I and II, whose stages stay under Battle
+// One side's sheet: ability, held item and stat spread, as on a team member. ro: a pair from the Team grid, whose build is its team's: Battle only.
+function openSide(k, vg, again, pickMon, ro) {
+  const s = BV[k], e = byId.get(s.p), g = vg.g, abs = pokeAbils(e, null, g), B = baseStats(e, g), sp = hasSpread(vg) ? spreadOf(s) : null, osp = g < 3 ? oldOf(s, g) : null; // osp: Gen I and II, whose stages stay under Battle
   openSheet(`<div class="fsh"><a class="mini" href="#p${e.i}">${spr(e.x, false)}<h3>${esc(e.n)}</h3></a><button class="fsx" data-x aria-label="Close">×</button></div>
   <div class="fsb ed"><div id="ea"></div><div id="ei"></div><div id="esp"></div><div id="ebt"></div></div>
-  <div class="fsf"><button class="rs" data-chg>Change</button><button class="ap" data-x>Done</button></div>`, 'fs tall mid');
-  const el = $('#sheetIn'), cur = () => { const ids = abs.map(a => a[0]); return ids.includes(s.a) ? s.a : ids[0] || 0; };
-  const drawA = () => { $('#ea').innerHTML = abs.length ? '<div class="gg">Ability</div>' + abs.map(([a, h]) => { const x = abById.get(a), on = a === cur(); return `<button class="opt ${on ? 'on' : ''}" data-ab="${a}" aria-pressed="${on}"><b>${esc(x.n)}${h ? ' <span class="tag">Hidden</span>' : ''}${PACK && !calcAb(g, x) ? ' <span class="tag">Not modelled</span>' : ''}</b><span>${esc(x.e || x.f || '')}</span></button>`; }).join('') : ''; };
-  const drawI = () => { if (g < 2) return; const it = itById.get(s.it); $('#ei').innerHTML = `<div class="gg">Item</div><div class="wrap">${it ? xLink('chip on', '#i' + it.i, it.n, 'data-unit') : '<button class="chip" data-additem>+ Item</button>'}</div>`; };
-  $('#esp').innerHTML = sp ? '<div class="gg">Stats</div>' + spreadHtml(sp, B, e, s.bo || []) : osp ? '<div class="gg">Stats</div>' + spreadHtml(osp, B, e) : `<div class="gg">Level</div><div class="spt"><label>Level<input type="number" inputmode="numeric" min="1" max="100" data-lv value="${s.l || S.lvl}"></label></div>`;
-  if (sp || osp) spreadPaint($('#esp [data-spread]'), sp || osp, B, e);
+  <div class="fsf">${ro ? '' : '<button class="rs" data-chg>Change</button>'}<button class="ap" data-x>Done</button></div>`, 'fs tall mid');
+  const el = $('#sheetIn'), spg = ro ? null : sp, cur = () => { const ids = abs.map(a => a[0]); return ids.includes(s.a) ? s.a : ids[0] || 0; };
+  const drawA = () => { if (ro) return; $('#ea').innerHTML = abs.length ? '<div class="gg">Ability</div>' + abs.map(([a, h]) => { const x = abById.get(a), on = a === cur(); return `<button class="opt ${on ? 'on' : ''}" data-ab="${a}" aria-pressed="${on}"><b>${esc(x.n)}${h ? ' <span class="tag">Hidden</span>' : ''}${PACK && !calcAb(g, x) ? ' <span class="tag">Not modelled</span>' : ''}</b><span>${esc(x.e || x.f || '')}</span></button>`; }).join('') : ''; };
+  const drawI = () => { if (g < 2 || ro) return; const it = itById.get(s.it); $('#ei').innerHTML = `<div class="gg">Item</div><div class="wrap">${it ? xLink('chip on', '#i' + it.i, it.n, 'data-unit') : '<button class="chip" data-additem>+ Item</button>'}</div>`; };
+  $('#esp').innerHTML = ro ? '' : sp ? '<div class="gg">Stats</div>' + spreadHtml(sp, B, e, s.bo || []) : osp ? '<div class="gg">Stats</div>' + spreadHtml(osp, B, e) : `<div class="gg">Level</div><div class="spt"><label>Level<input type="number" inputmode="numeric" min="1" max="100" data-lv value="${s.l || S.lvl}"></label></div>`;
+  if (!ro && (sp || osp)) spreadPaint($('#esp [data-spread]'), sp || osp, B, e);
   const bo = () => s.bo || (s.bo = [0, 0, 0, 0, 0, 0]), sel = (k, opts, cur) => `<select data-bt="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   $('#ebt').innerHTML = `<div class="gg">Battle</div>
-    <div class="mins bo" style="grid-template-columns:repeat(${sp ? 2 : 7},minmax(0,1fr))">${(sp ? [] : [1, 2, 3, 4, 5]).map(i => `<label><span>${statLab(STATS, i, g)}</span>${sel('bo' + i, [6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map(n => [n, n ? stage(n) : '–']), (s.bo || [])[i] || 0)}</label>`).join('')}${[['acc', sp ? 'Accuracy' : 'Acc'], ['eva', sp ? 'Evasion' : 'Eva']].map(([f, l]) => `<label><span>${l}</span>${sel(f, [6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map(n => [n, n ? stage(n) : '–']), s[f] || 0)}</label>`).join('')}</div>
+    <div class="mins bo" style="grid-template-columns:repeat(${spg ? 2 : 7},minmax(0,1fr))">${(spg ? [] : [1, 2, 3, 4, 5]).map(i => `<label><span>${statLab(STATS, i, g)}</span>${sel('bo' + i, [6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map(n => [n, n ? stage(n) : '–']), (s.bo || [])[i] || 0)}</label>`).join('')}${[['acc', spg ? 'Accuracy' : 'Acc'], ['eva', spg ? 'Evasion' : 'Eva']].map(([f, l]) => `<label><span>${l}</span>${sel(f, [6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map(n => [n, n ? stage(n) : '–']), s[f] || 0)}</label>`).join('')}</div>
     <div class="wrap" style="padding:8px 16px 4px">${[['on', 'Ability active', g >= 3], ['dm', 'Dynamax', canMax(vg)], ['z', 'Z-Moves', canZ(vg)], ['fe', 'Focus Energy', true], ['cf', 'Confused', true], ['at', 'Infatuated', g >= 2]].filter(x => x[2]).map(([f, l]) => `<button class="chip ${s[f] ? 'on' : ''}" data-bf="${f}" aria-pressed="${!!s[f]}">${l}</button>`).join('')}</div>
     ${g >= 2 ? `<div class="spt eq"><label>Gender${sel('gd', [['', '–'], ['M', 'Male'], ['F', 'Female'], ['N', 'None']], s.gd || '')}</label>${g >= 9 ? `<label>Allies fainted${sel('af', [0, 1, 2, 3, 4, 5].map(n => [n, n]), s.af || 0)}</label>` : ''}${(itById.get(s.it) || {}).n === 'Metronome' ? `<label>Uses in a row${sel('mu', [0, 1, 2, 3, 4, 5].map(n => [n, n]), s.mu || 0)}</label>` : ''}</div>` : ''}
     <div class="spt eq"><label>Status${statusBtn('data-bt="st"', s.st || '')}</label>${hasTera(vg) ? `<label>Tera type${sel('te', [[0, 'None'], ...typesFor(9).map(ty => [ty, esc(tname(ty))])], s.te || 0)}</label>` : ''}
@@ -3408,6 +3470,7 @@ function openSide(k, vg, again, pickMon) {
   el.oninput = ev => {
     const bt = ev.target.dataset.bt, v = ev.target.value;
     if (bt) { if (bt === 'st' || bt === 'gd') s[bt] = v; else if (bt === 'af' || bt === 'mu') s[bt] = +v; else if (bt === 'te') s.te = +v; else if (bt === 'acc' || bt === 'eva') s[bt] = +v; else if (bt === 'hp') s.hp = Math.max(1, Math.min(100, parseInt(v, 10) || 100)); else bo()[+bt.slice(2)] = +v; saveDC(); if (curHash === 'calc') underSoon(again); return; }
+    if (ro) return;
     if ((sp || osp) && ev.target.dataset.sp) { spreadInput(sp || osp, ev.target, B, e); spreadSave(s, sp || osp); }
     else if (ev.target.dataset.lv !== undefined) s.l = Math.max(1, Math.min(100, parseInt(ev.target.value, 10) || 1));
     else return;
