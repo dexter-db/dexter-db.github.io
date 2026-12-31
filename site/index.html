@@ -3130,7 +3130,7 @@ function battleRow(c, id) {
     const koR = !r.kos || !r.left ? '' : !r.kos.length ? (r.hi ? 'KO in 9+ uses' : '') : (([a], [z, p]) => `KO in ${p > .9995 ? rng(a, z) : a + '–9+'} ${p > .9995 && z === 1 ? 'use' : 'uses'}`)(r.kos[0], r.kos[r.kos.length - 1]);
     // Beside it, what stretches that range: the chance to hit, a critical hit when only one reaches the fewest uses, and the chance to move at all.
     const koCrit = r.kos && r.kos.length && r.C && r.C.p > 0 && r.C.p < 1 && r.chi && r.hi && r.kos[0][0] < Math.ceil(r.left / r.hi);
-    const koWhy = [r.H && r.H.p < 1 ? 'Hit ' + pct(r.H.p) : '', koCrit ? 'Crit ' + pct(r.C.p) : '', r.act && r.act.p < 1 ? 'Can move ' + pct(r.act.p) : ''].filter(Boolean).join(' · ');
+    const koWhy = [r.H && r.H.p < 1 ? 'Hit ' + pct(r.H.p) : '', koCrit ? 'Crit ' + pct(r.C.p) : '', r.act && r.act.p < 1 ? 'Chance to move ' + pct(r.act.p) : ''].filter(Boolean).join(' · ');
     // The rest of a move's numbers are folded under Odds, and stay open through redraws (S.mo).
     const odds = (h, lead = '', sub = '') => h ? `<details class="dmo" data-mo="${c.key}${id}" ${S.mo && S.mo.has(c.key + id) ? 'open' : ''}><summary><b>${esc(lead)}${sub ? `<small> · ${sub}</small>` : ''}</b><span>Odds</span></summary>${h}</details>` : lead ? `<div class="dkr">${esc(lead)}</div>` : '';
     const bkd = () => (r.bk || '').replace('<details', S.bk && S.bk.has(String(id)) ? '<details open' : '<details');
