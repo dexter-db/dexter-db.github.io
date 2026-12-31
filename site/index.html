@@ -549,7 +549,7 @@ input[type=number]:not(:focus){-webkit-user-select:none;user-select:none;-webkit
 /* a move's result: the uses a KO takes, then the rest under Odds */
 .dkr{margin-top:6px;font-size:15px;font-weight:600}
 .dmo{margin-top:2px}.dmo>summary{list-style:none;display:flex;align-items:center;gap:7px;min-height:38px;font-size:15px;font-weight:600;cursor:pointer}.dmo>summary::-webkit-details-marker{display:none}
-.dmo>summary b{flex:1;font-weight:600}.dmo>summary span,.dmo>summary::after{color:var(--mut)}
+.dmo>summary b{flex:1;font-weight:600}.dmo>summary small{font-size:14px;font-weight:500;color:var(--mut)}.dmo>summary span,.dmo>summary::after{color:var(--mut)}
 .dmo>summary::after{content:'';width:7px;height:7px;margin-top:-3px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.dmo[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 .drv span{font-variant-numeric:tabular-nums}
 /* Catch: the wild Pokémon and its settings stay at the top; the balls scroll under them */
@@ -3128,8 +3128,10 @@ function battleRow(c, id) {
     // Under the damage: the uses a KO takes, from the fewest that can do it to the number that always does.
     // "3+" when no number is certain (it can miss, or it takes more than is worked out).
     const koR = !r.kos || !r.left ? '' : !r.kos.length ? (r.hi ? 'KO in 9+ uses' : '') : (([a], [z, p]) => `KO in ${p > .9995 ? rng(a, z) : a + '+'} ${p > .9995 && z === 1 ? 'use' : 'uses'}`)(r.kos[0], r.kos[r.kos.length - 1]);
+    // Beside it, what stretches that range: the chance to hit, and to move at all, when either is under 100%.
+    const koWhy = [r.H && r.H.p < 1 ? 'Hit ' + pct(r.H.p) : '', r.act && r.act.p < 1 ? 'Moves ' + pct(r.act.p) : ''].filter(Boolean).join(' · ');
     // The rest of a move's numbers are folded under Odds, and stay open through redraws (S.mo).
-    const odds = (h, lead = '') => h ? `<details class="dmo" data-mo="${c.key}${id}" ${S.mo && S.mo.has(c.key + id) ? 'open' : ''}><summary><b>${esc(lead)}</b><span>Odds</span></summary>${h}</details>` : lead ? `<div class="dkr">${esc(lead)}</div>` : '';
+    const odds = (h, lead = '', sub = '') => h ? `<details class="dmo" data-mo="${c.key}${id}" ${S.mo && S.mo.has(c.key + id) ? 'open' : ''}><summary><b>${esc(lead)}${sub ? `<small> · ${sub}</small>` : ''}</b><span>Odds</span></summary>${h}</details>` : lead ? `<div class="dkr">${esc(lead)}</div>` : '';
     const bkd = () => (r.bk || '').replace('<details', S.bk && S.bk.has(String(id)) ? '<details open' : '<details');
     const body = r.no !== undefined ? `<div class="how">${esc(r.no)}</div>${tiles}${r.H ? how(r.H.why.join(' · ')) : ''}${order}${scs}`
       : r.ohko ? `<div class="drv"><b>${r.H.p ? r.left : 0}</b>${of()}</div>${odds(`${tiles}${kos}${how(r.H.why.join(' · '))}${notes()}`, r.ko)}`
@@ -3137,7 +3139,7 @@ function battleRow(c, id) {
       <div class="drw"><div class="drb">${r.hi ? `<u style="width:${at(r.lo)}%"></u>${r.chi ? band('s', r.clo, r.chi) : ''}${band('i', r.lo, r.hi)}` : ''}</div>${r.H ? `<em style="left:${at(r.exp)}%"></em>` : ''}</div>
       ${r.H ? odds(`<div class="dlg"><span><i class="k1"></i>Damage <b>${rng(r.lo, r.hi)}</b></span>${r.chi ? `<span><i class="k2"></i>Crit <b>${rng(r.clo, r.chi)}</b></span>` : ''}<span><i class="k3"></i>Expected <b>${e1(r.exp)}</b></span></div>
       ${r.per ? `<div class="dhl">${r.per.map(([n, w, l, h, cl, ch, ex]) => `<div class="drw"><div class="drb"><u style="width:${at(l)}%"></u>${ch ? band('s', cl, ch) : ''}${band('i', l, h)}</div><em style="left:${at(ex)}%"></em></div><p><span>${n} hits <b>${rng(l, h)}</b>${ch ? ` · Crit <b>${rng(cl, ch)}</b>` : ''} · Expected <b>${e1(ex)}</b></span><i>${pct(w)}</i></p>`).join('')}</div>` : ''}
-      ${tiles}${kos}${notes()}${bkd()}`, koR || r.ko) : how(r.ko)}`;
+      ${tiles}${kos}${notes()}${bkd()}`, koR || r.ko, koR ? koWhy : '') : how(r.ko)}`;
     return `<div class="dr"><div class="drh"><a href="#m${id}"><b>${esc(mv.n)}</b></a>${tb(mv.t)}${c.edit ? `<button class="rm" data-unmv="${id}" data-k="${c.k}" aria-label="Remove ${esc(mv.n)}">×</button>` : ''}</div>
       ${body}</div>`;
 }
