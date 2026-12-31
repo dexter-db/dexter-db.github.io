@@ -135,6 +135,8 @@ docs/
   (`lastCheck`) is the latest of Update, that look and the page fetch a copy that isn't downloaded makes on opening.
 - **Packs** (`PACK_ID`, `packAdd`, `getJSON`) are other games' data sets, ROM hacks, added from a file or a link and kept in
   IndexedDB. With one in use it stands in for all of `data/`, and saved state goes under its own keys. See [PACKS.md](PACKS.md).
+- **Back closes a sheet.** `openSheet` adds a step of history and `closeSheet` takes it back, so the phone's Back
+  closes whatever sheet is open before it leaves the page (`SHEET_H`, the `popstate` listener beside them).
 - **Theme** (`THEMES`, `setTheme`) is the device's, light or dark, kept as `pdex.theme` and set as `data-theme` on the root.
 - **Breakdown parts.** Which part of the formula an ability, item or field effect acts on is read off the library's own
   steps, not kept in a list. `loadCalc` reads `vendor/calc.min.js` as text and runs it with its inner object handed out
@@ -221,7 +223,8 @@ docs/
   its range in % of the target's HP, worked out by the library with no field and no critical hit, on the move's type
   colour, with a band on its outer edge when the type chart is not neutral (green where that favours you: your hit
   super effective or theirs resisted; red for the reverse), a dot when yours moves first, and an outline on the best answer to each
-  of theirs (most dealt less most taken). A tap on a cell opens that pair in a wide sheet to read (`pair`): both Pokémon, who moves first and every move
+  of theirs (most dealt less most taken). The picker for either side has a star on every team and a Favorites tab of the starred ones
+  (`pdex.bfav`; `pickFrom`'s `fav`). A tap on a cell opens that pair in a wide sheet to read (`pair`): both Pokémon, who moves first and every move
   each way as the same rows 1 v 1 draws, with bars, Odds and Breakdown, on a plain field. It changes nothing. A boss's page has a Team battle
   button that opens the view against its team.
   PokéAPI only says which moves are tutored and which Pokémon are gifts or

@@ -388,6 +388,7 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .opt{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 16px;cursor:pointer}
 .opt b{display:block;font-weight:600;font-size:16px}.opt span{display:block;font-size:14px;line-height:1.3;color:var(--mut)}.opt .tag{display:inline}
 .opt.on{background:var(--hi)}
+.optf{display:flex;border-bottom:1px solid var(--line)}.optf .opt{flex:1;min-width:0;border-bottom:0}.ofv{flex:none;width:56px;border:0;background:none;font-size:24px;line-height:1;color:var(--line);cursor:pointer}.ofv.on{color:var(--red)}
 .opt.wx{display:flex;align-items:center;gap:8px;padding:4px 16px 4px 8px}.opt.wx .spr{width:52px;height:52px;flex:none}
 .ed .mv .ef{-webkit-line-clamp:unset}
 .ed .wrap .mvc{height:32px}
@@ -852,8 +853,19 @@ function openGames(pick, cur) {
   }
   openSheet(h);
 }
-function openSheet(h, cls) { const el = $('#sheetIn'); $('#sheet').classList.toggle('mid', / mid$/.test(cls || '')); el.className = 'in' + (cls ? ' ' + cls : ''); el.onclick = el.oninput = null; el.innerHTML = h; el.scrollTop = 0; $('#sheet').hidden = false; }
-function closeSheet() { $('#sheet').hidden = true; const el = $('#sheetIn'); el.onclick = el.oninput = null; el.innerHTML = ''; }
+function openSheet(h, cls) { const el = $('#sheetIn'); $('#sheet').classList.toggle('mid', / mid$/.test(cls || '')); el.className = 'in' + (cls ? ' ' + cls : ''); el.onclick = el.oninput = null; el.innerHTML = h; el.scrollTop = 0; $('#sheet').hidden = false;
+  if (!SHEET_H) try { history.pushState({sheet: 1}, ''); } catch (e) {}
+  SHEET_H = 1; }
+function hideSheet() { $('#sheet').hidden = true; const el = $('#sheetIn'); el.onclick = el.oninput = null; el.innerHTML = ''; }
+// An open sheet is one step of history, so the phone's Back closes it before it leaves the page. SHEET_H: 0 no step, 1 the step is the
+// sheet's, 2 the sheet has just closed and the step is about to be taken back, unless another sheet opens first and takes it over.
+let SHEET_H = 0;
+function closeSheet() {
+  hideSheet(); if (SHEET_H !== 1) return;
+  SHEET_H = 2;
+  setTimeout(() => { if (SHEET_H !== 2) return; SHEET_H = 0; if (history.state && history.state.sheet) history.back(); }); // not when a link in the sheet has already moved on from the step
+}
+addEventListener('popstate', () => { if (SHEET_H) { SHEET_H = 0; hideSheet(); } });
 $('#gameBtn').addEventListener('click', openGames);
 /* ---------- menu (the blue lens): update, offline copy, install, about ---------- */
 const MI = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -1310,21 +1322,25 @@ function listPokemon(noLoad) {
   };
 }
 // A searchable list that takes the filter sheet's place. done(id) on a choice, done(null) on ×.
-function pickFrom(title, rows, done, tabs) { // rows: [{i, n, s: second line, x: sprite (optional), g: tab key, q: more words to search by (optional)}], in the order to show; tabs: [[key, label], ...]
-  let tab = tabs ? tabs[0][0] : '';
+// fav: {has(key), toggle(key)} gives each row with a key (f) a star, and a Favorites tab ahead of the others holding the starred rows; it opens there when there are any.
+function pickFrom(title, rows, done, tabs, fav) { // rows: [{i, n, s: second line, x: sprite (optional), g: tab key, q: more words to search by (optional), f: favorite key (optional)}], in the order to show; tabs: [[key, label], ...]
+  if (fav) tabs = [['fav', 'Favorites'], ...(tabs || [])];
+  let tab = tabs ? tabs[fav && !rows.some(r => r.f && fav.has(r.f)) ? 1 : 0][0] : '';
   openSheet(`<div class="fsh"><h3>${title}</h3><button class="fsx" data-x aria-label="Back">×</button></div>
   <div class="pk">${tabs ? '<div class="seg" id="ptab" style="margin:0 0 8px"></div>' : ''}<input class="tin" id="pq" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-label="Search"></div><div class="fsb" id="pl"></div>`, 'fs tall');
   const q = $('#pq');
   const draw = () => {
     const nq = norm(q.value);
     if (tabs) $('#ptab').innerHTML = tabs.map(([k, l]) => `<button class="${k === tab ? 'on' : ''}" data-ptab="${k}" aria-pressed="${k === tab}">${l}</button>`).join('');
-    $('#pl').innerHTML = rows.filter(r => !tabs || r.g === tab).map(r => [nq ? Math.min(...[r.n, ...(r.q || [])].map(t => rank(t, nq)).map(k => k < 0 ? 9 : k)) : 0, r]).map(x => [x[0] === 9 ? -1 : x[0], x[1]]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0]).slice(0, 120)
-      .map(([, r]) => `<button class="opt ${r.x !== undefined ? 'wx' : ''}" data-pick="${r.i}">${r.x !== undefined ? spr(r.x, false) : ''}<div><b>${esc(r.n)}</b><span>${esc(r.s)}</span></div></button>`).join('') || '<div class="empty">None</div>';
+    $('#pl').innerHTML = rows.filter(r => !tabs || (tab === 'fav' ? r.f && fav.has(r.f) : r.g === tab)).map(r => [nq ? Math.min(...[r.n, ...(r.q || [])].map(t => rank(t, nq)).map(k => k < 0 ? 9 : k)) : 0, r]).map(x => [x[0] === 9 ? -1 : x[0], x[1]]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0]).slice(0, 120)
+      .map(([, r]) => { const b = `<button class="opt ${r.x !== undefined ? 'wx' : ''}" data-pick="${r.i}">${r.x !== undefined ? spr(r.x, false) : ''}<div><b>${esc(r.n)}</b><span>${esc(r.s)}</span></div></button>`, on = fav && r.f && fav.has(r.f);
+        return fav && r.f ? `<div class="optf">${b}<button class="ofv ${on ? 'on' : ''}" data-fav="${esc(r.f)}" aria-pressed="${!!on}" aria-label="Favorite ${esc(r.n)}">${on ? '★' : '☆'}</button></div>` : b; }).join('') || `<div class="empty">${tab === 'fav' && !nq ? 'None · tap ☆ on a team' : 'None'}</div>`;
   };
   q.oninput = draw;
   $('#sheetIn').onclick = e => {
     if (e.target.closest('[data-x]')) return done(null);
     const tb2 = e.target.closest('[data-ptab]'); if (tb2) { tab = tb2.dataset.ptab; return draw(); }
+    const fv = e.target.closest('[data-fav]'); if (fv) { const y = $('#pl').scrollTop; fav.toggle(fv.dataset.fav); draw(); $('#pl').scrollTop = y; return; }
     const r = e.target.closest('[data-pick]'); if (r) done(+r.dataset.pick);
   };
   draw();
@@ -3260,10 +3276,12 @@ function showMatch(vg, top) {
   view.innerHTML = `${top}<div class="dcs">${card('a', 'Yours', A)}<button class="fbtn dir dsw" id="tswap" aria-label="Swap yours and the opponent’s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>${card('d', 'Opponent', D)}</div>${grid}`;
   const pick = k => { // a saved team or a boss's team, for either side
     const bs = npcsIn(vg.i, 'b').flatMap(n => n.st.map((st, s) => ({n, st, s}))), tms = TM.list.filter(t => t.m.length);
-    const rows = [...tms.map((t, i) => ({g: 'team', i: i + 1, n: t.n, s: pkNames(t.m.map(m => m.p)).join(', ')})),
-      ...bs.map((b, i) => ({g: 'boss', i: -1 - i, n: b.n.nm, q: [b.n.pl, b.n.cl, b.st.lb], s: [b.n.cl, b.st.lb, b.n.sp === 'Rematch' ? b.n.sp : b.n.pl, 'Lv ' + bossAce(b.st)].filter(Boolean).join(' · ')}))];
+    const FV = (v => Array.isArray(v) ? v : [])(store.get('bfav', [])); // starred teams, as 't:<team id>' or 'b:<NPC id>:<set>'
+    const fav = {has: k => FV.includes(k), toggle: k => { const i = FV.indexOf(k); i < 0 ? FV.push(k) : FV.splice(i, 1); store.set('bfav', FV); }};
+    const rows = [...tms.map((t, i) => ({g: 'team', i: i + 1, f: 't:' + t.id, n: t.n, s: pkNames(t.m.map(m => m.p)).join(', ')})),
+      ...bs.map((b, i) => ({g: 'boss', i: -1 - i, f: `b:${b.n.i}:${b.s}`, n: b.n.nm, q: [b.n.pl, b.n.cl, b.st.lb], s: [b.n.cl, b.st.lb, b.n.sp === 'Rematch' ? b.n.sp : b.n.pl, 'Lv ' + bossAce(b.st)].filter(Boolean).join(' · ')}))];
     const tb2 = [['team', 'Teams'], ...(bs.length ? [['boss', 'Bosses']] : [])];
-    pickFrom(k === 'a' ? 'Yours' : 'Opponent', rows, id => { closeSheet(); if (!id) return; T[k] = id > 0 ? {k: 't', id: tms[id - 1].id} : {k: 'b', n: bs[-1 - id].n.i, s: bs[-1 - id].s}; again(); }, k === 'd' ? tb2.reverse() : tb2);
+    pickFrom(k === 'a' ? 'Yours' : 'Opponent', rows, id => { closeSheet(); if (!id) return; T[k] = id > 0 ? {k: 't', id: tms[id - 1].id} : {k: 'b', n: bs[-1 - id].n.i, s: bs[-1 - id].s}; again(); }, k === 'd' ? tb2.reverse() : tb2, fav);
   };
   view.onclick = e => {
     const bm = e.target.closest('[data-bmode]'); if (bm) { T.on = !!bm.dataset.bmode; return again(); }
@@ -3917,6 +3935,9 @@ Promise.all([...['index', 'meta', 'moves', 'chains'].map(n => getJSON(`data/${n}
   view.innerHTML = '<div class="empty">No connection · <a href="" style="text-decoration:underline">Reload</a></div>';
 });
 if (swOK) navigator.serviceWorker.register('sw.js').catch(() => {});
+// How long a finger rests before a hold starts (the status button, a number to slide). Short: a hold let go without moving is still a tap,
+// so it only has to outlast the start of a scroll, which moves the finger away sooner than this.
+const HOLD_MS = 120;
 /* ---------- status: one button; tap it for the choices, or hold it and slide to one ---------- */
 // The choices open around the finger (around the button, for a tap): None in the middle, under the finger, with
 // three statuses above it and three below. Held, letting go without moving clears the status, and a short move up
@@ -3953,7 +3974,7 @@ if (swOK) navigator.serviceWorker.register('sw.js').catch(() => {});
     const b = e.touches.length === 1 && e.target.closest && e.target.closest('[data-stb]');
     clearTimeout(timer); timer = 0; cand = null; if (!b || document.documentElement.classList.contains('scrubopen')) return;
     cand = b; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
-    timer = setTimeout(() => { timer = 0; if (!cand || !cand.isConnected) return; open(cand, sx, sy, ''); mark(zone(sx, sy)); drag = true; if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {} }, 280);
+    timer = setTimeout(() => { timer = 0; if (!cand || !cand.isConnected) return; open(cand, sx, sy, ''); mark(zone(sx, sy)); drag = true; if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {} }, HOLD_MS);
   }, {passive: true, capture: true});
   document.addEventListener('touchmove', e => {
     const cx = e.touches[0].clientX, cy = e.touches[0].clientY;
@@ -4058,7 +4079,7 @@ if (swOK) navigator.serviceWorker.register('sw.js').catch(() => {});
   const idle = () => { clearTimeout(timer); timer = 0; cand = null; };
   const down = (t, cx, cy) => { // a touch on a field: wait to see if it is a hold
     if (on) stop(); idle(); if (!t) return;
-    cand = t; x0 = x = cx; y0 = cy; timer = setTimeout(() => { timer = 0; const c = cand; cand = null; begin(c, false); }, 280);
+    cand = t; x0 = x = cx; y0 = cy; timer = setTimeout(() => { timer = 0; const c = cand; cand = null; begin(c, false); }, HOLD_MS);
   };
   const drag = (cx, cy) => {
     if (on) { if (Math.abs(cx - x0) > 8 || Math.abs(cy - y0) > 8) moved = true; move(cx, cy); return true; }
