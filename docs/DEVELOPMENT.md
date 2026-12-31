@@ -202,9 +202,23 @@ docs/
   are listed in `NOCATCH`.
 - **NPCs** (`#npcs`, `listNpcs`, `showNpc`) come from `scripts/npcs/<game>.json`,
   one file per game, written from the games: move tutors, in-game trades, gift
-  Pokémon, shops, NPCs who give items, and items found at a place (kind
+  Pokémon, shops, NPCs who give items, items found at a place (kind
   `found`: these have a page but are not listed among the NPCs), each with
-  its place, conditions and what it deals in.
+  its place, conditions and what it deals in, and boss battles (kind `boss`:
+  Gym Leaders, rivals, the League) with their teams. A boss's page shows one
+  team at a time (`S.bs`), and each of its Pokémon can be sent to the damage
+  calculator as attacker or defender (`bossSide`); the calculator's Pokémon
+  picker has a Bosses tab over the same teams (`bossSets`), searched by
+  Pokémon, trainer, place or class. Only Black 2 / White 2 has bosses so far.
+- **Battle** (`#calc`, `showCalc`) is the damage calculator, in two views switched at the top (`DC.t.on`). **1 v 1** is
+  one attacker and one defender with every number. **Team** (`showMatch`) sets a team of yours against another team
+  or a boss's (`DC.t.a` / `DC.t.d`: `{k: 't', id}` or `{k: 'b', n, s}`): a grid with yours down the side and theirs
+  across, each cell cut from top left to bottom right, yours in the half beside your Pokémon and the opponent's in the half under theirs: the best single hit as the top of
+  its range in % of the target's HP, worked out by the library with no field and no critical hit, on the move's type
+  colour, with a band on its outer edge when the type chart is not neutral (green where that favours you: your hit
+  super effective or theirs resisted; red for the reverse), a dot when yours moves first, and an outline on the best answer to each
+  of theirs (most dealt less most taken). A tap on a cell opens that pair in 1 v 1. A boss's page has a Team battle
+  button that opens the view against its team.
   PokéAPI only says which moves are tutored and which Pokémon are gifts or
   trades in a game, and has no shops; the build checks the file against what
   it does have (an `NPCS` line in its output names anything on one side

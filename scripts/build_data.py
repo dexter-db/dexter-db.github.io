@@ -846,7 +846,7 @@ for r in rows('pokemon_egg_groups'):
     breed_s[int(r['species_id'])].append(int(r['egg_group_id']))
 dump('breed', {'g': egg_names, 's': {sid: [sorted(breed_s[sid]), int(species[sid]['gender_rate'])] for sid in sorted(breed_s) if sid in species}})
 dump('items', items_file)
-# ---------- NPCs: move tutors, in-game trades, gift Pokémon, shops ----------
+# ---------- NPCs: move tutors, in-game trades, gift Pokémon, shops, boss battles ----------
 # PokéAPI knows which moves are tutored in a game and which Pokémon are gifts or trades, but not who is behind
 # them, and has no shops at all. That part is written in scripts/npcs/<game>.json (scripts/npcs/README.md has the format) and checked here against what PokéAPI does have for the game.
 # npcs.json: [{i: game * 1000 + id, g: game, k: kind (t tutor, x trade, g gift, s shop), pl: place, sp: spot,
@@ -854,9 +854,13 @@ dump('items', items_file)
 #   tutor: pay: [item, name] (or pays: [[item, name], ...] and a cost per item), who, m: [[move, cost], ...]
 #   trade / gift: p: [Pokémon], lv, w: [Pokémon wanted] or wt: wanted, in words, nick, it: held item, egg: 1, $: price
 #   shop: cur: currency when not money, it: [[item, price, note], ...]
-#   i (an NPC who gives items) / f (items found at a place): it: [[item, 0, note], ...]}]
+#   i (an NPC who gives items) / f (items found at a place): it: [[item, 0, note], ...]
+#   b (a boss battle): cl: trainer class, by: what its teams differ by, st: [{lb: label, bt: battle style when not single,
+#     bag: [[item, name, count], ...], m: [{p, l, a: ability, it: [item, name], gd: gender, iv: every IV, mv: [moves]}, ...]}]
+#     (a team's Pokémon are shaped like a damage calculator side, apart from it and iv)}]
 vg_by_ident = {r['identifier']: int(r['id']) for r in rows('version_groups')}
 ver_by_ident = {v['identifier']: int(v['id']) for v in versions}
+abil_by_ident = {r['identifier']: int(r['id']) for r in rows('abilities')}
 move_by_ident = {r['identifier']: int(r['id']) for r in rows('moves')}
 pk_by_ident = {r['identifier']: int(r['id']) for r in pokemon}
 item_by_ident = {v: k for k, v in item_ident.items()}
@@ -891,10 +895,10 @@ for ident, lst in npcs_src.items():
     for t in lst:
         assert t['id'] not in ids and 0 < t['id'] < 1000, (ident, t['id'])
         ids.add(t['id'])
-        kind = {'tutor': 't', 'trade': 'x', 'gift': 'g', 'shop': 's', 'item': 'i', 'found': 'f'}[t['kind']]
+        kind = {'tutor': 't', 'trade': 'x', 'gift': 'g', 'shop': 's', 'item': 'i', 'found': 'f', 'boss': 'b'}[t['kind']]
         o = {'i': vg * 1000 + t['id'], 'g': vg, 'k': kind, 'pl': t['place']}
         for a, b in (('spot', 'sp'), ('name', 'nm'), ('who', 'who'), ('need', 'need'), ('note', 'note'), ('level', 'lv'),
-                     ('nick', 'nick'), ('wants_text', 'wt'), ('price', '$'), ('currency', 'cur')):
+                     ('nick', 'nick'), ('wants_text', 'wt'), ('price', '$'), ('currency', 'cur'), ('class', 'cl'), ('by', 'by')):
             if t.get(a):
                 o[b] = t[a]
         if t.get('ver'):
@@ -907,7 +911,30 @@ for ident, lst in npcs_src.items():
             o['pay'] = npc_item(t['pay'])
         if t.get('item'):
             o['it'] = npc_item(t['item'])
-        if kind == 't':
+        if kind == 'b':
+            o['st'] = []
+            for st in t['sets']:
+                assert 1 <= len(st['party']) <= 6, (ident, t['id'])
+                so = {'lb': st.get('label', '')}
+                if st.get('battle'):
+                    so['bt'] = st['battle']
+                if st.get('bag'):
+                    so['bag'] = [[*npc_item(i), n] for i, n in st['bag'].items()]
+                so['m'] = []
+                for m in st['party']:
+                    assert 1 <= m['level'] <= 100 and 1 <= len(m['moves']) <= 4 and 0 <= m['iv'] <= 31, (ident, t['id'], m)
+                    mo = {'p': pk_by_ident[m['pokemon']], 'l': m['level']}
+                    if m.get('ability'):
+                        mo['a'] = abil_by_ident[m['ability']]
+                    if m.get('item'):
+                        mo['it'] = npc_item(m['item'])
+                    if m.get('gender'):
+                        mo['gd'] = m['gender']
+                    mo['iv'] = m['iv']
+                    mo['mv'] = [move_by_ident[x] for x in m['moves']]
+                    so['m'].append(mo)
+                o['st'].append(so)
+        elif kind == 't':
             o['m'] = [[move_by_ident[m], c] for m, c in t['moves'].items()]
             moves.update(m for m, _ in o['m'])
         elif kind in 'sif':

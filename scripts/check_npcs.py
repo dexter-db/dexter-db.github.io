@@ -4,7 +4,7 @@
     python3 scripts/check_npcs.py --pokeapi .sources/pokeapi [game ...]     check (every game when none is named)
     python3 scripts/check_npcs.py --pokeapi .sources/pokeapi --info game   what PokéAPI has for the game
 
-The checks are the build's: identifiers exist, ids are unique, tutor moves and gift / trade Pokémon match
+The checks are the build's: identifiers exist, ids are unique, boss teams are whole, tutor moves and gift / trade Pokémon match
 PokéAPI's for the game, and every TM and HM of the game has a shop, giver or place.
 """
 import argparse, collections, csv, glob, json, os, sys
@@ -23,7 +23,7 @@ def rows(name):
 
 
 ident = lambda name: {r['identifier']: int(r['id']) for r in rows(name)}
-vgs, items, moves, pokemon = ident('version_groups'), ident('items'), ident('moves'), ident('pokemon')
+vgs, items, moves, pokemon, abilities = ident('version_groups'), ident('items'), ident('moves'), ident('pokemon'), ident('abilities')
 versions = {r['identifier']: (int(r['id']), int(r['version_group_id'])) for r in rows('versions')}
 name_of = lambda d: {v: k for k, v in d.items()}
 item_n, move_n, pk_n = name_of(items), name_of(moves), name_of(pokemon)
@@ -68,7 +68,7 @@ for g in games:
             say('bad or repeated id', i)
         ids.add(i)
         kinds[t.get('kind')] += 1
-        if t.get('kind') not in ('tutor', 'trade', 'gift', 'shop', 'item', 'found'):
+        if t.get('kind') not in ('tutor', 'trade', 'gift', 'shop', 'item', 'found', 'boss'):
             say(i, 'unknown kind', t.get('kind')); continue
         if not t.get('place'):
             say(i, 'no place')
@@ -78,7 +78,25 @@ for g in games:
         for it in [x for key in ('pay', 'item') for x in (t.get(key) if isinstance(t.get(key), list) else [t.get(key)]) if x]:
             if it not in items:
                 say(i, 'unknown item', it)
-        if t['kind'] == 'tutor':
+        if t['kind'] == 'boss':
+            if not t.get('name') or not t.get('sets'):
+                say(i, 'boss with no name or no sets')
+            for st in t.get('sets', []):
+                if not 1 <= len(st.get('party', [])) <= 6:
+                    say(i, 'a team of', len(st.get('party', [])))
+                for it in st.get('bag', {}):
+                    if it not in items:
+                        say(i, 'unknown item', it)
+                for m in st.get('party', []):
+                    for key, known in (('pokemon', pokemon), ('ability', abilities), ('item', items)):
+                        if m.get(key, '' if key == 'pokemon' else None) is not None and m.get(key) not in known:
+                            say(i, 'unknown', key, m.get(key))
+                    for x in m.get('moves', []):
+                        if x not in moves:
+                            say(i, 'unknown move', x)
+                    if not 1 <= len(m.get('moves', [])) <= 4 or not 1 <= m.get('level', 0) <= 100 or not 0 <= m.get('iv', -1) <= 31:
+                        say(i, 'moves, level or iv out of range:', m.get('pokemon'))
+        elif t['kind'] == 'tutor':
             for m in t.get('moves', {}):
                 if m not in moves:
                     say(i, 'unknown move', m)

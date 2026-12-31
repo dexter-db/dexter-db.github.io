@@ -500,6 +500,28 @@ input[type=number]:not(:focus){-webkit-user-select:none;user-select:none;-webkit
 .ngh{display:flex;justify-content:space-between;padding:16px 14px 5px;border-bottom:1px solid var(--line);font:700 15px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--red)}.ngh span{color:var(--mut)}
 .nr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);min-height:62px;content-visibility:auto;contain-intrinsic-size:auto 62px}.nr:active{background:var(--card)}
 .nh{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;font-weight:600;font-size:18px;line-height:1.2}.nh .spr{width:40px;height:40px;margin:-6px -8px -6px -6px}.nh .tag{margin:0}
+/* Battle page, Team: yours down the side, the opponent's across. A cell is cut from its top-left corner to its bottom-right, so each half has a
+   whole edge towards its own Pokémon: the bottom-left half, beside yours, is your best hit; the top-right, under theirs, is theirs. Each half takes its move's type colour, and a band along its outer edge when the type chart is not neutral: green where
+   that favours you (your hit is super effective, theirs is resisted), red where it does not. */
+.bt{display:grid;grid-template-columns:44px repeat(var(--n),minmax(0,1fr));gap:4px;padding:12px 14px 0;align-items:center}
+.bt .bth{display:block;text-align:center;font:600 13px/1.1 'Barlow Condensed',sans-serif;color:var(--mut)}.bt .spr{width:100%;height:auto;aspect-ratio:1;max-width:44px;margin:auto}
+.btc{position:relative;height:52px;padding:0;border:0;background:none;cursor:pointer;border-radius:3px;overflow:hidden}
+.btc span{position:absolute;inset:0;display:flex;padding:3px 5px;font:700 16px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;background:var(--card);color:var(--ink)}
+.btc .me{clip-path:polygon(0 2px,calc(100% - 2px) 100%,0 100%);align-items:flex-end;justify-content:flex-start}
+.btc .op{clip-path:polygon(2px 0,100% 0,100% calc(100% - 2px));align-items:flex-start;justify-content:flex-end}
+.btc .e2,.btc .e1,.btc .e0{background:var(--tc);color:var(--tx,#fff)}
+.btc .me{padding-left:10px}.btc .op{padding-top:10px}
+.btc .e2::before,.btc .e0::before{content:'';position:absolute;background:var(--k);box-shadow:0 0 0 1.5px var(--bg)}
+.btc .me::before{left:0;top:0;bottom:0;width:6px}.btc .op::before{left:0;right:0;top:0;height:6px}
+.btc .me.e2,.btc .op.e0,.bkey .g{--k:#16a34a}.btc .me.e0,.btc .op.e2,.bkey .r{--k:#dc2626}.bkey i{background:var(--k)}
+.btc .me i{width:5px;height:5px;border-radius:50%;background:currentColor;margin:0 0 9px 3px}
+.btc.best{box-shadow:0 0 0 2px var(--ink)}
+.bkey i{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:4px}.bkey span{margin-right:12px;white-space:nowrap}
+.btn2{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.btn2 b{font-size:17px;font-weight:600}
+.bm{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 8px;padding:10px 14px 12px 8px;border-bottom:1px solid var(--line)}
+.bmh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.bmh b{font-size:17px;font-weight:600}.bmh .npc{margin-left:auto}
+.bmm{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0 8px}.bmm a{display:flex;align-items:center;gap:6px;min-height:30px;font-weight:600;font-size:15px;min-width:0}.bmm a span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bmb{display:flex;gap:8px}.bmb .chip{height:34px}
 .npc{text-align:right;font:700 19px/1.1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.npc small{display:block;font:600 13px/1.3 Barlow,system-ui,sans-serif;color:var(--mut)}
 /* Field groups on the Damage page: a row each, saying what is set */
 .fgs{border-top:1px solid var(--line)}.fgp{border-bottom:1px solid var(--line)}.fgp[open]{background:var(--card)}
@@ -559,7 +581,7 @@ input[type=number]:not(:focus){-webkit-user-select:none;user-select:none;-webkit
   <button class="find" id="findBtn" aria-label="Search"><i class="lens"></i><span>Search</span></button>
   <div class="grp" data-n="Tools"><button aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg><span>Tools</span></button><div class="gup" role="menu" hidden>
     <a href="#types" data-t="types"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Types</a>
-    <a href="#calc" data-t="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>Damage</a>
+    <a href="#calc" data-t="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>Battle</a>
     <a href="#catch" data-t="catch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="7"/><path d="M5 14h4.5M14.5 14H19"/><circle cx="12" cy="14" r="2.5"/><path d="M12 2v2M5.5 4 7 5.5M18.5 4 17 5.5"/></svg>Catch</a>
     <a href="#compare" data-t="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7.5 20h9M5 7h14M5 7l-2.6 6.2a2.6 2.6 0 0 0 5.2 0zM19 7l-2.6 6.2a2.6 2.6 0 0 0 5.2 0z"/></svg>Compare</a>
   </div></div>
@@ -1286,7 +1308,7 @@ function listPokemon(noLoad) {
   };
 }
 // A searchable list that takes the filter sheet's place. done(id) on a choice, done(null) on ×.
-function pickFrom(title, rows, done, tabs) { // rows: [{i, n, s: second line, x: sprite (optional), g: tab key}], in the order to show; tabs: [[key, label], ...]
+function pickFrom(title, rows, done, tabs) { // rows: [{i, n, s: second line, x: sprite (optional), g: tab key, q: more words to search by (optional)}], in the order to show; tabs: [[key, label], ...]
   let tab = tabs ? tabs[0][0] : '';
   openSheet(`<div class="fsh"><h3>${title}</h3><button class="fsx" data-x aria-label="Back">×</button></div>
   <div class="pk">${tabs ? '<div class="seg" id="ptab" style="margin:0 0 8px"></div>' : ''}<input class="tin" id="pq" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-label="Search"></div><div class="fsb" id="pl"></div>`, 'fs tall');
@@ -1294,7 +1316,7 @@ function pickFrom(title, rows, done, tabs) { // rows: [{i, n, s: second line, x:
   const draw = () => {
     const nq = norm(q.value);
     if (tabs) $('#ptab').innerHTML = tabs.map(([k, l]) => `<button class="${k === tab ? 'on' : ''}" data-ptab="${k}" aria-pressed="${k === tab}">${l}</button>`).join('');
-    $('#pl').innerHTML = rows.filter(r => !tabs || r.g === tab).map(r => [nq ? rank(r.n, nq) : 0, r]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0]).slice(0, 120)
+    $('#pl').innerHTML = rows.filter(r => !tabs || r.g === tab).map(r => [nq ? Math.min(...[r.n, ...(r.q || [])].map(t => rank(t, nq)).map(k => k < 0 ? 9 : k)) : 0, r]).map(x => [x[0] === 9 ? -1 : x[0], x[1]]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0]).slice(0, 120)
       .map(([, r]) => `<button class="opt ${r.x !== undefined ? 'wx' : ''}" data-pick="${r.i}">${r.x !== undefined ? spr(r.x, false) : ''}<div><b>${esc(r.n)}</b><span>${esc(r.s)}</span></div></button>`).join('') || '<div class="empty">None</div>';
   };
   q.oninput = draw;
@@ -1933,9 +1955,13 @@ function showAbility(id) {
 
 /* ---------- NPCs: move tutors, in-game trades, gift Pokémon, shops ---------- */
 // npcs.json is built from scripts/npcs/<game>.json (build_data.py describes the built fields). k is the kind:
-// t tutor, x trade, g gift, s shop. A game with no entries has not been written yet.
+// t tutor, x trade, g gift, s shop, i item giver, f found items, b boss battle. A game with no entries has not been written yet.
 const npcById = new Map();
-const NKIND = [['t', 'Tutors', 'Tutor'], ['x', 'Trades', 'Trade'], ['g', 'Gifts', 'Gift'], ['s', 'Shops', 'Shop'], ['i', 'Items', 'Item'], ['f', 'Found', 'Found']];
+const NKIND = [['b', 'Bosses', 'Boss'], ['t', 'Tutors', 'Tutor'], ['x', 'Trades', 'Trade'], ['g', 'Gifts', 'Gift'], ['s', 'Shops', 'Shop'], ['i', 'Items', 'Item'], ['f', 'Found', 'Found']];
+// A boss battle's teams (n.st), each Pokémon shaped like a calculator side but for it ([item, name]) and iv (all six alike).
+const bossAce = st => Math.max(...st.m.map(m => m.l));
+const bossSide = m => Object.assign(side0(), {p: m.p, l: m.l, a: m.a || 0, it: m.it ? m.it[0] : 0, mv: m.mv.slice(), iv: Array(6).fill(m.iv), ev: [0, 0, 0, 0, 0, 0]}, m.gd ? {gd: m.gd} : null);
+const bossSets = vg => npcsIn(vg, 'b').flatMap(n => n.st.flatMap(st => st.m.map(m => ({n, st, m})))); // every boss Pokémon in a game, in the file's order
 const itemNames = n => n.it.map(i => (itById.get(i[0]) || {}).n).filter(Boolean); // empty until items.json is here
 const npcGame = vg => DLC[vg] || vg;
 const npcsIn = (vg, k) => NPC.filter(n => (!vg || n.g === npcGame(vg)) && (!k || n.k === k));
@@ -1963,7 +1989,11 @@ function npcRow(n, tag, by) {
   const kind = NKIND.find(k => k[0] === n.k)[2], pic = p => { const e = byId.get(p); return e ? spr(e.x, false) + esc(e.n) : ''; };
   const spot = n.sp && !/^Houses?$/.test(n.sp) ? n.sp : '', where = by === 'p' ? spot : [n.pl, spot].filter(Boolean).join(' · ');
   let head, cost = '', unit = '', sub = [];
-  if (n.k === 't') {
+  if (n.k === 'b') {
+    const lo = Math.min(...n.st.map(bossAce)), hi = Math.max(...n.st.map(bossAce));
+    head = esc(n.nm); cost = `Lv ${lo === hi ? hi : lo + '–' + hi}`;
+    sub = [n.cl, where, n.note];
+  } else if (n.k === 't') {
     const m1 = n.m.length === 1 && mvById.get(n.m[0][0]), cs = n.m.map(x => x[1] || 0);
     head = m1 ? esc(m1.n) + tb(mvAt(m1, n.g).t) : `${n.m.length} moves`;
     if (cs.some(Array.isArray)) cost = esc(payWord(n));
@@ -2007,7 +2037,20 @@ function showNpc(id) {
   const item = it => it ? `<a href="#i${it[0]}" style="text-decoration:underline">${esc(it[1])}</a>` : '';
   const cards = ids => `<div class="cards">${ids.map(p => byId.get(p)).filter(Boolean).map(e => `<a href="#p${e.i}">${spr(e.x, false)}${esc(e.n)}<small>${pad(e.s)}</small></a>`).join('')}</div>`;
   let h = line('Location', esc([n.pl, n.sp].filter(Boolean).join(' · '))) + line('Version', esc(npcVers(n)));
-  if (n.k === 't') {
+  if (n.k === 'b') {
+    const k = Math.min((S.bs && S.bs[n.i]) || 0, n.st.length - 1), st = n.st[k];
+    h = line('Class', esc(n.cl || '')) + h + line('Note', esc(n.note || ''))
+      + (n.st.length > 1 ? `<div class="seg" role="group" aria-label="${esc(n.by || 'Team')}" style="margin:10px 14px">${n.st.map((x, j) => `<button class="${j === k ? 'on' : ''}" data-bs="${j}" aria-pressed="${j === k}">${esc(x.lb)}</button>`).join('')}</div>` : '')
+      + line('Battle', st.bt ? esc(st.bt[0].toUpperCase() + st.bt.slice(1)) : '') + line('Items', (st.bag || []).map(b => item(b) + (b[2] > 1 ? ' ×' + b[2] : '')).join(', '))
+      + `<h2>Team <small>${st.m.length}</small></h2>` + st.m.map((m, j) => {
+        const e = byId.get(m.p), ab = abById.get(m.a); if (!e) return '';
+        return `<div class="bm"><a href="#p${e.i}" aria-label="${esc(e.n)}">${spr(e.x, false)}</a><div>
+        <div class="bmh"><a href="#p${e.i}"><b>${esc(e.n)}</b></a>${pokeTypes(e, null, vgById.get(n.g).g).map(tb).join('')}<span class="npc">Lv ${m.l}</span></div>
+        <div class="mut sm">${[ab ? `<a href="#a${ab.i}">${esc(ab.n)}</a>` : '', item(m.it), m.gd === 'F' ? 'Female' : m.gd === 'M' ? 'Male' : '', 'IV ' + m.iv].filter(Boolean).join(' · ')}</div>
+        <div class="bmm">${m.mv.map(id => mvById.get(id)).filter(Boolean).map(x => `<a href="#m${x.i}">${tb(mvAt(x, n.g).t)}<span>${esc(x.n)}</span></a>`).join('')}</div>
+        <div class="bmb"><button class="chip" data-bc="a" data-bm="${j}">Attacker</button><button class="chip" data-bc="d" data-bm="${j}">Defender</button></div></div></div>`;
+      }).join('') + (NOCALC.has(n.g) ? '' : '<button class="tadd" data-bt>Team battle</button>');
+  } else if (n.k === 't') {
     h += line('Cost', n.pays ? n.pays.map(item).join(', ') : n.pay ? item(n.pay) : n.cur ? esc(n.cur) : n.m.some(x => x[1]) ? 'Money' : 'Free') + line('Pokémon', esc(n.who || '')) + line('Requires', esc(n.need || '')) + line('Note', esc(n.note || ''))
       + `<h2>Moves <small>${n.m.length}</small></h2>` + n.m.map(([mid, c]) => { const m = mvById.get(mid); return m ? moveRow(mvAt(m, n.g), '', tutCell(n, c)) : ''; }).join('');
   } else if ('sif'.includes(n.k)) {
@@ -2020,7 +2063,15 @@ function showNpc(id) {
       + `<h2>${n.k === 'x' ? 'Gives' : n.egg ? 'Egg' : 'Pokémon'}</h2>${cards(n.p)}`;
   }
   view.innerHTML = `<div class="pad"><span class="num">${NKIND.find(k => k[0] === n.k)[2]} · ${esc(vgName(n.g))}</span><h1>${esc(npcName(n))}</h1></div>${h}`;
-  view.onclick = n.k === 't' ? moveClick : null;
+  view.onclick = n.k === 't' ? moveClick : n.k !== 'b' ? null : e => {
+    const b = e.target.closest('[data-bs]'); if (b) { (S.bs || (S.bs = {}))[n.i] = +b.dataset.bs; return keep(() => showNpc(id)); }
+    const k = Math.min((S.bs && S.bs[n.i]) || 0, n.st.length - 1), c = e.target.closest('[data-bc]'), t = e.target.closest('[data-bt]'); if (!c && !t) return;
+    if (t) Object.assign(DC.t, {on: true, d: {k: 'b', n: n.i, s: k}}); // this team against one of yours, on the Battle page
+    else { DC[c.dataset.bc] = bossSide(n.st[k].m[+c.dataset.bm]); DC.t.on = false; } // or this Pokémon as one side of 1 v 1, in the boss's game
+    saveDC();
+    if (npcGame(S.vg) !== n.g) { S.vg = n.g; store.set('vg', S.vg); gameBtn(); }
+    location.hash = 'calc';
+  };
 }
 
 /* ---------- items ---------- */
@@ -2385,7 +2436,7 @@ function openMember(team, ix, det) {
   const curAb = () => { const ids = abs.map(a => a[0]); return ids.includes(m.a) ? m.a : ids[0] || 0; };
   openSheet(`<div class="fsh"><a class="mini" href="#p${e.i}">${spr(e.x, false)}<h3>${esc(e.n)}</h3></a><button class="fsx" data-x aria-label="Close">×</button></div>
   <div class="fsb ed"><div id="ea"></div><div id="ei"></div><div id="esp"></div><div id="es"></div>${L.length ? '<div class="pk" style="border:0;padding-bottom:8px"><input class="tin" id="mq" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-label="Search moves"></div>' : ''}<div id="ml"></div></div>
-  <div class="fsf"><button class="rs" data-del>Remove</button>${NOCALC.has(vg.i) ? '' : '<button class="rs" data-dmg>Damage</button>'}<button class="ap" data-x>Done</button></div>`, 'fs tall mid');
+  <div class="fsf"><button class="rs" data-del>Remove</button>${NOCALC.has(vg.i) ? '' : '<button class="rs" data-dmg>Battle</button>'}<button class="ap" data-x>Done</button></div>`, 'fs tall mid');
   const el = $('#sheetIn'), q = $('#mq');
   const drawA = () => { $('#ea').innerHTML = '<div class="gg">Ability</div>' + (abs.map(([a, h]) => { const x = abById.get(a), on = a === curAb();
     return `<button class="opt ${on ? 'on' : ''}" data-ab="${a}" aria-pressed="${on}"><b>${esc(x.n)}${h ? ' <span class="tag">Hidden</span>' : ''}</b><span>${esc(textAt('a', x, vg) || x.e)}</span></button>`; }).join('') || '<div class="txt mut">None</div>'); };
@@ -2421,7 +2472,7 @@ function openMember(team, ix, det) {
   const click = el.onclick;
   el.onclick = ev => {
     if (ev.target.closest('[data-dmg]')) { // this member becomes the calculator's attacker, in the team's game
-      DC.a = Object.assign(JSON.parse(JSON.stringify(m)), {mv: sel()}); saveDC();
+      DC.a = Object.assign(JSON.parse(JSON.stringify(m)), {mv: sel()}); DC.t.on = false; saveDC();
       if (S.vg !== vg.i) { S.vg = vg.i; store.set('vg', S.vg); gameBtn(); }
       closeSheet(); location.hash = 'calc'; return;
     }
@@ -2599,7 +2650,8 @@ function packMove(G, mv) { // -> the overrides for a pack's move, or null when i
   return Object.keys(o).length ? o : null;
 }
 const side0 = () => ({p: 0, a: 0, it: 0, mv: []});
-const DC = (o => ({a: Object.assign(side0(), o.a), d: Object.assign(side0(), o.d), f: Object.assign({dbl: false, w: '', t: '', rf: false, ls: false, av: false, sr: false, sp: 0, hh: false, crit: false, gv: false}, o.f)}))(store.get('dc', {}) || {});
+// t: the Team view. on: showing it; a / d: yours and theirs, each {k: 't', id} (a saved team) or {k: 'b', n, s} (a boss's team: NPC id and set).
+const DC = (o => ({a: Object.assign(side0(), o.a), d: Object.assign(side0(), o.d), t: Object.assign({on: false, a: null, d: null}, o.t), f: Object.assign({dbl: false, w: '', t: '', rf: false, ls: false, av: false, sr: false, sp: 0, hh: false, crit: false, gv: false}, o.f)}))(store.get('dc', {}) || {});
 const saveDC = () => store.set('dc', DC);
 // A side as the calculator's Pokémon, or null when it has no such Pokémon in this generation.
 function calcMon(G, s, vg) {
@@ -2990,7 +3042,8 @@ function calcBreak(r, vg, id, more = '', label = '') {
     ${plot}</details>`;
 }
 async function showCalc() {
-  const vg = vgById.get(S.vg || 25), head = `<div class="pad"><h1>Damage</h1>${S.vg ? '' : `<div class="mut sm">${esc(vgName(vg.i))}</div>`}</div>`;
+  const vg = vgById.get(S.vg || 25), head = `<div class="pad"><h1>Battle</h1>${S.vg ? '' : `<div class="mut sm">${esc(vgName(vg.i))}</div>`}</div>`;
+  const tabs = `<div class="seg pg" role="group" aria-label="View">${[[false, '1 v 1'], [true, 'Team']].map(([v, l]) => `<button class="${!!DC.t.on === v ? 'on' : ''}" data-bmode="${v ? 1 : ''}" aria-pressed="${!!DC.t.on === v}">${l}</button>`).join('')}</div>`;
   if (NOCALC.has(vg.i)) { view.innerHTML = head + `<div class="notice">No calculator for ${esc(vgName(vg.i))}</div>`; return; }
   view.innerHTML = head + '<div class="load">Loading…</div>';
   let det = null;
@@ -3002,6 +3055,7 @@ async function showCalc() {
   if (atk) try { det = (await shard(atk.s)).p[atk.i]; } catch (e) {} // for the attacker's move list; without it every move is offered
   if (PACK) for (const e of [atk, byId.get(DC.d.p)]) if (e) try { const w = (await shard(e.s)).p[e.i].w; if (w) PKW.set(e.i, w / 10); } catch (x) {} // a pack's weights, kept with each Pokémon's details
   if (curHash !== 'calc') return;
+  if (DC.t.on) return showMatch(vg, head + tabs);
   const G = CALC.Generations.get(vg.g), g = vg.g, inGame = gameSet(vg.i), ok = e => inGame ? inGame.has(e.i) : e.g <= g;
   const A = atk ? calcMon(G, DC.a, vg) : null, D = byId.get(DC.d.p) ? calcMon(G, DC.d, vg) : null, F = DC.f;
   const dbl = F.dbl && g >= 3, WX = {Snow: g < 9 ? 'Hail' : 'Snow'};
@@ -3080,7 +3134,7 @@ async function showCalc() {
       ['Hazards', [T('sr', 'Stealth Rock', g >= 4), g >= 2 ? {h: `<button class="chip ${F.sp ? 'on' : ''}" data-spk aria-label="Spikes, ${F.sp || 0} of 3 layers">Spikes${F.sp ? ' ×' + F.sp : ''}</button>`, on: F.sp ? 'Spikes ×' + F.sp : ''} : null]],
       ['G-Max', [canMax(vg) ? O('gm', [['steelsurge', 'Steelsurge'], ['vinelash', 'Vine Lash'], ['wildfire', 'Wildfire'], ['cannonade', 'Cannonade'], ['volcalith', 'Volcalith']]) : null]],
       ['Other', [T('twd', 'Tailwind', g >= 4), T('fg', 'Friend Guard', dbl && g >= 5), T('fld', 'Flower Gift', dbl && g >= 4), T('pt', 'Protect', canZ(vg) || canMax(vg)), T('sw', 'Switching out', g >= 2), T('sd', 'Leech Seed'), T('sl', 'Salt Cure', g >= 9), T('fs', 'Foresight', g >= 2)]]]);
-  view.innerHTML = `${head}<div class="dcs">${card('a', 'Attacker')}<button class="fbtn dir dsw" id="dswap" aria-label="Swap attacker and defender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>${card('d', 'Defender')}</div>${first}
+  view.innerHTML = `${head}${tabs}<div class="dcs">${card('a', 'Attacker')}<button class="fbtn dir dsw" id="dswap" aria-label="Swap attacker and defender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>${card('d', 'Defender')}</div>${first}
   <h2>Moves <small>${mvs.length}/4</small><span class="hcr"><small>Crit</small><span class="seg hs" role="group" aria-label="Critical hits">${[[false, 'Odds'], [true, 'Always']].map(([v, l]) => `<button class="${!!F.crit === v ? 'on' : ''}" data-crit="${v ? 1 : ''}" aria-pressed="${!!F.crit === v}">${l}</button>`).join('')}</span></span></h2>${mvs.map(row).join('')}
   ${atk && mvs.length < 4 ? '<button class="tadd" id="dmv">＋ Move</button>' : ''}${!atk ? '<div class="txt mut">Choose an attacker first</div>' : ''}
   <h2>Field${fset ? ` <small>${fset} set</small>` : ''}</h2>
@@ -3088,21 +3142,24 @@ async function showCalc() {
   <div class="fgs">${fgroups}</div>`;
   const again = () => { saveDC(); keep(showCalc); };
   const learn = new Set(((det && det.mv[vg.i]) || []).map(x => x[0]));
-  const pickMon = k => { // every Pokémon in the game, or one from a team with its set (the current team first)
+  const pickMon = k => { // every Pokémon in the game, one from a team with its set (the current team first), or one of a boss's
+    const BOSS0 = 1e6, boss = bossSets(vg.i).filter(x => byId.has(x.m.p) && ok(byId.get(x.m.p)));
     const cur = curTeam(), mem = [...TM.list].sort((a, b) => (b === cur) - (a === cur)).flatMap(tm => tm.m.filter(m => byId.has(m.p) && ok(byId.get(m.p))).map(m => ({m, tm})));
     const line = m => [itById.get(m.it) && itById.get(m.it).n, hasSpread(vg) && m.n && META.nat[m.n] ? META.nat[m.n][0] : ''].filter(Boolean).join(' · ');
     const rows = [...IDX.filter(ok).map(e => ({g: 'all', i: e.i, x: e.x, n: e.n, s: `${pad(e.s)} · ${pokeTypes(e, null, g).map(tname).join(' / ')}`})),
-      ...mem.map(({m, tm}, i) => ({g: 'team', i: -1 - i, x: byId.get(m.p).x, n: byId.get(m.p).n, s: [tm.n, line(m)].filter(Boolean).join(' · ')}))];
+      ...mem.map(({m, tm}, i) => ({g: 'team', i: -1 - i, x: byId.get(m.p).x, n: byId.get(m.p).n, s: [tm.n, line(m)].filter(Boolean).join(' · ')})),
+      ...boss.map(({n, st, m}, i) => ({g: 'boss', i: -BOSS0 - i, x: byId.get(m.p).x, n: byId.get(m.p).n, q: [n.nm, n.pl, n.cl], s: [n.nm, st.lb, n.sp === 'Rematch' ? n.sp : n.pl, 'Lv ' + m.l, m.it && m.it[1]].filter(Boolean).join(' · ')}))];
     pickFrom(k === 'a' ? 'Attacker' : 'Defender', rows, id => {
       closeSheet(); if (!id) return;
-      DC[k] = id < 0 ? Object.assign(side0(), JSON.parse(JSON.stringify(mem[-1 - id].m)), {mv: (mem[-1 - id].m.mv || []).slice(0, 4)}) : Object.assign(side0(), {p: id});
+      DC[k] = id <= -BOSS0 ? bossSide(boss[-BOSS0 - id].m) : id < 0 ? Object.assign(side0(), JSON.parse(JSON.stringify(mem[-1 - id].m)), {mv: (mem[-1 - id].m.mv || []).slice(0, 4)}) : Object.assign(side0(), {p: id});
       again();
-    }, [['all', 'Pokémon'], ['team', 'Teams']]);
+    }, [['all', 'Pokémon'], ['team', 'Teams'], ...(boss.length ? [['boss', 'Bosses']] : [])]);
   };
   view.onclick = e => {
     for (const [cls, key, at] of [['fgp', 'fo', 'fg'], ['dmo', 'mo', 'mo']]) { // the field groups and each move's Odds stay as they were left
       const sm = e.target.closest(`.${cls}>summary`); if (sm) { const dt = sm.parentNode; setTimeout(() => { const set = S[key] || (S[key] = new Set()); dt.open ? set.add(dt.dataset[at]) : set.delete(dt.dataset[at]); }); return; }
     }
+    const bm = e.target.closest('[data-bmode]'); if (bm) { DC.t.on = !!bm.dataset.bmode; return again(); }
     const cr = e.target.closest('[data-crit]'); if (cr) { F.crit = !!cr.dataset.crit; return again(); }
     const sm = e.target.closest('.bk summary'); if (sm) { const dt = sm.parentNode; setTimeout(() => { S.bk = S.bk || new Set(); dt.open ? S.bk.add(dt.dataset.bk) : S.bk.delete(dt.dataset.bk); }); return; } // stays open through redraws
     const rt = e.target.closest('.rl .rt'); if (rt) { const rl = rt.closest('.rl'); rl.querySelectorAll('.rt').forEach(x => x.classList.toggle('on', x === rt)); rl.querySelector('.rle b').textContent = `${rt.dataset.roll} · ${rt.dataset.p}`; return; }
@@ -3125,6 +3182,60 @@ async function showCalc() {
     if (e.target.closest('[data-spk]')) { F.sp = ((F.sp || 0) + 1) % 4; return again(); }
     const ft = e.target.closest('[data-ft]'); if (ft) { F[ft.dataset.ft] = !F[ft.dataset.ft]; return again(); }
     const fo = e.target.closest('[data-fo]'); if (fo) { F[fo.dataset.fo] = F[fo.dataset.fo] === fo.dataset.v ? '' : fo.dataset.v; return again(); }
+  };
+}
+// The Battle page's Team view: every one of yours against every one of the opponent's. A cell is the best single hit each way,
+// as the top of its range in % of the target's full HP, with no field set and no critical hit; a tap opens the pair in 1 v 1.
+function showMatch(vg, top) {
+  const G = CALC.Generations.get(vg.g), g = vg.g, inGame = gameSet(vg.i), T = DC.t, field = new CALC.Field({gameType: 'Singles'}), names = calcNames(g);
+  const again = () => { saveDC(); keep(showCalc); };
+  if (!T.a && curTeam() && curTeam().m.length) T.a = {k: 't', id: curTeam().id};
+  const load = ref => {
+    let o = null;
+    if (ref && ref.k === 't') { const tm = TM.list.find(t => t.id === ref.id); if (tm) o = {name: tm.n, sub: 'Team', L: tm.m.map(m => Object.assign(side0(), JSON.parse(JSON.stringify(m)), {mv: (m.mv || []).slice(0, 4)}))}; }
+    else if (ref) { const n = npcById.get(ref.n), st = n && n.k === 'b' && n.g === npcGame(vg.i) && n.st[ref.s]; if (st) o = {name: n.nm, sub: [n.cl, st.lb, n.sp === 'Rematch' ? n.sp : n.pl].filter(Boolean).join(' · '), L: st.m.map(bossSide)}; }
+    if (o) o.M = o.L.map(s => { const e = byId.get(s.p); return {s, e, mon: e && (inGame ? inGame.has(e.i) : e.g <= g) ? calcMon(G, s, vg) : null}; }).filter(x => x.mon);
+    return o;
+  };
+  const A = load(T.a), D = load(T.d);
+  const best = (a, d) => { // a's strongest move on d: {hi, id, t: its type, e: e2 super effective / e1 neutral / e0 resisted or no effect}, or null with no damaging move
+    let b = null;
+    for (const id of a.s.mv) {
+      const mv = mvById.has(id) && mvG(id, vg.i); if (!mv || mv.c === 1) continue;
+      const ov = PACK ? packMove(G, mv) : null, name = names.mv.get(CALC.toID(mv.n)) || (ov && ov.name); if (!name || OHKO.has(CALC.toID(mv.n))) continue;
+      try { const hi = Math.round(CALC.calculate(G, a.mon, d.mon, new CALC.Move(G, name, ov ? {overrides: ov} : {}), field).range()[1] / d.mon.maxHP() * 100); if (!b || hi > b.hi) b = {hi, id, t: mv.t}; } catch (e) {}
+    }
+    if (b) { const f = pokeTypes(d.e, null, g).reduce((x, ty) => x * factor(b.t, ty, g), 1); b.e = !b.hi ? 'e0' : f > 1 ? 'e2' : f < 1 ? 'e0' : 'e1'; } // the type chart alone; what an ability or item does shows in the number
+    return b;
+  };
+  const card = (k, label, o) => `<div class="dc" data-tside="${k}" role="button" tabindex="0"><div class="dch">${label}</div>${o ? `<div class="btn2"><b>${esc(o.name)}</b><span class="mut sm">${esc(o.sub)}</span></div>` : `<div class="tadd" style="margin:0;width:100%">＋ Team</div>`}</div>`;
+  let grid = '';
+  if (A && D && A.M.length && D.M.length) {
+    const C = A.M.map(a => D.M.map(d => {
+      let fast = false; try { const pr = CALC.calculate(G, a.mon, d.mon, new CALC.Move(G, 'Pound'), field); fast = pr.attacker.stats.spe > pr.defender.stats.spe; } catch (e) {}
+      const deal = best(a, d), take = best(d, a);
+      return {deal, take, fast, score: (deal ? Math.min(deal.hi, 100) : 0) - (take ? Math.min(take.hi, 100) : 0) + (fast ? .5 : 0)};
+    }));
+    const top1 = D.M.map((d, j) => A.M.length > 1 ? C.reduce((bi, r, i) => r[j].score > C[bi][j].score ? i : bi, 0) : -1);
+    const hd = x => `<a class="bth" href="#p${x.e.i}" aria-label="${esc(x.e.n)}">${spr(x.e.x, false)}${x.mon.level}</a>`;
+    const bare = A.M.filter(a => !a.s.mv.some(id => mvById.has(id))).map(a => a.e.n);
+    grid = `<div class="bt" style="--n:${D.M.length}"><span></span>${D.M.map(hd).join('')}${A.M.map((a, i) => hd(a) + D.M.map((d, j) => { const c = C[i][j];
+      return `<button class="btc ${top1[j] === i ? 'best' : ''}" data-bt="${i},${j}" aria-label="${esc(a.e.n)} against ${esc(d.e.n)}: deals ${c.deal ? c.deal.hi + '%' : 'nothing'}, takes ${c.take ? c.take.hi + '%' : 'nothing'}${c.fast ? ', moves first' : ''}"><span class="me ${c.deal ? `t${c.deal.t} ${c.deal.e}` : ''}">${c.deal ? c.deal.hi : '–'}${c.fast ? '<i></i>' : ''}</span><span class="op ${c.take ? `t${c.take.t} ${c.take.e}` : ''}">${c.take ? c.take.hi : '–'}</span></button>`; }).join('')).join('')}</div>
+      <p class="note">Bottom left: your best hit, % of its HP. Top right: the opponent’s. Colour: the move’s type.</p><p class="note bkey">Edge: <span><i class="g"></i>yours super effective, theirs resisted</span><span><i class="r"></i>yours resisted, theirs super effective</span></p><p class="note">Highest roll. Dot: moves first. Outlined: best answer.${bare.length ? ` No moves picked: ${esc(bare.join(', '))}.` : ''}</p>`;
+  } else if (A && D) grid = `<div class="empty">No Pokémon for ${esc(vgName(vg.i))}</div>`;
+  view.innerHTML = `${top}<div class="dcs">${card('a', 'Yours', A)}<button class="fbtn dir dsw" id="tswap" aria-label="Swap yours and the opponent’s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>${card('d', 'Opponent', D)}</div>${grid}`;
+  const pick = k => { // a saved team or a boss's team, for either side
+    const bs = npcsIn(vg.i, 'b').flatMap(n => n.st.map((st, s) => ({n, st, s}))), tms = TM.list.filter(t => t.m.length);
+    const rows = [...tms.map((t, i) => ({g: 'team', i: i + 1, n: t.n, s: pkNames(t.m.map(m => m.p)).join(', ')})),
+      ...bs.map((b, i) => ({g: 'boss', i: -1 - i, n: b.n.nm, q: [b.n.pl, b.n.cl, b.st.lb], s: [b.n.cl, b.st.lb, b.n.sp === 'Rematch' ? b.n.sp : b.n.pl, 'Lv ' + bossAce(b.st)].filter(Boolean).join(' · ')}))];
+    const tb2 = [['team', 'Teams'], ...(bs.length ? [['boss', 'Bosses']] : [])];
+    pickFrom(k === 'a' ? 'Yours' : 'Opponent', rows, id => { closeSheet(); if (!id) return; T[k] = id > 0 ? {k: 't', id: tms[id - 1].id} : {k: 'b', n: bs[-1 - id].n.i, s: bs[-1 - id].s}; again(); }, k === 'd' ? tb2.reverse() : tb2);
+  };
+  view.onclick = e => {
+    const bm = e.target.closest('[data-bmode]'); if (bm) { T.on = !!bm.dataset.bmode; return again(); }
+    if (e.target.closest('#tswap')) { [T.a, T.d] = [T.d, T.a]; return again(); }
+    const sd = e.target.closest('[data-tside]'); if (sd) return pick(sd.dataset.tside);
+    const c = e.target.closest('[data-bt]'); if (c) { const [i, j] = c.dataset.bt.split(',').map(Number); DC.a = JSON.parse(JSON.stringify(A.M[i].s)); DC.d = JSON.parse(JSON.stringify(D.M[j].s)); T.on = false; sc.scrollTop = 0; saveDC(); return showCalc(); }
   };
 }
 // One side's sheet: ability, held item and stat spread, as on a team member.

@@ -223,5 +223,342 @@
   {"id": 207, "kind": "item", "name": "Worker", "place": "Twist Mountain", "spot": "Lowest level", "need": "Daily, post-game · 1 at random", "items": {"helix-fossil": null, "dome-fossil": null, "old-amber": null, "root-fossil": null, "claw-fossil": null, "skull-fossil": null, "armor-fossil": null}},
   {"id": 208, "kind": "item", "place": "Skyarrow Bridge", "need": "Post-game", "items": {"moomoo-milk": "Bring Fresh Water to each bridge · 12"}},
   {"id": 340, "kind": "found", "place": "Strange House", "items": {"lunar-wing": "2F"}},
-  {"id": 341, "kind": "found", "place": "Route 18", "items": {"magma-stone": null}}
+  {"id": 341, "kind": "found", "place": "Route 18", "items": {"magma-stone": null}},
+  {"id": 401, "kind": "boss", "class": "Rival", "name": "Hugh", "place": "Aspertia City", "by": "Your starter", "sets": [
+    {"label": "Snivy", "party": [
+      {"pokemon": "tepig", "level": 5, "ability": "blaze", "moves": ["tackle", "tail-whip"], "iv": 0}]},
+    {"label": "Tepig", "party": [
+      {"pokemon": "oshawott", "level": 5, "ability": "torrent", "moves": ["tackle", "tail-whip"], "iv": 0}]},
+    {"label": "Oshawott", "party": [
+      {"pokemon": "snivy", "level": 5, "ability": "overgrow", "moves": ["tackle", "leer"], "iv": 0}]}]},
+  {"id": 402, "kind": "boss", "class": "Rival", "name": "Hugh", "place": "Floccesy Ranch", "by": "Your starter", "sets": [
+    {"label": "Snivy", "party": [
+      {"pokemon": "tepig", "level": 8, "ability": "blaze", "moves": ["tackle", "tail-whip"], "iv": 0}]},
+    {"label": "Tepig", "party": [
+      {"pokemon": "oshawott", "level": 8, "ability": "torrent", "moves": ["tackle", "tail-whip"], "iv": 0}]},
+    {"label": "Oshawott", "party": [
+      {"pokemon": "snivy", "level": 8, "ability": "overgrow", "moves": ["tackle", "leer"], "iv": 0}]}]},
+  {"id": 403, "kind": "boss", "class": "Leader", "name": "Cheren", "place": "Aspertia City", "spot": "Gym", "by": "Mode", "sets": [
+    {"label": "Normal", "bag": {"potion": 1}, "party": [
+      {"pokemon": "patrat", "level": 11, "ability": "keen-eye", "moves": ["work-up", "bite", "tackle"], "iv": 6},
+      {"pokemon": "lillipup", "level": 13, "ability": "vital-spirit", "moves": ["work-up", "bite", "tackle"], "iv": 6}]},
+    {"label": "Challenge", "bag": {"potion": 1}, "party": [
+      {"pokemon": "patrat", "level": 12, "ability": "keen-eye", "moves": ["work-up", "bite", "tackle"], "iv": 30},
+      {"pokemon": "pidove", "level": 12, "ability": "super-luck", "moves": ["work-up", "quick-attack", "leer"], "iv": 30},
+      {"pokemon": "lillipup", "level": 14, "ability": "vital-spirit", "item": "oran-berry", "moves": ["work-up", "bite", "tackle"], "iv": 30}]}]},
+  {"id": 404, "kind": "boss", "class": "Leader", "name": "Roxie", "place": "Virbank City", "spot": "Gym", "by": "Mode", "sets": [
+    {"label": "Normal", "bag": {"super-potion": 1}, "party": [
+      {"pokemon": "koffing", "level": 16, "ability": "levitate", "moves": ["smog", "assurance", "tackle"], "iv": 6},
+      {"pokemon": "whirlipede", "level": 18, "ability": "poison-point", "moves": ["venoshock", "poison-sting", "protect", "pursuit"], "iv": 12}]},
+    {"label": "Challenge", "bag": {"super-potion": 1}, "party": [
+      {"pokemon": "koffing", "level": 17, "ability": "levitate", "item": "oran-berry", "moves": ["venoshock", "assurance", "tackle", "smog"], "iv": 30},
+      {"pokemon": "grimer", "level": 17, "ability": "stench", "moves": ["venoshock", "mud-slap", "disable", "poison-gas"], "iv": 30},
+      {"pokemon": "whirlipede", "level": 19, "ability": "poison-point", "item": "sitrus-berry", "moves": ["venoshock", "poison-sting", "protect", "rollout"], "iv": 30}]}]},
+  {"id": 405, "kind": "boss", "class": "Team Plasma", "name": "Colress", "place": "Route 4", "sets": [
+    {"bag": {"super-potion": 1}, "party": [
+      {"pokemon": "magnemite", "level": 21, "ability": "sturdy", "moves": ["sonic-boom", "thunder-wave", "magnet-bomb", "spark"], "iv": 6},
+      {"pokemon": "klink", "level": 23, "moves": ["charge", "thunder-shock", "gear-grind", "bind"], "iv": 12}]}]},
+  {"id": 406, "kind": "boss", "class": "Leader", "name": "Burgh", "place": "Castelia City", "spot": "Gym", "by": "Mode", "sets": [
+    {"label": "Normal", "bag": {"hyper-potion": 1}, "party": [
+      {"pokemon": "swadloon", "level": 22, "moves": ["struggle-bug", "razor-leaf", "string-shot"], "iv": 6},
+      {"pokemon": "dwebble", "level": 22, "moves": ["struggle-bug", "smack-down", "feint-attack", "rock-polish"], "iv": 6},
+      {"pokemon": "leavanny", "level": 24, "ability": "swarm", "item": "sitrus-berry", "moves": ["struggle-bug", "razor-leaf", "cut", "string-shot"], "iv": 12}]},
+    {"label": "Challenge", "bag": {"hyper-potion": 1}, "party": [
+      {"pokemon": "dwebble", "level": 24, "ability": "sturdy", "item": "sitrus-berry", "moves": ["struggle-bug", "rock-blast", "feint-attack", "rock-polish"], "iv": 30},
+      {"pokemon": "shelmet", "level": 24, "ability": "shell-armor", "moves": ["struggle-bug", "mega-drain", "acid", "curse"], "iv": 30},
+      {"pokemon": "karrablast", "level": 24, "ability": "shed-skin", "moves": ["struggle-bug", "headbutt", "aerial-ace", "endure"], "iv": 30},
+      {"pokemon": "leavanny", "level": 26, "ability": "swarm", "item": "sitrus-berry", "moves": ["struggle-bug", "razor-leaf", "aerial-ace", "grass-whistle"], "iv": 30}]}]},
+  {"id": 407, "kind": "boss", "class": "Leader", "name": "Elesa", "place": "Nimbasa City", "spot": "Gym", "by": "Mode", "sets": [
+    {"label": "Normal", "bag": {"hyper-potion": 1}, "party": [
+      {"pokemon": "emolga", "level": 28, "ability": "static", "moves": ["volt-switch", "quick-attack", "pursuit"], "iv": 12},
+      {"pokemon": "flaaffy", "level": 28, "ability": "static", "moves": ["volt-switch", "take-down", "thunder-wave"], "iv": 12},
+      {"pokemon": "zebstrika", "level": 30, "ability": "motor-drive", "item": "sitrus-berry", "moves": ["volt-switch", "flame-charge", "quick-attack", "pursuit"], "iv": 12}]},
+    {"label": "Challenge", "bag": {"hyper-potion": 1}, "party": [
+      {"pokemon": "emolga", "level": 30, "ability": "static", "item": "sitrus-berry", "moves": ["volt-switch", "quick-attack", "pursuit", "aerial-ace"], "iv": 30},
+      {"pokemon": "flaaffy", "level": 30, "ability": "static", "moves": ["volt-switch", "take-down", "thunder-wave", "confuse-ray"], "iv": 30},
+      {"pokemon": "joltik", "level": 30, "ability": "unnerve", "moves": ["volt-switch", "x-scissor", "thunder-wave", "energy-ball"], "iv": 30},
+      {"pokemon": "zebstrika", "level": 32, "ability": "motor-drive", "item": "sitrus-berry", "moves": ["volt-switch", "flame-charge", "stomp", "pursuit"], "iv": 30}]}]},
+  {"id": 408, "kind": "boss", "class": "Leader", "name": "Clay", "place": "Driftveil City", "spot": "Gym", "by": "Mode", "sets": [
+    {"label": "Normal", "bag": {"hyper-potion": 1}, "party": [
+      {"pokemon": "krokorok", "level": 31, "ability": "intimidate", "moves": ["bulldoze", "crunch", "sand-tomb", "torment"], "iv": 12},
+      {"pokemon": "sandslash", "level": 31, "ability": "sand-veil", "moves": ["bulldoze", "crush-claw", "rollout", "fury-cutter"], "iv": 12},
+      {"pokemon": "excadrill", "level": 33, "ability": "sand-force", "item": "sitrus-berry", "moves": ["bulldoze", "metal-claw", "slash", "rock-slide"], "iv": 18}]},
+    {"label": "Challenge", "bag": {"hyper-potion": 1}, "party": [
+      {"pokemon": "krokorok", "level": 34, "ability": "intimidate", "item": "sitrus-berry", "moves": ["bulldoze", "crunch", "sandstorm", "torment"], "iv": 30},
+      {"pokemon": "sandslash", "level": 34, "ability": "sand-veil", "moves": ["bulldoze", "crush-claw", "rock-slide", "hone-claws"], "iv": 30},
+      {"pokemon": "onix", "level": 34, "ability": "sturdy", "moves": ["bulldoze", "rock-slide", "explosion", "rock-polish"], "iv": 30},
+      {"pokemon": "excadrill", "level": 36, "ability": "sand-force", "item": "sitrus-berry", "moves": ["bulldoze", "metal-claw", "slash", "rock-slide"], "iv": 30}]}]},
+  {"id": 409, "kind": "boss", "class": "Leader", "name": "Skyla", "place": "Mistralton City", "spot": "Gym", "by": "Mode", "sets": [
+    {"label": "Normal", "bag": {"hyper-potion": 1}, "party": [
+      {"pokemon": "swoobat", "level": 37, "ability": "unaware", "moves": ["acrobatics", "heart-stamp", "assurance", "attract"], "iv": 18},
+      {"pokemon": "skarmory", "level": 37, "ability": "sturdy", "moves": ["air-cutter", "steel-wing", "fury-attack", "agility"], "iv": 18},
+      {"pokemon": "swanna", "level": 39, "ability": "big-pecks", "item": "sitrus-berry", "moves": ["air-slash", "bubble-beam", "roost", "feather-dance"], "iv": 18}]},
+    {"label": "Challenge", "bag": {"hyper-potion": 1}, "party": [
+      {"pokemon": "swoobat", "level": 40, "ability": "unaware", "moves": ["acrobatics", "psychic", "energy-ball", "attract"], "iv": 30},
+      {"pokemon": "skarmory", "level": 40, "ability": "sturdy", "item": "sitrus-berry", "moves": ["aerial-ace", "steel-wing", "x-scissor", "agility"], "iv": 30},
+      {"pokemon": "sigilyph", "level": 40, "ability": "magic-guard", "moves": ["air-cutter", "psychic", "flash-cannon", "hypnosis"], "iv": 30},
+      {"pokemon": "swanna", "level": 42, "ability": "big-pecks", "item": "sitrus-berry", "moves": ["air-slash", "surf", "roost", "feather-dance"], "iv": 30}]}]},
+  {"id": 410, "kind": "boss", "class": "Team Plasma", "name": "Zinzolin", "place": "Lacunosa Town", "note": "Tag battle beside Hugh", "sets": [
+    {"party": [
+      {"pokemon": "cryogonal", "level": 42, "ability": "levitate", "moves": ["ice-beam", "light-screen", "reflect", "slash"], "iv": 18},
+      {"pokemon": "sneasel", "level": 44, "moves": ["screech", "slash", "snatch", "punishment"], "iv": 18}]}]},
+  {"id": 411, "kind": "boss", "class": "Rival", "name": "Hugh", "place": "Undella Town", "by": "Your starter", "sets": [
+    {"label": "Snivy", "bag": {"hyper-potion": 1}, "party": [
+      {"pokemon": "unfezant", "level": 39, "ability": "big-pecks", "item": "scope-lens", "moves": ["detect", "taunt", "air-slash", "razor-wind"], "iv": 12},
+      {"pokemon": "simipour", "level": 39, "ability": "gluttony", "item": "mystic-water", "moves": ["leer", "lick", "fury-swipes", "scald"], "iv": 12},
+      {"pokemon": "emboar", "level": 41, "ability": "blaze", "item": "charcoal", "moves": ["rollout", "take-down", "heat-crash", "assurance"], "iv": 18}]},
+    {"label": "Tepig", "bag": {"hyper-potion": 1}, "party": [
+      {"pokemon": "unfezant", "level": 39, "ability": "big-pecks", "item": "scope-lens", "moves": ["detect", "taunt", "air-slash", "razor-wind"], "iv": 12},
+      {"pokemon": "simisage", "level": 39, "ability": "gluttony", "item": "miracle-seed", "moves": ["leer", "lick", "fury-swipes", "seed-bomb"], "iv": 12},
+      {"pokemon": "samurott", "level": 41, "ability": "torrent", "item": "mystic-water", "moves": ["revenge", "aqua-jet", "slash", "encore"], "iv": 18}]},
+    {"label": "Oshawott", "bag": {"hyper-potion": 1}, "party": [
+      {"pokemon": "unfezant", "level": 39, "ability": "big-pecks", "item": "scope-lens", "moves": ["detect", "taunt", "air-slash", "razor-wind"], "iv": 12},
+      {"pokemon": "simisear", "level": 39, "ability": "gluttony", "item": "charcoal", "moves": ["leer", "lick", "fury-swipes", "flame-burst"], "iv": 12},
+      {"pokemon": "serperior", "level": 41, "ability": "overgrow", "item": "miracle-seed", "moves": ["mega-drain", "slam", "leaf-blade", "coil"], "iv": 18}]}]},
+  {"id": 412, "kind": "boss", "class": "Leader", "name": "Drayden", "place": "Opelucid City", "spot": "Gym", "by": "Mode", "sets": [
+    {"label": "Normal", "bag": {"hyper-potion": 1}, "party": [
+      {"pokemon": "druddigon", "level": 46, "ability": "sheer-force", "moves": ["dragon-tail", "revenge", "slash", "crunch"], "iv": 18},
+      {"pokemon": "flygon", "level": 46, "ability": "levitate", "moves": ["dragon-tail", "crunch", "earth-power", "rock-slide"], "iv": 18},
+      {"pokemon": "haxorus", "level": 48, "ability": "mold-breaker", "item": "sitrus-berry", "moves": ["dragon-tail", "slash", "assurance", "dragon-dance"], "iv": 24}]},
+    {"label": "Challenge", "bag": {"hyper-potion": 1}, "party": [
+      {"pokemon": "druddigon", "level": 50, "ability": "sheer-force", "item": "sitrus-berry", "moves": ["dragon-tail", "revenge", "rock-slide", "crunch"], "iv": 30},
+      {"pokemon": "flygon", "level": 50, "ability": "levitate", "moves": ["dragon-tail", "crunch", "earth-power", "rock-slide"], "iv": 30},
+      {"pokemon": "altaria", "level": 50, "ability": "natural-cure", "moves": ["dragon-pulse", "cotton-guard", "sing", "fire-blast"], "iv": 30},
+      {"pokemon": "haxorus", "level": 52, "ability": "mold-breaker", "item": "sitrus-berry", "moves": ["dragon-tail", "shadow-claw", "x-scissor", "dragon-dance"], "iv": 30}]}]},
+  {"id": 413, "kind": "boss", "class": "Team Plasma", "name": "Zinzolin", "place": "Opelucid City", "sets": [
+    {"party": [
+      {"pokemon": "cryogonal", "level": 46, "ability": "levitate", "moves": ["ice-beam", "reflect", "slash", "confuse-ray"], "iv": 18},
+      {"pokemon": "cryogonal", "level": 46, "ability": "levitate", "moves": ["ice-beam", "light-screen", "slash", "confuse-ray"], "iv": 18},
+      {"pokemon": "weavile", "level": 48, "ability": "pressure", "moves": ["night-slash", "slash", "ice-shard", "metal-claw"], "iv": 18}]}]},
+  {"id": 414, "kind": "boss", "class": "Team Plasma", "name": "Shadow Triad", "place": "Opelucid City", "sets": [
+    {"party": [
+      {"pokemon": "pawniard", "level": 46, "ability": "defiant", "moves": ["metal-claw", "feint-attack", "slash", "scary-face"], "iv": 12},
+      {"pokemon": "pawniard", "level": 46, "ability": "inner-focus", "moves": ["metal-claw", "feint-attack", "slash", "hone-claws"], "iv": 12},
+      {"pokemon": "absol", "level": 48, "ability": "super-luck", "moves": ["night-slash", "slash", "future-sight", "swords-dance"], "iv": 12}]}]},
+  {"id": 415, "kind": "boss", "class": "Leader", "name": "Marlon", "place": "Humilau City", "spot": "Gym", "by": "Mode", "sets": [
+    {"label": "Normal", "bag": {"hyper-potion": 1}, "party": [
+      {"pokemon": "carracosta", "level": 49, "ability": "sturdy", "moves": ["scald", "smack-down", "crunch", "shell-smash"], "iv": 24},
+      {"pokemon": "wailord", "level": 49, "ability": "water-veil", "moves": ["scald", "rollout", "bounce", "amnesia"], "iv": 24},
+      {"pokemon": "jellicent-male", "level": 51, "ability": "cursed-body", "gender": "M", "item": "sitrus-berry", "moves": ["scald", "ominous-wind", "brine", "recover"], "iv": 30}]},
+    {"label": "Challenge", "bag": {"hyper-potion": 1}, "party": [
+      {"pokemon": "wailord", "level": 53, "ability": "water-veil", "moves": ["scald", "rain-dance", "ice-beam", "earthquake"], "iv": 30},
+      {"pokemon": "carracosta", "level": 53, "ability": "sturdy", "item": "sitrus-berry", "moves": ["scald", "rock-slide", "crunch", "shell-smash"], "iv": 30},
+      {"pokemon": "mantine", "level": 53, "ability": "swift-swim", "moves": ["scald", "air-slash", "ice-beam", "confuse-ray"], "iv": 30},
+      {"pokemon": "jellicent-male", "level": 55, "ability": "cursed-body", "gender": "M", "item": "sitrus-berry", "moves": ["scald", "shadow-ball", "energy-ball", "recover"], "iv": 30}]}]},
+  {"id": 416, "kind": "boss", "class": "Team Plasma", "name": "Zinzolin", "place": "Plasma Frigate", "note": "Tag battle beside Hugh", "sets": [
+    {"party": [
+      {"pokemon": "cryogonal", "level": 48, "ability": "levitate", "moves": ["ice-beam", "reflect", "slash", "confuse-ray"], "iv": 18},
+      {"pokemon": "cryogonal", "level": 48, "ability": "levitate", "moves": ["ice-beam", "light-screen", "slash", "confuse-ray"], "iv": 18},
+      {"pokemon": "weavile", "level": 50, "ability": "pressure", "moves": ["night-slash", "slash", "ice-shard", "metal-claw"], "iv": 18}]}]},
+  {"id": 417, "kind": "boss", "class": "Team Plasma", "name": "Zinzolin", "place": "Giant Chasm", "spot": "Plasma Frigate", "sets": [
+    {"party": [
+      {"pokemon": "cryogonal", "level": 49, "ability": "levitate", "moves": ["ice-beam", "reflect", "slash", "confuse-ray"], "iv": 18},
+      {"pokemon": "cryogonal", "level": 49, "ability": "levitate", "moves": ["ice-beam", "light-screen", "slash", "confuse-ray"], "iv": 18},
+      {"pokemon": "weavile", "level": 51, "ability": "pressure", "moves": ["night-slash", "slash", "ice-shard", "metal-claw"], "iv": 18}]}]},
+  {"id": 418, "kind": "boss", "class": "Team Plasma", "name": "Colress", "place": "Giant Chasm", "spot": "Plasma Frigate", "sets": [
+    {"bag": {"full-restore": 1}, "party": [
+      {"pokemon": "magneton", "level": 50, "ability": "sturdy", "item": "eviolite", "moves": ["volt-switch", "flash-cannon", "tri-attack", "thunder-wave"], "iv": 24},
+      {"pokemon": "metang", "level": 50, "ability": "clear-body", "moves": ["meteor-mash", "zen-headbutt", "rock-slide", "agility"], "iv": 24},
+      {"pokemon": "beheeyem", "level": 50, "ability": "synchronize", "moves": ["psychic", "energy-ball", "calm-mind", "recover"], "iv": 24},
+      {"pokemon": "magnezone", "level": 50, "ability": "sturdy", "moves": ["discharge", "flash-cannon", "explosion", "thunder-wave"], "iv": 24},
+      {"pokemon": "klinklang", "level": 52, "item": "air-balloon", "moves": ["gear-grind", "thunderbolt", "giga-impact", "shift-gear"], "iv": 30}]}]},
+  {"id": 419, "kind": "boss", "class": "Team Plasma", "name": "Shadow Triad", "place": "Giant Chasm", "spot": "Plasma Frigate", "by": "Order", "sets": [
+    {"label": "First", "party": [
+      {"pokemon": "pawniard", "level": 49, "ability": "defiant", "moves": ["metal-claw", "feint-attack", "slash", "scary-face"], "iv": 12},
+      {"pokemon": "pawniard", "level": 49, "ability": "inner-focus", "moves": ["metal-claw", "feint-attack", "slash", "hone-claws"], "iv": 12},
+      {"pokemon": "absol", "level": 51, "ability": "super-luck", "moves": ["night-slash", "slash", "future-sight", "swords-dance"], "iv": 12}]},
+    {"label": "Second", "party": [
+      {"pokemon": "pawniard", "level": 49, "ability": "defiant", "moves": ["metal-claw", "feint-attack", "slash", "scary-face"], "iv": 12},
+      {"pokemon": "pawniard", "level": 49, "ability": "inner-focus", "moves": ["metal-claw", "feint-attack", "slash", "hone-claws"], "iv": 12},
+      {"pokemon": "accelgor", "level": 51, "ability": "hydration", "moves": ["bug-buzz", "giga-drain", "swift", "me-first"], "iv": 12}]},
+    {"label": "Third", "party": [
+      {"pokemon": "pawniard", "level": 49, "ability": "defiant", "moves": ["metal-claw", "feint-attack", "slash", "scary-face"], "iv": 12},
+      {"pokemon": "pawniard", "level": 49, "ability": "inner-focus", "moves": ["metal-claw", "feint-attack", "slash", "hone-claws"], "iv": 12},
+      {"pokemon": "banette", "level": 51, "ability": "insomnia", "moves": ["shadow-claw", "sucker-punch", "psychic", "will-o-wisp"], "iv": 12}]}]},
+  {"id": 420, "kind": "boss", "class": "Team Plasma", "name": "Ghetsis", "place": "Giant Chasm", "sets": [
+    {"bag": {"full-restore": 1}, "party": [
+      {"pokemon": "cofagrigus", "level": 50, "ability": "mummy", "item": "leftovers", "moves": ["protect", "shadow-ball", "toxic", "psychic"], "iv": 24},
+      {"pokemon": "seismitoad", "level": 50, "ability": "poison-touch", "moves": ["muddy-water", "sludge-wave", "earthquake", "drain-punch"], "iv": 24},
+      {"pokemon": "eelektross", "level": 50, "ability": "levitate", "moves": ["thunderbolt", "crunch", "flamethrower", "acrobatics"], "iv": 24},
+      {"pokemon": "drapion", "level": 50, "ability": "sniper", "moves": ["night-slash", "earthquake", "poison-fang", "x-scissor"], "iv": 30},
+      {"pokemon": "toxicroak", "level": 50, "ability": "anticipation", "moves": ["poison-jab", "sucker-punch", "shadow-ball", "brick-break"], "iv": 30},
+      {"pokemon": "hydreigon", "level": 52, "ability": "levitate", "item": "life-orb", "moves": ["dragon-rush", "crunch", "rock-slide", "frustration"], "iv": 30}]}]},
+  {"id": 421, "kind": "boss", "class": "Rival", "name": "Hugh", "place": "Victory Road", "by": "Your starter", "sets": [
+    {"label": "Snivy", "bag": {"max-potion": 1}, "party": [
+      {"pokemon": "unfezant", "level": 55, "ability": "big-pecks", "item": "scope-lens", "moves": ["facade", "aerial-ace", "u-turn", "swagger"], "iv": 24},
+      {"pokemon": "simipour", "level": 55, "ability": "gluttony", "item": "mystic-water", "moves": ["rock-slide", "crunch", "brick-break", "surf"], "iv": 24},
+      {"pokemon": "bouffalant", "level": 55, "moves": ["head-charge", "wild-charge", "megahorn", "earthquake"], "iv": 24},
+      {"pokemon": "emboar", "level": 57, "ability": "blaze", "item": "charcoal", "moves": ["flamethrower", "rock-slide", "brick-break", "scald"], "iv": 30}]},
+    {"label": "Tepig", "bag": {"max-potion": 1}, "party": [
+      {"pokemon": "unfezant", "level": 55, "ability": "big-pecks", "item": "scope-lens", "moves": ["facade", "aerial-ace", "u-turn", "swagger"], "iv": 24},
+      {"pokemon": "simisage", "level": 55, "ability": "gluttony", "item": "miracle-seed", "moves": ["rock-slide", "crunch", "brick-break", "energy-ball"], "iv": 24},
+      {"pokemon": "bouffalant", "level": 55, "moves": ["head-charge", "wild-charge", "megahorn", "earthquake"], "iv": 24},
+      {"pokemon": "samurott", "level": 57, "ability": "torrent", "item": "mystic-water", "moves": ["surf", "x-scissor", "ice-beam", "revenge"], "iv": 30}]},
+    {"label": "Oshawott", "bag": {"max-potion": 1}, "party": [
+      {"pokemon": "unfezant", "level": 55, "ability": "big-pecks", "item": "scope-lens", "moves": ["facade", "aerial-ace", "u-turn", "swagger"], "iv": 24},
+      {"pokemon": "simisear", "level": 55, "ability": "gluttony", "item": "charcoal", "moves": ["rock-slide", "crunch", "brick-break", "flamethrower"], "iv": 24},
+      {"pokemon": "bouffalant", "level": 55, "moves": ["head-charge", "wild-charge", "megahorn", "earthquake"], "iv": 24},
+      {"pokemon": "serperior", "level": 57, "ability": "overgrow", "item": "miracle-seed", "moves": ["giga-drain", "leaf-blade", "dragon-tail", "coil"], "iv": 30}]}]},
+  {"id": 422, "kind": "boss", "class": "Elite Four", "name": "Shauntal", "place": "Pokémon League", "by": "Mode", "sets": [
+    {"label": "Normal", "bag": {"full-restore": 1}, "party": [
+      {"pokemon": "cofagrigus", "level": 56, "ability": "mummy", "moves": ["will-o-wisp", "grass-knot", "psychic", "shadow-ball"], "iv": 24},
+      {"pokemon": "drifblim", "level": 56, "ability": "aftermath", "moves": ["psychic", "thunderbolt", "acrobatics", "shadow-ball"], "iv": 24},
+      {"pokemon": "golurk", "level": 56, "ability": "iron-fist", "moves": ["heavy-slam", "earthquake", "brick-break", "shadow-punch"], "iv": 24},
+      {"pokemon": "chandelure", "level": 58, "ability": "flame-body", "item": "sitrus-berry", "moves": ["energy-ball", "fire-blast", "psychic", "shadow-ball"], "iv": 30}]},
+    {"label": "Challenge", "bag": {"full-restore": 1}, "party": [
+      {"pokemon": "cofagrigus", "level": 60, "ability": "mummy", "item": "leftovers", "moves": ["will-o-wisp", "grass-knot", "psychic", "shadow-ball"], "iv": 30},
+      {"pokemon": "drifblim", "level": 60, "ability": "unburden", "item": "flying-gem", "moves": ["psychic", "thunderbolt", "acrobatics", "shadow-ball"], "iv": 30},
+      {"pokemon": "golurk", "level": 60, "ability": "iron-fist", "item": "expert-belt", "moves": ["heavy-slam", "earthquake", "brick-break", "shadow-punch"], "iv": 30},
+      {"pokemon": "banette", "level": 60, "ability": "insomnia", "item": "muscle-band", "moves": ["shadow-claw", "will-o-wisp", "psychic", "sucker-punch"], "iv": 30},
+      {"pokemon": "chandelure", "level": 62, "ability": "flame-body", "item": "choice-scarf", "moves": ["energy-ball", "fire-blast", "psychic", "shadow-ball"], "iv": 30}]}]},
+  {"id": 423, "kind": "boss", "class": "Elite Four", "name": "Grimsley", "place": "Pokémon League", "by": "Mode", "sets": [
+    {"label": "Normal", "bag": {"full-restore": 1}, "party": [
+      {"pokemon": "liepard", "level": 56, "ability": "limber", "gender": "F", "moves": ["night-slash", "fake-out", "aerial-ace", "attract"], "iv": 24},
+      {"pokemon": "scrafty", "level": 56, "ability": "moxie", "moves": ["crunch", "brick-break", "poison-jab", "rock-tomb"], "iv": 24},
+      {"pokemon": "krookodile", "level": 56, "ability": "intimidate", "moves": ["crunch", "dragon-claw", "earthquake", "rock-tomb"], "iv": 24},
+      {"pokemon": "bisharp", "level": 58, "ability": "defiant", "item": "sitrus-berry", "moves": ["night-slash", "x-scissor", "metal-claw", "aerial-ace"], "iv": 30}]},
+    {"label": "Challenge", "bag": {"full-restore": 1}, "party": [
+      {"pokemon": "liepard", "level": 60, "ability": "unburden", "gender": "F", "item": "normal-gem", "moves": ["night-slash", "fake-out", "aerial-ace", "attract"], "iv": 30},
+      {"pokemon": "scrafty", "level": 60, "ability": "moxie", "item": "leftovers", "moves": ["crunch", "brick-break", "poison-jab", "rock-tomb"], "iv": 30},
+      {"pokemon": "krookodile", "level": 60, "ability": "intimidate", "item": "expert-belt", "moves": ["crunch", "dragon-claw", "earthquake", "rock-tomb"], "iv": 30},
+      {"pokemon": "absol", "level": 60, "ability": "super-luck", "item": "muscle-band", "moves": ["night-slash", "psycho-cut", "x-scissor", "swords-dance"], "iv": 30},
+      {"pokemon": "bisharp", "level": 62, "ability": "defiant", "item": "quick-claw", "moves": ["night-slash", "x-scissor", "metal-claw", "aerial-ace"], "iv": 30}]}]},
+  {"id": 424, "kind": "boss", "class": "Elite Four", "name": "Caitlin", "place": "Pokémon League", "by": "Mode", "sets": [
+    {"label": "Normal", "bag": {"full-restore": 1}, "party": [
+      {"pokemon": "musharna", "level": 56, "ability": "synchronize", "moves": ["charge-beam", "dream-eater", "yawn", "reflect"], "iv": 24},
+      {"pokemon": "reuniclus", "level": 56, "ability": "magic-guard", "moves": ["psychic", "energy-ball", "focus-blast", "recover"], "iv": 24},
+      {"pokemon": "sigilyph", "level": 56, "ability": "wonder-skin", "moves": ["psychic", "shadow-ball", "ice-beam", "air-slash"], "iv": 24},
+      {"pokemon": "gothitelle", "level": 58, "ability": "frisk", "item": "sitrus-berry", "moves": ["psychic", "shadow-ball", "thunderbolt", "calm-mind"], "iv": 30}]},
+    {"label": "Challenge", "bag": {"full-restore": 1}, "party": [
+      {"pokemon": "musharna", "level": 60, "ability": "synchronize", "item": "zoom-lens", "moves": ["charge-beam", "dream-eater", "hypnosis", "reflect"], "iv": 30},
+      {"pokemon": "reuniclus", "level": 60, "ability": "magic-guard", "item": "leftovers", "moves": ["psychic", "energy-ball", "focus-blast", "recover"], "iv": 30},
+      {"pokemon": "sigilyph", "level": 60, "ability": "wonder-skin", "item": "expert-belt", "moves": ["psychic", "shadow-ball", "ice-beam", "air-slash"], "iv": 30},
+      {"pokemon": "gothitelle", "level": 60, "ability": "frisk", "item": "wise-glasses", "moves": ["psychic", "shadow-ball", "thunderbolt", "calm-mind"], "iv": 30},
+      {"pokemon": "metagross", "level": 62, "ability": "clear-body", "item": "life-orb", "moves": ["zen-headbutt", "bullet-punch", "hammer-arm", "shadow-ball"], "iv": 30}]}]},
+  {"id": 425, "kind": "boss", "class": "Elite Four", "name": "Marshal", "place": "Pokémon League", "by": "Mode", "sets": [
+    {"label": "Normal", "bag": {"full-restore": 1}, "party": [
+      {"pokemon": "throh", "level": 56, "ability": "guts", "moves": ["storm-throw", "bulldoze", "rock-tomb", "payback"], "iv": 24},
+      {"pokemon": "sawk", "level": 56, "ability": "sturdy", "moves": ["brick-break", "retaliate", "rock-slide", "payback"], "iv": 24},
+      {"pokemon": "mienshao", "level": 56, "ability": "regenerator", "moves": ["high-jump-kick", "u-turn", "bounce", "retaliate"], "iv": 24},
+      {"pokemon": "conkeldurr", "level": 58, "ability": "guts", "item": "sitrus-berry", "moves": ["hammer-arm", "bulk-up", "stone-edge", "retaliate"], "iv": 30}]},
+    {"label": "Challenge", "bag": {"full-restore": 1}, "party": [
+      {"pokemon": "throh", "level": 60, "ability": "guts", "item": "leftovers", "moves": ["storm-throw", "bulldoze", "rock-tomb", "payback"], "iv": 30},
+      {"pokemon": "sawk", "level": 60, "ability": "sturdy", "item": "muscle-band", "moves": ["brick-break", "retaliate", "rock-slide", "payback"], "iv": 30},
+      {"pokemon": "mienshao", "level": 60, "ability": "regenerator", "item": "expert-belt", "moves": ["high-jump-kick", "u-turn", "bounce", "retaliate"], "iv": 30},
+      {"pokemon": "lucario", "level": 60, "ability": "inner-focus", "item": "wise-glasses", "moves": ["aura-sphere", "shadow-ball", "psychic", "calm-mind"], "iv": 30},
+      {"pokemon": "conkeldurr", "level": 62, "ability": "guts", "item": "flame-orb", "moves": ["hammer-arm", "bulk-up", "stone-edge", "earthquake"], "iv": 30}]}]},
+  {"id": 426, "kind": "boss", "class": "Champion", "name": "Iris", "place": "Pokémon League", "by": "Mode", "sets": [
+    {"label": "Normal", "bag": {"full-restore": 3}, "party": [
+      {"pokemon": "hydreigon", "level": 57, "ability": "levitate", "moves": ["flamethrower", "charge-beam", "dragon-pulse", "surf"], "iv": 30},
+      {"pokemon": "druddigon", "level": 57, "ability": "sheer-force", "item": "life-orb", "moves": ["rock-slide", "flamethrower", "dragon-tail", "focus-blast"], "iv": 30},
+      {"pokemon": "archeops", "level": 57, "ability": "defeatist", "moves": ["acrobatics", "rock-slide", "dragon-claw", "endeavor"], "iv": 30},
+      {"pokemon": "aggron", "level": 57, "ability": "rock-head", "moves": ["earthquake", "double-edge", "rock-slide", "autotomize"], "iv": 30},
+      {"pokemon": "lapras", "level": 57, "ability": "water-absorb", "moves": ["surf", "ice-beam", "thunderbolt", "sing"], "iv": 30},
+      {"pokemon": "haxorus", "level": 59, "ability": "mold-breaker", "item": "focus-sash", "moves": ["earthquake", "x-scissor", "dual-chop", "dragon-dance"], "iv": 30}]},
+    {"label": "Challenge", "bag": {"full-restore": 3}, "party": [
+      {"pokemon": "hydreigon", "level": 61, "ability": "levitate", "item": "wise-glasses", "moves": ["fire-blast", "focus-blast", "dragon-pulse", "surf"], "iv": 30},
+      {"pokemon": "druddigon", "level": 61, "ability": "sheer-force", "item": "life-orb", "moves": ["fire-punch", "thunder-punch", "outrage", "focus-blast"], "iv": 30},
+      {"pokemon": "archeops", "level": 61, "ability": "defeatist", "item": "flying-gem", "moves": ["acrobatics", "stone-edge", "dragon-claw", "endeavor"], "iv": 30},
+      {"pokemon": "aggron", "level": 61, "ability": "rock-head", "item": "muscle-band", "moves": ["earthquake", "double-edge", "head-smash", "autotomize"], "iv": 30},
+      {"pokemon": "lapras", "level": 61, "ability": "water-absorb", "item": "wide-lens", "moves": ["hydro-pump", "blizzard", "thunder", "sing"], "iv": 30},
+      {"pokemon": "haxorus", "level": 63, "ability": "mold-breaker", "item": "focus-sash", "moves": ["earthquake", "x-scissor", "outrage", "dragon-dance"], "iv": 30}]}]},
+  {"id": 427, "kind": "boss", "class": "Elite Four", "name": "Shauntal", "place": "Pokémon League", "spot": "Rematch", "by": "Mode", "sets": [
+    {"label": "Normal", "bag": {"full-restore": 3}, "party": [
+      {"pokemon": "cofagrigus", "level": 72, "ability": "mummy", "moves": ["shadow-ball", "psychic", "will-o-wisp", "energy-ball"], "iv": 30},
+      {"pokemon": "mismagius", "level": 72, "ability": "levitate", "moves": ["shadow-ball", "psychic", "power-gem", "perish-song"], "iv": 30},
+      {"pokemon": "froslass", "level": 72, "ability": "snow-cloak", "moves": ["shadow-ball", "psychic", "blizzard", "ice-shard"], "iv": 30},
+      {"pokemon": "drifblim", "level": 72, "ability": "unburden", "item": "flying-gem", "moves": ["shadow-ball", "psychic", "acrobatics", "thunder"], "iv": 30},
+      {"pokemon": "golurk", "level": 72, "ability": "iron-fist", "moves": ["shadow-punch", "earthquake", "hammer-arm", "stone-edge"], "iv": 30},
+      {"pokemon": "chandelure", "level": 74, "ability": "flame-body", "item": "sitrus-berry", "moves": ["shadow-ball", "psychic", "fire-blast", "energy-ball"], "iv": 30}]},
+    {"label": "Challenge", "bag": {"full-restore": 3}, "party": [
+      {"pokemon": "cofagrigus", "level": 77, "ability": "mummy", "item": "leftovers", "moves": ["shadow-ball", "psychic", "will-o-wisp", "energy-ball"], "iv": 30},
+      {"pokemon": "gengar", "level": 77, "ability": "levitate", "item": "expert-belt", "moves": ["shadow-ball", "focus-blast", "sludge-bomb", "dark-pulse"], "iv": 30},
+      {"pokemon": "froslass", "level": 77, "ability": "snow-cloak", "item": "wise-glasses", "moves": ["shadow-ball", "psychic", "blizzard", "ice-shard"], "iv": 30},
+      {"pokemon": "drifblim", "level": 77, "ability": "unburden", "item": "flying-gem", "moves": ["shadow-ball", "psychic", "acrobatics", "thunder"], "iv": 30},
+      {"pokemon": "golurk", "level": 77, "ability": "iron-fist", "item": "muscle-band", "moves": ["shadow-punch", "earthquake", "hammer-arm", "stone-edge"], "iv": 30},
+      {"pokemon": "chandelure", "level": 79, "ability": "flame-body", "item": "choice-scarf", "moves": ["shadow-ball", "psychic", "fire-blast", "energy-ball"], "iv": 30}]}]},
+  {"id": 428, "kind": "boss", "class": "Elite Four", "name": "Grimsley", "place": "Pokémon League", "spot": "Rematch", "by": "Mode", "sets": [
+    {"label": "Normal", "bag": {"full-restore": 3}, "party": [
+      {"pokemon": "liepard", "level": 72, "ability": "unburden", "gender": "F", "item": "normal-gem", "moves": ["sucker-punch", "fake-out", "aerial-ace", "attract"], "iv": 30},
+      {"pokemon": "honchkrow", "level": 72, "ability": "super-luck", "moves": ["night-slash", "psychic", "aerial-ace", "haze"], "iv": 30},
+      {"pokemon": "scrafty", "level": 72, "ability": "moxie", "moves": ["head-smash", "crunch", "high-jump-kick", "poison-jab"], "iv": 30},
+      {"pokemon": "houndoom", "level": 72, "ability": "flash-fire", "moves": ["thunder-fang", "fire-blast", "sludge-bomb", "crunch"], "iv": 30},
+      {"pokemon": "krookodile", "level": 72, "ability": "intimidate", "moves": ["rock-slide", "earthquake", "crunch", "outrage"], "iv": 30},
+      {"pokemon": "bisharp", "level": 74, "ability": "defiant", "item": "sitrus-berry", "moves": ["guillotine", "night-slash", "x-scissor", "aerial-ace"], "iv": 30}]},
+    {"label": "Challenge", "bag": {"full-restore": 3}, "party": [
+      {"pokemon": "honchkrow", "level": 77, "ability": "super-luck", "item": "scope-lens", "moves": ["night-slash", "psychic", "aerial-ace", "haze"], "iv": 30},
+      {"pokemon": "scrafty", "level": 77, "ability": "moxie", "item": "leftovers", "moves": ["head-smash", "crunch", "high-jump-kick", "poison-jab"], "iv": 30},
+      {"pokemon": "krookodile", "level": 77, "ability": "intimidate", "item": "muscle-band", "moves": ["rock-slide", "earthquake", "crunch", "outrage"], "iv": 30},
+      {"pokemon": "houndoom", "level": 77, "ability": "flash-fire", "item": "wise-glasses", "moves": ["thunder-fang", "fire-blast", "sludge-bomb", "crunch"], "iv": 30},
+      {"pokemon": "tyranitar", "level": 77, "ability": "sand-stream", "item": "focus-band", "moves": ["dark-pulse", "stone-edge", "fire-blast", "earthquake"], "iv": 30},
+      {"pokemon": "bisharp", "level": 79, "ability": "defiant", "item": "quick-claw", "moves": ["guillotine", "x-scissor", "night-slash", "aerial-ace"], "iv": 30}]}]},
+  {"id": 429, "kind": "boss", "class": "Elite Four", "name": "Caitlin", "place": "Pokémon League", "spot": "Rematch", "by": "Mode", "sets": [
+    {"label": "Normal", "bag": {"full-restore": 3}, "party": [
+      {"pokemon": "musharna", "level": 72, "ability": "synchronize", "moves": ["charge-beam", "dream-eater", "yawn", "reflect"], "iv": 30},
+      {"pokemon": "sigilyph", "level": 72, "ability": "wonder-skin", "moves": ["air-slash", "psychic", "flash-cannon", "ice-beam"], "iv": 30},
+      {"pokemon": "gallade", "level": 72, "ability": "steadfast", "moves": ["close-combat", "leaf-blade", "psycho-cut", "night-slash"], "iv": 30},
+      {"pokemon": "reuniclus", "level": 72, "ability": "magic-guard", "item": "leftovers", "moves": ["psychic", "thunder", "recover", "focus-blast"], "iv": 30},
+      {"pokemon": "gothitelle", "level": 72, "ability": "frisk", "moves": ["psychic", "shadow-ball", "flatter", "thunderbolt"], "iv": 30},
+      {"pokemon": "metagross", "level": 74, "ability": "clear-body", "item": "sitrus-berry", "moves": ["zen-headbutt", "bullet-punch", "earthquake", "hammer-arm"], "iv": 30}]},
+    {"label": "Challenge", "bag": {"full-restore": 3}, "party": [
+      {"pokemon": "musharna", "level": 77, "ability": "synchronize", "item": "zoom-lens", "moves": ["charge-beam", "dream-eater", "hypnosis", "reflect"], "iv": 30},
+      {"pokemon": "alakazam", "level": 77, "ability": "synchronize", "item": "expert-belt", "moves": ["psychic", "focus-blast", "shadow-ball", "charge-beam"], "iv": 30},
+      {"pokemon": "gallade", "level": 77, "ability": "steadfast", "item": "muscle-band", "moves": ["close-combat", "leaf-blade", "psycho-cut", "night-slash"], "iv": 30},
+      {"pokemon": "reuniclus", "level": 77, "ability": "magic-guard", "item": "leftovers", "moves": ["psychic", "thunder", "recover", "focus-blast"], "iv": 30},
+      {"pokemon": "gothitelle", "level": 77, "ability": "frisk", "item": "wise-glasses", "moves": ["psychic", "shadow-ball", "flatter", "thunderbolt"], "iv": 30},
+      {"pokemon": "metagross", "level": 79, "ability": "clear-body", "item": "life-orb", "moves": ["zen-headbutt", "bullet-punch", "earthquake", "hammer-arm"], "iv": 30}]}]},
+  {"id": 430, "kind": "boss", "class": "Elite Four", "name": "Marshal", "place": "Pokémon League", "spot": "Rematch", "by": "Mode", "sets": [
+    {"label": "Normal", "bag": {"full-restore": 3}, "party": [
+      {"pokemon": "throh", "level": 72, "ability": "guts", "moves": ["superpower", "earthquake", "stone-edge", "payback"], "iv": 30},
+      {"pokemon": "sawk", "level": 72, "ability": "sturdy", "item": "muscle-band", "moves": ["close-combat", "retaliate", "stone-edge", "poison-jab"], "iv": 30},
+      {"pokemon": "medicham", "level": 72, "ability": "pure-power", "moves": ["high-jump-kick", "fire-punch", "ice-punch", "thunder-punch"], "iv": 30},
+      {"pokemon": "lucario", "level": 72, "ability": "inner-focus", "moves": ["aura-sphere", "dragon-pulse", "extreme-speed", "shadow-ball"], "iv": 30},
+      {"pokemon": "mienshao", "level": 72, "ability": "regenerator", "moves": ["high-jump-kick", "u-turn", "acrobatics", "fake-out"], "iv": 30},
+      {"pokemon": "conkeldurr", "level": 74, "ability": "sheer-force", "item": "sitrus-berry", "moves": ["hammer-arm", "bulk-up", "stone-edge", "earthquake"], "iv": 30}]},
+    {"label": "Challenge", "bag": {"full-restore": 1}, "party": [
+      {"pokemon": "throh", "level": 77, "ability": "guts", "item": "focus-band", "moves": ["superpower", "earthquake", "stone-edge", "payback"], "iv": 30},
+      {"pokemon": "sawk", "level": 77, "ability": "sturdy", "item": "muscle-band", "moves": ["close-combat", "retaliate", "stone-edge", "poison-jab"], "iv": 30},
+      {"pokemon": "machamp", "level": 77, "ability": "no-guard", "item": "expert-belt", "moves": ["dynamic-punch", "stone-edge", "dual-chop", "thunder-punch"], "iv": 30},
+      {"pokemon": "lucario", "level": 77, "ability": "inner-focus", "item": "wise-glasses", "moves": ["aura-sphere", "dragon-pulse", "extreme-speed", "shadow-ball"], "iv": 30},
+      {"pokemon": "mienshao", "level": 77, "ability": "regenerator", "item": "eject-button", "moves": ["high-jump-kick", "u-turn", "acrobatics", "fake-out"], "iv": 30},
+      {"pokemon": "conkeldurr", "level": 79, "ability": "sheer-force", "item": "flame-orb", "moves": ["hammer-arm", "bulk-up", "stone-edge", "earthquake"], "iv": 30}]}]},
+  {"id": 431, "kind": "boss", "class": "Champion", "name": "Iris", "place": "Pokémon League", "spot": "Rematch", "by": "Mode", "sets": [
+    {"label": "Normal", "bag": {"full-restore": 4}, "party": [
+      {"pokemon": "hydreigon", "level": 76, "ability": "levitate", "moves": ["fire-blast", "focus-blast", "dragon-pulse", "surf"], "iv": 30},
+      {"pokemon": "druddigon", "level": 76, "ability": "sheer-force", "item": "life-orb", "moves": ["fire-punch", "thunder-punch", "outrage", "focus-blast"], "iv": 30},
+      {"pokemon": "archeops", "level": 76, "ability": "defeatist", "moves": ["acrobatics", "stone-edge", "dragon-claw", "endeavor"], "iv": 30},
+      {"pokemon": "aggron", "level": 76, "ability": "rock-head", "moves": ["earthquake", "double-edge", "stone-edge", "autotomize"], "iv": 30},
+      {"pokemon": "lapras", "level": 76, "ability": "water-absorb", "moves": ["hydro-pump", "blizzard", "thunder", "sing"], "iv": 30},
+      {"pokemon": "haxorus", "level": 78, "ability": "mold-breaker", "item": "focus-sash", "moves": ["earthquake", "guillotine", "outrage", "dragon-dance"], "iv": 30}]},
+    {"label": "Challenge", "bag": {"full-restore": 4}, "party": [
+      {"pokemon": "hydreigon", "level": 81, "ability": "levitate", "item": "wise-glasses", "moves": ["fire-blast", "focus-blast", "dragon-pulse", "surf"], "iv": 30},
+      {"pokemon": "salamence", "level": 81, "ability": "intimidate", "item": "life-orb", "moves": ["fire-blast", "earthquake", "draco-meteor", "crunch"], "iv": 30},
+      {"pokemon": "archeops", "level": 81, "ability": "defeatist", "item": "flying-gem", "moves": ["acrobatics", "stone-edge", "dragon-claw", "endeavor"], "iv": 30},
+      {"pokemon": "aggron", "level": 81, "ability": "rock-head", "item": "muscle-band", "moves": ["earthquake", "double-edge", "head-smash", "autotomize"], "iv": 30},
+      {"pokemon": "lapras", "level": 81, "ability": "water-absorb", "item": "zoom-lens", "moves": ["hydro-pump", "blizzard", "thunder", "sing"], "iv": 30},
+      {"pokemon": "haxorus", "level": 83, "ability": "mold-breaker", "item": "focus-sash", "moves": ["earthquake", "guillotine", "outrage", "dragon-dance"], "iv": 30}]}]},
+  {"id": 432, "kind": "boss", "class": "Team Plasma", "name": "Colress", "place": "Plasma Frigate", "spot": "After the League", "sets": [
+    {"bag": {"full-restore": 3}, "party": [
+      {"pokemon": "magneton", "level": 72, "ability": "sturdy", "item": "eviolite", "moves": ["volt-switch", "flash-cannon", "tri-attack", "thunder-wave"], "iv": 30},
+      {"pokemon": "rotom-wash", "level": 72, "ability": "levitate", "item": "life-orb", "moves": ["discharge", "hydro-pump", "will-o-wisp", "substitute"], "iv": 30},
+      {"pokemon": "metagross", "level": 72, "ability": "clear-body", "item": "muscle-band", "moves": ["meteor-mash", "zen-headbutt", "rock-slide", "agility"], "iv": 30},
+      {"pokemon": "beheeyem", "level": 72, "ability": "synchronize", "item": "leftovers", "moves": ["psychic", "energy-ball", "calm-mind", "recover"], "iv": 30},
+      {"pokemon": "magnezone", "level": 72, "ability": "sturdy", "item": "wise-glasses", "moves": ["thunderbolt", "flash-cannon", "hyper-beam", "thunder-wave"], "iv": 30},
+      {"pokemon": "klinklang", "level": 74, "item": "air-balloon", "moves": ["gear-grind", "wild-charge", "giga-impact", "shift-gear"], "iv": 30}]}]},
+  {"id": 433, "kind": "boss", "class": "Trainer", "name": "Alder", "place": "Floccesy Town", "spot": "Alder's house", "note": "After the League", "sets": [
+    {"bag": {"full-restore": 2}, "party": [
+      {"pokemon": "accelgor", "level": 60, "ability": "sticky-hold", "moves": ["bug-buzz", "focus-blast", "giga-drain", "acid-spray"], "iv": 30},
+      {"pokemon": "escavalier", "level": 60, "ability": "shell-armor", "moves": ["x-scissor", "iron-head", "reversal", "swords-dance"], "iv": 30},
+      {"pokemon": "bouffalant", "level": 60, "ability": "reckless", "moves": ["head-charge", "megahorn", "earthquake", "wild-charge"], "iv": 30},
+      {"pokemon": "conkeldurr", "level": 60, "ability": "guts", "moves": ["superpower", "stone-edge", "poison-jab", "earthquake"], "iv": 30},
+      {"pokemon": "braviary", "level": 60, "ability": "keen-eye", "moves": ["crush-claw", "superpower", "aerial-ace", "rock-slide"], "iv": 30},
+      {"pokemon": "volcarona", "level": 62, "ability": "flame-body", "item": "sitrus-berry", "moves": ["heat-wave", "quiver-dance", "silver-wind", "psychic"], "iv": 30}]}]},
+  {"id": 434, "kind": "boss", "class": "Trainer", "name": "Cynthia", "place": "Undella Town", "spot": "Villa", "note": "After the League, in spring", "sets": [
+    {"bag": {"full-restore": 1}, "party": [
+      {"pokemon": "spiritomb", "level": 76, "ability": "pressure", "gender": "F", "moves": ["shadow-ball", "double-team", "dream-eater", "hypnosis"], "iv": 30},
+      {"pokemon": "milotic", "level": 76, "ability": "marvel-scale", "gender": "F", "moves": ["blizzard", "hydro-pump", "attract", "rest"], "iv": 30},
+      {"pokemon": "togekiss", "level": 76, "ability": "serene-grace", "moves": ["extreme-speed", "aura-sphere", "air-slash", "thunder-wave"], "iv": 30},
+      {"pokemon": "lucario", "level": 76, "ability": "inner-focus", "gender": "M", "moves": ["extreme-speed", "close-combat", "flash-cannon", "psychic"], "iv": 30},
+      {"pokemon": "glaceon", "level": 76, "ability": "snow-cloak", "gender": "F", "moves": ["ice-beam", "shadow-ball", "signal-beam", "barrier"], "iv": 30},
+      {"pokemon": "garchomp", "level": 78, "ability": "sand-veil", "gender": "F", "moves": ["dragon-rush", "earthquake", "stone-edge", "fire-blast"], "iv": 30}]}]}
 ]
