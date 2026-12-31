@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dexter</title>
-<meta name="theme-color" content="#7a1f2b">
+<meta name="theme-color" content="#671a25">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -594,7 +594,11 @@ const setTz = k => document.documentElement.style.setProperty('--z', (TZ.find(x 
 setTz(store.get('tz', 'm'));
 // Theme: the device's (''), or light or dark, kept as pdex.theme and set as data-theme on the root.
 const THEMES = [['', 'Auto'], ['light', 'Light'], ['dark', 'Dark']];
-const setTheme = k => { if (k === 'light' || k === 'dark') document.documentElement.dataset.theme = k; else delete document.documentElement.dataset.theme; };
+const setTheme = k => { if (k === 'light' || k === 'dark') document.documentElement.dataset.theme = k; else delete document.documentElement.dataset.theme; barColor(); };
+// The phone's own bar around the page takes the casing's colour (--case), which differs between light and dark.
+const darkMq = matchMedia('(prefers-color-scheme: dark)');
+const barColor = () => { const t = document.documentElement.dataset.theme; $('meta[name=theme-color]').content = (t ? t === 'dark' : darkMq.matches) ? '#671a25' : '#7a1f2b'; };
+darkMq.addEventListener('change', barColor);
 setTheme(store.get('theme', ''));
 const byId = new Map(), bySp = new Map(), mvById = new Map(), abById = new Map(), itById = new Map(), vgById = new Map(), shards = new Map();
 const S = {
