@@ -349,7 +349,8 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 /* The handle a row is dragged by (sortable). While one is held the others slide out of its way. */
 .grip{flex:none;width:36px;height:44px;padding:10px;cursor:grab;touch-action:none;background:radial-gradient(circle,var(--mut) 1.5px,#0000 2px) 0 0/8px 8px content-box content-box}
 .sorting{-webkit-user-select:none;user-select:none}.sorting>*{transition:transform .15s}.sorting>.drag{transition:none;position:relative;z-index:2;background:var(--card);box-shadow:0 4px 14px #0007;cursor:grabbing}
-.mvr{display:flex;align-items:center;gap:2px;padding:3px 16px 3px 6px}
+.mvo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 4px;padding:3px 16px 3px 8px}.mvr{display:flex;align-items:center;min-width:0}.mvr .grip{width:28px;padding:10px 6px}
+.mvr .xl{flex:1;min-width:0}.mvr .xl a{display:block;flex:1;min-width:0;line-height:36px;overflow:hidden;text-overflow:ellipsis}
 .fsf .cf{flex:1;align-self:center;font-weight:600;font-size:16px}.fsf .cf~.ap{flex:none;padding:0 20px}
 .mvc,.mvadd{height:28px;padding:0 9px;border-radius:3px;font:600 14px Barlow,system-ui,sans-serif;cursor:pointer}
 .mvc{border:0;background:var(--tc);color:var(--tx,#fff);display:inline-flex;align-items:center;white-space:nowrap}
@@ -1868,16 +1869,24 @@ function slideTab(tc, dir, render) {
   sc.addEventListener('touchend', end); sc.addEventListener('touchcancel', end);
 }
 // Drag to reorder a list's rows: by a row's grip (touch, pen or mouse) or, with a mouse, by the row itself. The rows are
-// the box's own children. done(from, to) runs once a row is let go in a new place. The list scrolls while a row is held near its edge.
-function sortable(box, sel, done) {
+// the box's own children, one under another, or with `grid` laid out in rows of several and of one size. done(from, to) runs once a row is let go in a new place. The list scrolls while a row is held near its edge.
+function sortable(box, sel, done, grid) {
   box.addEventListener('pointerdown', e => {
     const it = e.target.closest(sel), grip = e.target.closest('.grip');
     if (!it || it.parentNode !== box || e.button || (!grip && (e.pointerType !== 'mouse' || e.target.closest('a,button,input,select')))) return;
     const items = [...box.children].filter(x => x.matches(sel)), from = items.indexOf(it); if (items.length < 2) return;
     const R = items.map(x => x.getBoundingClientRect()), scr = box.closest('.fsb') || sc, z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1, sz = scr === sc ? 1 : z; // the page's own zoom: rows are measured on the screen and moved inside it
-    const step = R[from].height + (R[1].top - R[0].bottom), y0 = e.clientY, s0 = scr.scrollTop;
-    let on = false, to = from, y = y0, raf = 0;
+    const step = R[from].height + (R[1].top - R[0].bottom), x0 = e.clientX, y0 = e.clientY, s0 = scr.scrollTop;
+    let on = false, to = from, x = x0, y = y0, raf = 0;
     const place = () => {
+      if (grid) { // the held row follows the pointer; it takes the place its middle is nearest, and the rows between step along one place
+        const lim = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), cx = r => (r.left + r.right) / 2, cy = r => (r.top + r.bottom) / 2, F = R[from];
+        const dx = lim(x - x0, Math.min(...R.map(r => r.left)) - F.left, Math.max(...R.map(r => r.right)) - F.right), dy = lim(y - y0 + (scr.scrollTop - s0) * sz, Math.min(...R.map(r => r.top)) - F.top, Math.max(...R.map(r => r.bottom)) - F.bottom);
+        to = R.reduce((b, r, i) => Math.hypot(cx(r) - cx(F) - dx, cy(r) - cy(F) - dy) < Math.hypot(cx(R[b]) - cx(F) - dx, cy(R[b]) - cy(F) - dy) ? i : b, from);
+        it.style.transform = `translate(${dx / z}px,${dy / z}px)`;
+        items.forEach((el, i) => { if (i === from) return; const k = i > from && i <= to ? i - 1 : i < from && i >= to ? i + 1 : i; el.style.transform = k === i ? '' : `translate(${(R[k].left - R[i].left) / z}px,${(R[k].top - R[i].top) / z}px)`; });
+        return;
+      }
       const d = Math.max(R[0].top - R[from].top, Math.min(R[items.length - 1].bottom - R[from].bottom, y - y0 + (scr.scrollTop - s0) * sz));
       to = from; it.style.transform = `translateY(${d / z}px)`;
       items.forEach((x, i) => { if (i === from) return; const c = (R[i].top + R[i].bottom) / 2, sh = i > from && R[from].bottom + d > c ? -step : i < from && R[from].top + d < c ? step : 0; // out of the way once the held row covers half of it
@@ -1885,8 +1894,8 @@ function sortable(box, sel, done) {
     };
     const tick = () => { const b = scr.getBoundingClientRect(), v = y < b.top + 56 ? -9 : y > b.bottom - 56 ? 9 : 0; if (v) { scr.scrollTop += v; place(); } raf = requestAnimationFrame(tick); };
     const move = ev => {
-      y = ev.clientY;
-      if (!on) { if (Math.abs(y - y0) < 5) return; on = true; box.classList.add('sorting'); it.classList.add('drag'); const gs = getSelection(); if (gs) gs.removeAllRanges(); raf = requestAnimationFrame(tick); }
+      x = ev.clientX; y = ev.clientY;
+      if (!on) { if (Math.hypot(grid ? x - x0 : 0, y - y0) < 5) return; on = true; box.classList.add('sorting'); it.classList.add('drag'); const gs = getSelection(); if (gs) gs.removeAllRanges(); raf = requestAnimationFrame(tick); }
       ev.preventDefault(); place();
     };
     const end = ev => {
@@ -2530,7 +2539,7 @@ function openMember(team, ix, det, toMoves) {
   const drawM = () => {
     const s = sel();
     $('#es').innerHTML = `<div class="gg">Moves <small>${s.length}/4</small></div>${s.length ? `<div class="mvo">${s.map(id => `<div class="mvr"><span class="grip" aria-hidden="true"></span>${chips([id])}</div>`).join('')}</div>` : ''}${L.length ? '<button class="tadd" data-addmv>＋ Move</button>' : ''}`;
-    if (s.length > 1) sortable($('#es .mvo'), '.mvr', (a, b) => { const t = sel(); t.splice(b, 0, t.splice(a, 1)[0]); pick(t); drawM(); saveTeams(); if (curHash === 'teams') keep(showTeams); }); // the order they are listed in everywhere
+    if (s.length > 1) sortable($('#es .mvo'), '.mvr', (a, b) => { const t = sel(); t.splice(b, 0, t.splice(a, 1)[0]); pick(t); drawM(); saveTeams(); if (curHash === 'teams') keep(showTeams); }, true); // the order they are listed in everywhere
   };
   // The move list is a screen of its own, as tall as what the keyboard leaves, so the search and its results stay in view.
   const openMoves = () => {
@@ -3071,7 +3080,7 @@ function calcRow(G, A, D, mv, vg, field, X) { // one move's result: {lo, hi, hp,
       + (act.p < 1 ? line('Moves', pct(act.p), act.why.join(' · ')) : '') + (hitsNote ? line('Hits', counts.length > 1 ? `${counts[0][0]}–${counts[counts.length - 1][0]}` : counts[0][0], hitsNote + (counts.length > 1 ? ` · the sums above are for ${shown}` : '')) : '')
       + line('Expected', Math.round(exp * 10) / 10, `Average per use, counting ${[H.p < 1 ? 'misses' : '', 'critical hits', counts && counts.length > 1 ? 'the number of hits' : '', act.p < 1 ? 'lost turns' : ''].filter(Boolean).join(', ')}. No more than the target’s ${cur} HP is counted.${perHit ? ' Each hit checks accuracy, and a miss ends the move.' : ''}`);
     if (H.p < 1 || act.p < 1 || (counts && counts.length > 1) || perHit) ko = ''; // it assumes every hit lands; the KO odds below don't
-    return {lo, hi, hp, left: cur, ko, H, C, act, ord, exp, kos, kos0, haz, fixed, rec, hitsNote, per: per.length > 1 ? per.map(x => [...x.slice(0, 6), act.p * dMean(x[6], cur)]) : null, as: r.move.name !== name && !proxy ? r.move.name : '', bare: !!(ov && ov.bare), clo: chi ? clo : 0, chi, bk: calcBreak(r, vg, mv.i, more, proxy ? name : '')};
+    return {lo, hi, hp, left: cur, ko, H, C, act, ord, exp, expAll: dMean(U), kos, kos0, haz, fixed, rec, hitsNote, per: per.length > 1 ? per.map(x => [...x.slice(0, 6), act.p * dMean(x[6], cur)]) : null, as: r.move.name !== name && !proxy ? r.move.name : '', bare: !!(ov && ov.bare), clo: chi ? clo : 0, chi, bk: calcBreak(r, vg, mv.i, more, proxy ? name : '')};
   } catch (e) { return {no: 'Can’t be worked out'}; }
 }
 // How a result comes about, for the Breakdown under each move. The library only hands back the finished numbers,
@@ -3391,9 +3400,9 @@ async function showCalc() {
   };
 }
 // The Battle page's Team view: every one of yours against every one of the opponent's. A cell is the best single hit each way,
-// as the top of its range in % of the target's full HP, with no field set and no critical hit; a tap opens the pair as a 1 v 1 of its own.
+// as the damage it is expected to do in % of the target's full HP, with no field set; a tap opens the pair as a 1 v 1 of its own.
 function showMatch(vg, top) {
-  const G = CALC.Generations.get(vg.g), g = vg.g, inGame = gameSet(vg.i), T = DC.t, field = new CALC.Field({gameType: 'Singles'}), names = calcNames(g);
+  const G = CALC.Generations.get(vg.g), g = vg.g, inGame = gameSet(vg.i), T = DC.t, field = new CALC.Field({gameType: 'Singles'});
   const again = () => { saveDC(); keep(showCalc); };
   if (!T.a && curTeam() && curTeam().m.length) T.a = {k: 't', id: curTeam().id};
   const load = ref => {
@@ -3402,23 +3411,22 @@ function showMatch(vg, top) {
     return o;
   };
   const A = load(T.a), D = load(T.d);
-  // Every move of a's on d: {mv, no: why there is no damage} or {mv, lo, hi: the range in % of d's HP, dl, dh: in HP, ko: the library's words, t: type, e: e2 super effective / e1 neutral / e0 resisted or no effect}
-  const hits = (a, d) => a.s.mv.filter(id => mvById.has(id)).map(id => {
+  // Every move of a's on d: {mv, no: why there is no damage} or {mv, ex: the damage one use is expected to do, hi: that in % of d's full HP, t: type, e: e2 super effective / e1 neutral / e0 resisted or no effect}.
+  // Expected is the 1 v 1 row's own (calcRow): the average use, with misses, critical hits and the number of hits counted. It is not stopped at d's HP, so over 100% says how much there is to spare.
+  const hits = (a, d, X) => facing(a.s, d.s, {dbl: false, crit: false}, () => a.s.mv.filter(id => mvById.has(id)).map(id => {
     const mv = mvG(id, vg.i); if (!mv) return null; if (mv.c === 1) return {mv, no: 'Status move'};
-    const ov = PACK ? packMove(G, mv) : null, name = names.mv.get(CALC.toID(mv.n)) || (ov && ov.name); if (!name) return {mv, no: 'Not in the calculator'}; if (OHKO.has(CALC.toID(mv.n))) return {mv, no: 'One-hit KO move'};
-    try {
-      const r = CALC.calculate(G, a.mon, d.mon, new CALC.Move(G, name, ov ? {overrides: ov} : {}), field), [dl, dh] = r.range(), hp = d.mon.maxHP(), f = pokeTypes(d.e, null, g).reduce((x, ty) => x * factor(mv.t, ty, g), 1);
-      let ko = ''; try { ko = dh ? r.kochance().text : ''; } catch (e) {}
-      return {mv, dl, dh, hp, lo: Math.round(dl / hp * 100), hi: Math.round(dh / hp * 100), ko, id, t: mv.t, e: !dh ? 'e0' : f > 1 ? 'e2' : f < 1 ? 'e0' : 'e1'}; // e: the type chart alone; what an ability or item does shows in the number
-    } catch (e) { return {mv, no: 'Not in the calculator'}; }
-  }).filter(Boolean);
-  const best = L => L.filter(h => !h.no).reduce((b, h) => !b || h.hi > b.hi ? h : b, null); // the strongest of them, or null with no damaging move
+    if (OHKO.has(CALC.toID(mv.n))) return {mv, no: 'One-hit KO move'};
+    const r = calcRow(G, a.mon, d.mon, mv, vg, field, X); if (r.no !== undefined) return {mv, no: r.no};
+    const ex = r.expAll || 0, f = pokeTypes(d.e, null, g).reduce((x, ty) => x * factor(mv.t, ty, g), 1);
+    return {mv, ex, hi: Math.round(ex / r.hp * 100), id, t: mv.t, e: !r.hi ? 'e0' : f > 1 ? 'e2' : f < 1 ? 'e0' : 'e1'}; // e: the type chart alone; what an ability or item does shows in the number
+  }).filter(Boolean));
+  const best = L => L.filter(h => !h.no).reduce((b, h) => !b || h.ex > b.ex ? h : b, null); // the one expected to do most, or null with no damaging move
   const card = (k, label, o) => `<div class="dc" data-tside="${k}" role="button" tabindex="0"><div class="dch">${label}</div>${o ? `<div class="btn2"><b>${esc(o.name)}</b><span class="mut sm">${esc(o.sub)}</span></div>` : `<div class="tadd" style="margin:0;width:100%">＋ Team</div>`}</div>`;
   let grid = '', C = [];
   if (A && D && A.M.length && D.M.length) {
     C = A.M.map(a => D.M.map(d => {
       let fast = false, sa, sd; try { const pr = CALC.calculate(G, a.mon, d.mon, new CALC.Move(G, 'Pound'), field); sa = pr.attacker.stats.spe; sd = pr.defender.stats.spe; fast = sa > sd; } catch (e) {}
-      const out = hits(a, d), inn = hits(d, a), deal = best(out), take = best(inn);
+      const tr = field.terrain, out = hits(a, d, {tr: false, terrain: tr, sa, sd}), inn = hits(d, a, {tr: false, terrain: tr, sa: sd, sd: sa}), deal = best(out), take = best(inn);
       return {deal, take, fast, sa, sd, out, inn, score: (deal ? Math.min(deal.hi, 100) : 0) - (take ? Math.min(take.hi, 100) : 0) + (fast ? .5 : 0)};
     }));
     const top1 = D.M.map((d, j) => A.M.length > 1 ? C.reduce((bi, r, i) => r[j].score > C[bi][j].score ? i : bi, 0) : -1);
@@ -3430,7 +3438,7 @@ function showMatch(vg, top) {
       return `<span class="bts ${cls}" role="img" aria-label="${st} super effective, ${ev} neutral, ${wk} resisted"><b class="g ${st ? '' : 'z'}">${st}</b><b class="${ev ? '' : 'z'}">${ev}</b><b class="r ${wk ? '' : 'z'}">${wk}</b></span>`; };
     grid = `<div class="btw"><div class="bt" style="--n:${D.M.length}"><span></span>${D.M.map(hd).join('')}<span></span>${A.M.map((a, i) => hd(a) + D.M.map((d, j) => { const c = C[i][j];
       return `<button class="btc ${top1[j] === i ? 'best' : ''}" data-bt="${i},${j}" aria-label="${esc(a.e.n)} against ${esc(d.e.n)}: deals ${c.deal ? c.deal.hi + '%' : 'nothing'}, takes ${c.take ? c.take.hi + '%' : 'nothing'}${c.fast ? ', moves first' : ''}"><span class="me ${c.deal ? `t${c.deal.t} ${c.deal.e}` : ''}">${c.deal ? c.deal.hi : '–'}${c.fast ? '<i></i>' : ''}</span><span class="op ${c.take ? `t${c.take.t} ${c.take.e}` : ''}">${c.take ? c.take.hi : '–'}</span></button>`; }).join('') + sum(C[i].map(c => c.deal), '')).join('')}<span></span>${D.M.map((d, j) => sum(C.map(r => r[j].take), 'across')).join('')}<span></span></div></div>
-      <p class="note">Bottom left: your best hit, % of its HP. Top right: the opponent’s. Colour: the move’s type.</p><p class="note bkey">Edge: <span><i class="g"></i>super effective</span><span><i class="r"></i>resisted</span>Left: your hit. Top: theirs.</p><p class="note bkey">Sums: <b class="g">super effective</b> · <b>neutral</b> · <b class="r">resisted</b>. Right: your hits. Bottom: theirs.</p><p class="note">Highest roll. Dot: moves first. Outlined: best answer.${bare.length ? ` No moves picked: ${esc(bare.join(', '))}.` : ''}</p>`;
+      <p class="note">Bottom left: your best hit, % of its HP. Top right: the opponent’s. Colour: the move’s type.</p><p class="note bkey">Edge: <span><i class="g"></i>super effective</span><span><i class="r"></i>resisted</span>Left: your hit. Top: theirs.</p><p class="note bkey">Sums: <b class="g">super effective</b> · <b>neutral</b> · <b class="r">resisted</b>. Right: your hits. Bottom: theirs.</p><p class="note">Expected damage. Dot: moves first. Outlined: best answer.${bare.length ? ` No moves picked: ${esc(bare.join(', '))}.` : ''}</p>`;
   } else if (A && D) grid = `<div class="empty">No Pokémon for ${esc(vgName(vg.i))}</div>`;
   view.innerHTML = `${top}<div class="dcs">${card('a', 'Yours', A)}<button class="fbtn dir dsw" id="tswap" aria-label="Swap yours and the opponent’s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>${card('d', 'Opponent', D)}</div>${grid}`;
   const pick = k => { // a saved team or a boss's team, for either side
@@ -4141,12 +4149,14 @@ const HOLD_MS = 120;
 })();
 
 /* ---------- scrub: hold a number, then slide left or right to change it; or tap it for a slider that stays ---------- */
-// Works on every number field and, held, on any dropdown whose choices are a run of numbers (stat stages, badges).
+// Works on every number field and, held, on any dropdown whose choices are a run of numbers (badges); stat stages take taps and clicks as number fields do (STG).
 // A tap, or a click with a mouse, opens the same slider and leaves it open (with a mouse the field stays focused, to type in too): slide on it exactly as when holding (the same
 // code, fine speeds and all), step with − and +, or press the keyboard button to type. Every step fires the field's own input event, so the page updates as it moves
 // and nothing else needs to know about this.
 (() => {
   const SEL = 'input[type=number],select';
+  // Stat stages are dropdowns only in name: a tap or a click opens the slider on them too, as on a number, and never their list (with the keyboard they still work as dropdowns).
+  const STG = 'select[data-bt^="bo"],select[data-bt="acc"],select[data-bt="eva"]', NUM = 'input[type=number],' + STG;
   const pop = document.createElement('div'); pop.id = 'scrub'; pop.hidden = true;
   pop.innerHTML = '<em>Tap or hold a number to slide it</em><b></b><div class="sct"><i></i><s></s><u></u></div><div class="scr"><span></span><span></span><span></span></div><div class="sck"><button type="button" data-k="-" aria-label="Less">−</button><button type="button" data-k="kb" aria-label="Keyboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 9.5h.01M9 9.5h.01M12 9.5h.01M15 9.5h.01M18 9.5h.01M6 12.5h.01M9 12.5h.01M12 12.5h.01M15 12.5h.01M18 12.5h.01M8 15.5h8"/></svg></button><button type="button" data-k="+" aria-label="More">+</button></div>';
   document.body.appendChild(pop);
@@ -4267,6 +4277,7 @@ const HOLD_MS = 120;
     if (pop.contains(e.target)) return;
     if (slid) { slid = false; return; } // the click that ends a slide with the mouse
     // With a mouse, a click on a number opens the same slider and leaves the field focused, so it can be typed in as well.
+    if (e.target.matches && e.target.matches(STG) && e.detail) { e.preventDefault(); return begin(e.target, true); }
     if (byMouse(e) && e.target.matches && e.target.matches('input[type=number]')) return begin(e.target, true);
     const t = e.target.matches && !e.target.matches('input,select,button,a') && hit(e.target, e.clientX, e.clientY);
     if (t && t !== document.activeElement) e.preventDefault(); // most fields sit in a label, which would focus them and bring up the keyboard
@@ -4281,7 +4292,7 @@ const HOLD_MS = 120;
   document.addEventListener('touchend', e => { // after a slide: no click, so no keyboard and no picker
     if (tdrag) { tdrag = false; clearInterval(edge); edge = 0; zone = 0; ends.children[1].textContent = ''; if (e.cancelable) e.preventDefault(); }
     else if (sticky && away) { stop(); if (e.cancelable) e.preventDefault(); } // a tap away, however slow: close, and press nothing
-    else if (on) { const t = el, tap = !moved && i === i0 && t.tagName !== 'SELECT'; stop(); if (tap) begin(t, true); if (e.cancelable) e.preventDefault(); } // held but never moved: a slow tap
+    else if (on) { const t = el, tap = !moved && i === i0 && (t.tagName !== 'SELECT' || t.matches(STG)); stop(); if (tap) begin(t, true); if (e.cancelable) e.preventDefault(); } // held but never moved: a slow tap
     else idle();
   }, {passive: false, capture: true});
   document.addEventListener('touchcancel', () => { away = null; if (tdrag) { tdrag = false; clearInterval(edge); edge = 0; } else if (on) stop(); else idle(); }, true);
@@ -4301,7 +4312,8 @@ const HOLD_MS = 120;
       e.preventDefault(); if (!e.target.closest('button')) { pmouse = true; tdrag = true; moved = false; x0 = x = e.clientX; y0 = e.clientY; }
       return;
     }
-    if (sticky || !e.target.matches || !e.target.matches('input[type=number]')) return;
+    if (e.target.matches && e.target.matches(STG)) e.preventDefault(); // its list stays shut
+    if (sticky || !e.target.matches || !e.target.matches(NUM)) return;
     if (on) stop(); idle(); mouse = true; cand = e.target; x0 = x = e.clientX; y0 = e.clientY;
   }, true);
   document.addEventListener('mousemove', e => {
