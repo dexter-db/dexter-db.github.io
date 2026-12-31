@@ -2545,7 +2545,9 @@ const STATUS = [['', 'Healthy'], ['brn', 'Burned'], ['par', 'Paralyzed'], ['psn'
 // Status is one button showing what is applied, in its usual colour, or a hollow None. A tap opens the choices;
 // holding it does too, and then sliding onto one and letting go picks it (the `status` block at the end).
 const statusBtn = (attr, cur) => { const x = STATUS.find(y => y[0] && y[0] === cur); return `<button type="button" class="stb ${x ? 's' + x[0] : ''}" ${attr} data-stb value="${x ? x[0] : ''}" aria-haspopup="true">${x ? x[1] : 'None'}</button>`; };
-const hasTera = vg => [25, 26, 27].includes(vg.i), canMax = vg => [20, 21, 22].includes(vg.i), canZ = vg => [17, 18].includes(vg.i);
+// A pack has its generation's mechanic, or the ones its manifest lists (mech: 'z', 'max', 'tera'): a hack can keep several.
+const packG = (vg, g, k) => !!PACK && vg.i === PACK.vg && (Array.isArray(PACK.mech) ? PACK.mech.includes(k) : vg.g === g);
+const hasTera = vg => [25, 26, 27].includes(vg.i) || packG(vg, 9, 'tera'), canMax = vg => [20, 21, 22].includes(vg.i) || packG(vg, 8, 'max'), canZ = vg => [17, 18].includes(vg.i) || packG(vg, 7, 'z');
 const stage = n => (n > 0 ? '+' : '') + n;
 const NOCALC = new Set([19, 24, 30, 31, 32]); // Let's Go, Legends: Arceus and Z-A, Champions: rules the calculator doesn't have
 let CALC = null, calcP = null, SD = null;
@@ -2561,7 +2563,7 @@ function loadCalc() {
     const u = URL.createObjectURL(new Blob([t.replace(TAIL, TAIL + '_:e,')], {type: 'text/javascript'}));
     try { await js(u); } finally { URL.revokeObjectURL(u); }
   };
-  return calcP || (calcP = Promise.all([js('vendor/calc-data.min.js').then(() => inner('vendor/calc.min.js').catch(() => js('vendor/calc.min.js'))), getJSON('data/sd.json')]).then(([, sd]) => { SD = sd; CALC = window.calc; }, e => { calcP = null; throw e; }));
+  return calcP || (calcP = Promise.all([js('vendor/calc-data.min.js').then(() => inner('vendor/calc.min.js').catch(() => js('vendor/calc.min.js'))), getJSON('data/sd.json').catch(e => { if (PACK) return {}; throw e; })]).then(([, sd]) => { SD = sd; CALC = window.calc; }, e => { calcP = null; throw e; }));
 }
 const CNAMES = new Map(); // generation -> the calculator's own spelling of each name, by id
 function calcNames(g) {
@@ -2569,19 +2571,44 @@ function calcNames(g) {
   if (!t) { const by = xs => new Map(xs.map(n => [CALC.toID(n), n])); CNAMES.set(g, t = {ab: by(CALC.ABILITIES[g]), it: by(CALC.ITEMS[g]), mv: by(Object.keys(CALC.MOVES[g]))}); }
   return t;
 }
+// ---- a pack in the calculator ----
+// The library only has the official games' data, so a pack's own is laid over it (the library's `overrides`):
+// base stats, types and weight on a Pokémon; power, type and category on a move. What the library's generation
+// lacks stands on a newer generation's entry of that name (a Hisuian form in a Gen VIII pack), and what it has
+// never had stands on nothing: a Pokémon is then its stats, types and weight, a move its power, type, category
+// and flags (`bare`: its other effects are not worked out, and it has no Z- or Max Move). An ability that is a
+// renamed copy (`like` in meta.abil) goes in as the one it copies; one the library doesn't have goes in as none.
+const PKW = new Map(); // Pokémon id -> weight in kg, read from its details in showCalc
+const calcAny = (G, kind, id) => { for (let n = 9; n > G.num; n--) { const x = CALC.Generations.get(n)[kind].get(id); if (x) return x; } };
+const calcAb = (g, ab) => { const x = ab && PACK && abById.get(ab.like) || ab; return x && calcNames(g).ab.get(CALC.toID(x.n)) || ''; };
+function packMove(G, mv) { // -> the overrides for a pack's move, or null when it is the library's own as it stands
+  const id = CALC.toID(mv.n), d = G.moves.get(id), base = d || calcAny(G, 'moves', id), ty = META.types[mv.t], cat = [, , 'Physical', 'Special'][mv.c];
+  if (d && (d.isZ || d.isMax)) return null;
+  const o = d ? {} : Object.assign({}, base || {bare: true, basePower: 0, flags: Object.fromEntries(['contact', 'sound', 'punch', 'bite', 'pulse', 'bullet', 'slicing', 'wind'].filter((k, i) => (mv.fl || 0) >> i & 1).map(k => [k, 1]))}, {name: mv.n});
+  if (mv.p && (!base || base.basePower > 1) && mv.p !== o.basePower && mv.p !== (d || {}).basePower) o.basePower = mv.p; // not where the library works the power out itself
+  if (ty && ty !== (base || {}).type) o.type = ty;
+  if (cat && cat !== (base || {}).category) o.category = cat;
+  return Object.keys(o).length ? o : null;
+}
 const side0 = () => ({p: 0, a: 0, it: 0, mv: []});
 const DC = (o => ({a: Object.assign(side0(), o.a), d: Object.assign(side0(), o.d), f: Object.assign({dbl: false, w: '', t: '', rf: false, ls: false, av: false, sr: false, sp: 0, hh: false, crit: false, gv: false}, o.f)}))(store.get('dc', {}) || {});
 const saveDC = () => store.set('dc', DC);
 // A side as the calculator's Pokémon, or null when it has no such Pokémon in this generation.
 function calcMon(G, s, vg) {
   const e = byId.get(s.p), T = calcNames(vg.g), o = {level: s.l || S.lvl};
-  let id = e && SD[e.i]; if (!id) return null;
+  let id = e && (SD[e.i] || (PACK ? CALC.toID(e.n) : '')); if (!id) return null;
   if (id === 'aegislash') id = 'aegislashshield';
   if (!G.species.get(id) && /gmax$/.test(id)) { id = id.slice(0, -4); o.isDynamaxed = true; } // Gigantamax: the base Pokémon, Dynamaxed
-  const sp = G.species.get(id); if (!sp) return null;
+  let sp = G.species.get(id);
+  if (PACK && e) { // fewer types than the library's species: the rest are filled with its typeless type, since lists are laid over one another place by place
+    const b = baseStats(e, vg.g), ty = pokeTypes(e, null, vg.g).map(tname), base = sp || calcAny(G, 'species', id) || {name: e.n};
+    o.overrides = Object.assign({}, sp ? null : base, {baseStats: {hp: b[0], atk: b[1], def: b[2], spa: b[3], spd: b[4], spe: b[5]}, types: [...ty, ...Array(Math.max(0, ((sp || {}).types || []).length - ty.length)).fill('???')], abilities: {0: ''}}, PKW.has(e.i) ? {weightkg: PKW.get(e.i)} : null);
+    sp = base;
+  }
+  if (!sp) return null;
   if (hasSpread(vg)) { const x = spreadOf(s), st = a => ({hp: a[0], atk: a[1], def: a[2], spa: a[3], spd: a[4], spe: a[5]}); Object.assign(o, {level: x.l, nature: META.nat[x.n][0], ivs: st(x.iv), evs: st(x.ev)}); }
   else if (vg.g < 3) { const x = oldOf(s, vg.g), st = a => ({hp: a[0], atk: a[1], def: a[2], spa: a[3], spd: a[4], spe: a[5]}); Object.assign(o, {level: x.l, ivs: st(x.dv.map(v => v * 2)), evs: st(x.se.map(v => v * 4))}); } // the calculator halves IVs into DVs and counts EVs in fours
-  const ab = abById.get(s.a || (pokeAbils(e, null, vg.g)[0] || [0])[0]), abn = ab && T.ab.get(CALC.toID(ab.n)); if (abn) o.ability = abn;
+  const ab = abById.get(s.a || (pokeAbils(e, null, vg.g)[0] || [0])[0]), abn = calcAb(vg.g, ab); if (abn) o.ability = abn;
   const it = itById.get(s.it), itn = it && T.it.get(CALC.toID(it.n)); if (itn) o.item = itn;
   const bo = s.bo || []; o.boosts = {atk: bo[1] || 0, def: bo[2] || 0, spa: bo[3] || 0, spd: bo[4] || 0, spe: bo[5] || 0};
   if (s.st) o.status = s.st;
@@ -2775,8 +2802,9 @@ function hazards(g, D, field) {
 // Gen I: the library always makes these three a critical hit. Their ordinary damage comes from another move of the same type, given their power.
 const G1PROXY = {slash: 'Pound', razorleaf: 'Vine Whip', crabhammer: 'Surf'};
 function calcRow(G, A, D, mv, vg, field, X) { // one move's result: {lo, hi, hp, ko, ...} or {no: why}
-  const name = calcNames(vg.g).mv.get(CALC.toID(mv.n)), g = vg.g, id = CALC.toID(mv.n);
-  const ord = turnOrder(g, X, A, mv, name ? new CALC.Move(G, name) : null), opt = {second: ord.first === false};
+  const ov = PACK ? packMove(G, mv) : null, name = calcNames(vg.g).mv.get(CALC.toID(mv.n)) || (ov && ov.name), g = vg.g, id = CALC.toID(mv.n);
+  const move = (n, o = {}) => new CALC.Move(G, n, ov ? Object.assign(o, {overrides: Object.assign({}, ov, o.overrides)}) : o); // every move handed to the library: a pack's has its own numbers
+  const ord = turnOrder(g, X, A, mv, name ? move(name) : null), opt = {second: ord.first === false};
   if (mv.c === 1) { // no damage, but one aimed at the target can still miss
     let H; if (mv.a != null) try { H = hitChance(g, A, D, {name: mv.n, category: 'Status'}, mv, field, opt); } catch (e) {}
     return {no: 'Status move', H, ord};
@@ -2788,19 +2816,19 @@ function calcRow(G, A, D, mv, vg, field, X) { // one move's result: {lo, hi, hp,
   try {
     const act = actChance(g, A, mv), haz = hazards(g, D, field), left = Math.max(0, D.curHP() - haz);
     if (OHKO.has(id)) { // the library has no damage for these: they either miss or take everything
-      const m = new CALC.Move(G, name), tid = n => +Object.keys(META.types).find(k => META.types[k] === n), mt = tid(m.type);
+      const m = move(name), tid = n => +Object.keys(META.types).find(k => META.types[k] === n), mt = tid(m.type);
       const eff = D.types.reduce((f, ty) => f * (tid(ty) ? factor(mt, tid(ty), g) : 1), 1), ice = id === 'sheercold' && g >= 7 && D.types.includes('Ice');
       const H = !eff || ice ? {p: 0, why: ['No effect']} : id === 'fissure' && g >= 3 && abOf(D) === 'levitate' && !BREAK.includes(abOf(A)) && !field.isGravity ? {p: 0, why: ['Levitate']} : hitChance(g, A, D, m, mv, field, opt);
       const p = H.p * act.p;
       return {hp: D.maxHP(), left: D.curHP(), ohko: true, H, act, ord, kos: left && p ? koBy(new Map([[0, 1 - p], [left, p]]), left) : [], ko: H.p ? 'One-hit KO when it hits' : H.why[0]};
     }
-    const data = G.moves.get(id) || {}, special = DC.a.z && canZ(vg) ? 'Z' : DC.a.dm && canMax(vg) ? 'Max' : '';
+    const data = G.moves.get(id) || ov || {}, special = ov && ov.bare ? '' : DC.a.z && canZ(vg) ? 'Z' : DC.a.dm && canMax(vg) ? 'Max' : '';
     const counts = special ? null : hitCounts(g, A, data), proxy = g === 1 && G1PROXY[id];
     const run = (crit, hits) => {
       const o = {isCrit: crit}; if (hits) o.hits = hits; if (special === 'Z') o.useZ = true; if (special === 'Max') o.useMax = true;
       if (DC.a.mu && itOf(A) === 'metronome') o.timesUsedWithMetronome = DC.a.mu;
-      if (proxy && !crit) return CALC.calculate(G, A, D, new CALC.Move(G, proxy, Object.assign(o, {overrides: {basePower: data.basePower}})), field);
-      return CALC.calculate(G, A, D, new CALC.Move(G, name, o), field);
+      if (proxy && !crit) return CALC.calculate(G, A, D, move(proxy, Object.assign(o, {overrides: {basePower: (ov || data).basePower || data.basePower}})), field);
+      return CALC.calculate(G, A, D, move(name, o), field);
     };
     const shown = counts ? (counts.find(c => c[0] === 3) || counts[0])[0] : 0, r = run(DC.f.crit, shown), hp = r.defender.maxHP();
     let ko = ''; try { ko = r.range()[1] ? r.kochance().text : ''; } catch (e) {}
@@ -2833,7 +2861,7 @@ function calcRow(G, A, D, mv, vg, field, X) { // one move's result: {lo, hi, hp,
       + (act.p < 1 ? line('Moves', pct(act.p), act.why.join(' · ')) : '') + (hitsNote ? line('Hits', counts.length > 1 ? `${counts[0][0]}–${counts[counts.length - 1][0]}` : counts[0][0], hitsNote + (counts.length > 1 ? ` · the sums above are for ${shown}` : '')) : '')
       + line('Expected', Math.round(exp * 10) / 10, `Average per use, counting ${[H.p < 1 ? 'misses' : '', 'critical hits', counts && counts.length > 1 ? 'the number of hits' : '', act.p < 1 ? 'lost turns' : ''].filter(Boolean).join(', ')}. No more than the target’s ${cur} HP is counted.${perHit ? ' Each hit checks accuracy, and a miss ends the move.' : ''}`);
     if (H.p < 1 || act.p < 1 || (counts && counts.length > 1) || perHit) ko = ''; // it assumes every hit lands; the KO odds below don't
-    return {lo, hi, hp, left: cur, ko, H, C, act, ord, exp, kos, haz, fixed, rec, hitsNote, per: per.length > 1 ? per.map(x => [...x.slice(0, 6), act.p * dMean(x[6], cur)]) : null, as: r.move.name !== name && !proxy ? r.move.name : '', clo: chi ? clo : 0, chi, bk: calcBreak(r, vg, mv.i, more, proxy ? name : '')};
+    return {lo, hi, hp, left: cur, ko, H, C, act, ord, exp, kos, haz, fixed, rec, hitsNote, per: per.length > 1 ? per.map(x => [...x.slice(0, 6), act.p * dMean(x[6], cur)]) : null, as: r.move.name !== name && !proxy ? r.move.name : '', bare: !!(ov && ov.bare), clo: chi ? clo : 0, chi, bk: calcBreak(r, vg, mv.i, more, proxy ? name : '')};
   } catch (e) { return {no: 'Can’t be worked out'}; }
 }
 // How a result comes about, for the Breakdown under each move. The library only hands back the finished numbers,
@@ -2872,7 +2900,7 @@ function calcBreak(r, vg, id, more = '', label = '') {
   if (d.isBurned) mods.push(['Burn', .5, 'Halves physical damage']);
   if (d.isHelpingHand) mods.push(['Helping Hand', 1.5, '']);
   const eff = mt ? dty.reduce((f, ty) => f * (tid(ty) ? factor(mt, tid(ty), g) : 1), 1) : 1;
-  if (eff !== 1) mods.push(['Type', eff, `${mv.type} against ${dty.join(' / ')}${dty !== r.defender.types ? ' (Tera)' : ''}`]);
+  if (eff !== 1) mods.push(['Type', eff, `${mv.type} against ${dty.filter(t => t !== '???').join(' / ')}${dty !== r.defender.types ? ' (Tera)' : ''}`]);
   const scr = !mv.isCrit && (F.defenderSide.isAuroraVeil || (phys ? F.defenderSide.isReflect : F.defenderSide.isLightScreen));
   if (scr) mods.push([(phys ? F.defenderSide.isReflect : F.defenderSide.isLightScreen) ? (phys ? 'Reflect' : 'Light Screen') : 'Aurora Veil', F.gameType === 'Doubles' ? fix(2 / 3) : .5, '']);
   const max = rolls[rolls.length - 1];
@@ -2887,7 +2915,7 @@ function calcBreak(r, vg, id, more = '', label = '') {
   let P2 = P, At2 = At, Df2 = Df, fin = 1, split = false;
   try {
     if (!I || !sfx) throw 0;
-    const G = CALC.Generations.get(g), crit = !!d.isCritical, born = (G.moves.get(CALC.toID(mv.name)) || {}).type;
+    const G = CALC.Generations.get(g), crit = !!d.isCritical, born = (mv.overrides || {}).type || (G.moves.get(CALC.toID(mv.name)) || {}).type;
     const ATE = ['Aerilate', 'Galvanize', 'Pixilate', 'Refrigerate', 'Normalize', 'Dragonize'], typed = !!born && born !== mv.type; // a type-changing ability's power boost, while the attacker has the ability
     const parts = (a, df, f) => { const m = mv.clone(), x = {};
       return sfx === 'ADV' ? [I.calculateBPModsADV(a, m, x, I.calculateBasePowerADV(a, df, m, x)), I.calculateAttackADV(G, a, df, m, x, crit), I.calculateDefenseADV(G, df, m, x, crit)]
@@ -2964,6 +2992,7 @@ async function showCalc() {
   }
   const atk = byId.get(DC.a.p);
   if (atk) try { det = (await shard(atk.s)).p[atk.i]; } catch (e) {} // for the attacker's move list; without it every move is offered
+  if (PACK) for (const e of [atk, byId.get(DC.d.p)]) if (e) try { const w = (await shard(e.s)).p[e.i].w; if (w) PKW.set(e.i, w / 10); } catch (x) {} // a pack's weights, kept with each Pokémon's details
   if (curHash !== 'calc') return;
   const G = CALC.Generations.get(vg.g), g = vg.g, inGame = gameSet(vg.i), ok = e => inGame ? inGame.has(e.i) : e.g <= g;
   const A = atk ? calcMon(G, DC.a, vg) : null, D = byId.get(DC.d.p) ? calcMon(G, DC.d, vg) : null, F = DC.f;
@@ -2990,7 +3019,7 @@ async function showCalc() {
     const evs = sp ? sp.ev.map((v, i) => v ? `${v} ${STATS[i]}` : '').filter(Boolean).join(' / ') : '';
     return `<div class="dc" data-side="${k}" role="button" tabindex="0"><div class="dch">${label}</div><div class="tm"><a href="#p${e.i}" aria-label="${esc(e.n)}">${spr(e.x, false)}</a><div class="tmi"><b>${esc(e.n)}</b><div class="ts">${pokeTypes(e, null, g).map(tb).join('')}</div></div><span class="abn">${ab && g >= 3 ? esc(ab.n) : ''}${it ? `<br>${esc(it.n)}` : ''}</span></div>
       <div class="how">${mon ? `Lv ${sp ? sp.l : s.l || S.lvl}${sp ? ` · ${esc(META.nat[sp.n][0])}${evs ? ' · ' + esc(evs) : ''}` : ''}` : `Not in the calculator for ${esc(vgName(vg.i))}`}</div>
-      ${mon && state(s) ? `<div class="how" style="color:var(--ink)">${esc(state(s))}</div>` : ''}${mon ? stats(s, mon) : ''}</div>`;
+      ${PACK && mon && ab && g >= 3 && !calcAb(g, ab) ? `<div class="how">${esc(ab.n)} · Not modelled</div>` : ''}${mon && state(s) ? `<div class="how" style="color:var(--ink)">${esc(state(s))}</div>` : ''}${mon ? stats(s, mon) : ''}</div>`;
   };
   const dx = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
   const row = id => {
@@ -3006,7 +3035,7 @@ async function showCalc() {
     const kos = r.kos && r.kos.length ? `<div class="dko"><span>KO</span>${r.kos.map(([k, p]) => `<div><b>${pct(p)}</b><i>${k === 1 ? '1 use' : k + ' uses'}</i></div>`).join('')}</div>` : '';
     // Hit is only worth a tile when it can miss.
     const tiles = r.H ? `<div class="dx">${r.fixed || r.ohko || !r.C ? '' : dx('Crit', pct(r.C.p))}${r.H.p < 1 ? dx('Hit', pct(r.H.p)) : ''}${r.act && r.act.p < 1 ? dx('Moves', pct(r.act.p)) : ''}</div>`.replace('<div class="dx"></div>', '') : '';
-    const notes = () => how(r.as ? `Used as ${r.as}` : '') + (r.per ? '' : how(r.hitsNote)) + how(r.rec) + order + scs + fx() + how(r.act && r.act.p < 1 ? r.act.why.join(' · ') : '');
+    const notes = () => how(r.as ? `Used as ${r.as}` : '') + how(r.bare ? 'Effects not modelled' : '') + (r.per ? '' : how(r.hitsNote)) + how(r.rec) + order + scs + fx() + how(r.act && r.act.p < 1 ? r.act.why.join(' · ') : '');
     // Under the damage: the uses a KO takes, from the fewest that can do it to the number that always does.
     // "3+" when no number is certain (it can miss, or it takes more than is worked out).
     const koR = !r.kos || !r.left ? '' : !r.kos.length ? (r.hi ? 'KO in 9+ uses' : '') : (([a], [z, p]) => `KO in ${p > .9995 ? rng(a, z) : a + '+'} ${p > .9995 && z === 1 ? 'use' : 'uses'}`)(r.kos[0], r.kos[r.kos.length - 1]);
@@ -3097,7 +3126,7 @@ function openSide(k, vg, again, pickMon) {
   <div class="fsb ed"><div id="ea"></div><div id="ei"></div><div id="esp"></div><div id="ebt"></div></div>
   <div class="fsf"><button class="rs" data-chg>Change</button><button class="ap" data-x>Done</button></div>`, 'fs tall mid');
   const el = $('#sheetIn'), cur = () => { const ids = abs.map(a => a[0]); return ids.includes(s.a) ? s.a : ids[0] || 0; };
-  const drawA = () => { $('#ea').innerHTML = abs.length ? '<div class="gg">Ability</div>' + abs.map(([a, h]) => { const x = abById.get(a), on = a === cur(); return `<button class="opt ${on ? 'on' : ''}" data-ab="${a}" aria-pressed="${on}"><b>${esc(x.n)}${h ? ' <span class="tag">Hidden</span>' : ''}</b><span>${esc(x.e || x.f || '')}</span></button>`; }).join('') : ''; };
+  const drawA = () => { $('#ea').innerHTML = abs.length ? '<div class="gg">Ability</div>' + abs.map(([a, h]) => { const x = abById.get(a), on = a === cur(); return `<button class="opt ${on ? 'on' : ''}" data-ab="${a}" aria-pressed="${on}"><b>${esc(x.n)}${h ? ' <span class="tag">Hidden</span>' : ''}${PACK && !calcAb(g, x) ? ' <span class="tag">Not modelled</span>' : ''}</b><span>${esc(x.e || x.f || '')}</span></button>`; }).join('') : ''; };
   const drawI = () => { if (g < 2) return; const it = itById.get(s.it); $('#ei').innerHTML = `<div class="gg">Item</div><div class="wrap">${it ? `<button class="chip on" data-unit aria-label="Remove item">${esc(it.n)}<i>×</i></button>` : '<button class="chip" data-additem>+ Item</button>'}</div>`; };
   $('#esp').innerHTML = sp ? '<div class="gg">Stats</div>' + spreadHtml(sp, B, e, s.bo || []) : osp ? '<div class="gg">Stats</div>' + spreadHtml(osp, B, e) : `<div class="gg">Level</div><div class="spt"><label>Level<input type="number" inputmode="numeric" min="1" max="100" data-lv value="${s.l || S.lvl}"></label></div>`;
   if (sp || osp) spreadPaint($('#esp [data-spread]'), sp || osp, B, e);
@@ -3157,14 +3186,15 @@ function crAt(sid, cr, vg) {
 const ULTRA = new Set([793, 794, 795, 796, 797, 798, 799, 803, 804, 805, 806]);
 const MOON4 = new Set([29, 30, 31, 32, 33, 34, 35, 36, 173, 39, 40, 174, 300, 301]), MOON7 = new Set([30, 33, 35, 39, 300, 517]); // HGSS: the whole family; later: the Pokémon itself
 const APRICORN = ['Level Ball', 'Lure Ball', 'Moon Ball', 'Love Ball', 'Heavy Ball', 'Fast Ball'];
-const hasApri = vg => vg.g === 2 || vg.i === 10 || vg.g === 7 || [20, 21, 22, 25, 26, 27].includes(vg.i);
+const MOONC = new Set([...MOON4, 517, 518]); // CFRU: those families and Munna's
+const hasApri = vg => vg.g === 2 || vg.i === 10 || vg.g === 7 || [20, 21, 22, 25, 26, 27].includes(vg.i) || vg.rules === 'cfru';
 function ballsIn(vg) {
   const g = vg.g, L = ['Poké Ball', 'Great Ball', 'Ultra Ball', 'Master Ball'];
   if (g >= 3) L.push('Net Ball', 'Dive Ball', 'Nest Ball', 'Repeat Ball', 'Timer Ball');
   if (g >= 4) L.push('Dusk Ball', 'Quick Ball');
   if (hasApri(vg)) L.push(...APRICORN);
   if (g >= 7 && vg.i !== 23) L.push('Beast Ball');
-  if ([20, 21, 22, 25, 26, 27].includes(vg.i)) L.push('Dream Ball');
+  if ([20, 21, 22, 25, 26, 27].includes(vg.i) || vg.rules === 'cfru') L.push('Dream Ball');
   return L;
 }
 // Balls that catch exactly as a Poké Ball does.
@@ -3189,10 +3219,16 @@ const DEXT = ['0–30', '31–150', '151–300', '301–450', '451–600', '601+
 //          Sword and Shield one above the badge's level can't be caught at all.
 // Gen IX   Low levels are easier; ×0.8 for each badge short of the Pokémon's level; Catching Power and
 //          catching it off guard help.
+// CFRU     (vg.rules === 'cfru': the Complete Fire Red Upgrade engine, which ROM hacks such as Pokémon Unbound are
+//          built on; read from its src/catching.c.) Its own mix, in whole numbers: Gen III's a and shake check with
+//          today's balls (Gen VII's numbers), Gen VIII's low-level bonus, sleep ×2.5 and any other status ×1.5
+//          (freeze is frostbite there), ÷10 for a Pokémon above your own's level until the game is cleared, and a
+//          critical capture, by Pokédex and Catching Charm, that needs 2 checks instead of 4.
+//          Left out there: wild double battles (harder with a small Pokédex), raids (×4), the Safari Zone.
 // Left out: the Safari Zone, raids, first-route and story captures, and rounding to 1/4096 in Gen V+.
 function catchBalls(q) {
   const vg = q.vg, g = vg.g, M = Math.max(1, q.M), H = Math.max(1, Math.min(M, q.H)), lvl = q.lvl, yl = q.yl || 1, turn = Math.max(1, q.turn || 1), dex = q.dex ?? 2;
-  const slp = q.st === 'slp' || q.st === 'frz', ail = !!q.st && !slp, ub = g >= 7 && ULTRA.has(q.sid), kg = q.w / 10, bd = q.bd ?? 8;
+  const cfru = vg.rules === 'cfru', slp = q.st === 'slp' || (q.st === 'frz' && !cfru), ail = !!q.st && !slp, ub = g >= 7 && ULTRA.has(q.sid), kg = q.w / 10, bd = q.bd ?? 8;
   const half = n => Math.floor(yl / n);
   const lev = g >= 7 ? (half(4) >= lvl ? 8 : half(2) >= lvl ? 4 : yl > lvl ? 2 : 1) : half(4) > lvl ? 8 : half(2) > lvl ? 4 : yl > lvl ? 2 : 1;
   const heavy = g === 2 ? (kg >= 409.6 ? 40 : kg >= 307.2 ? 30 : kg >= 204.8 ? 20 : kg >= 102.4 ? 0 : -20) : g === 4 ? (kg >= 409.6 ? 40 : kg >= 307.2 ? 30 : kg >= 204.8 ? 20 : -20) : kg >= 300 ? 30 : kg >= 200 ? 20 : kg >= 100 ? 0 : -20;
@@ -3201,14 +3237,14 @@ function catchBalls(q) {
     'Poké Ball': () => [1, ''], 'Great Ball': () => [1.5, ''], 'Ultra Ball': () => [2, ''], 'Master Ball': () => [0, ''],
     'Net Ball': () => [q.types.includes(11) || q.types.includes(7) ? (g >= 7 ? 3.5 : 3) : 1, 'Water or Bug'],
     'Dive Ball': () => [(g === 3 ? q.water : q.water || q.fish) ? 3.5 : 1, g === 3 ? 'Underwater' : g === 9 ? 'In water' : 'Surfing or fishing'],
-    'Nest Ball': () => [g <= 4 ? Math.max(1, (40 - lvl) / 10) : g <= 6 || lvl < 30 ? Math.max(1, (41 - lvl) / 10) : 1, 'Low level'],
+    'Nest Ball': () => [g <= 4 ? Math.max(1, (40 - lvl) / 10) : g <= 6 || cfru || lvl < 30 ? Math.max(1, (41 - lvl) / 10) : 1, 'Low level'],
     'Repeat Ball': () => [q.seen ? (g >= 7 ? 3.5 : 3) : 1, 'Caught before'],
-    'Timer Ball': () => [Math.min(4, g <= 4 ? (turn + 9) / 10 : 1 + (turn - 1) * 1229 / 4096), 'Later turns'],
+    'Timer Ball': () => [Math.min(4, g <= 4 ? (turn + 9) / 10 : 1 + (turn - 1) * (cfru ? .3 : 1229 / 4096)), 'Later turns'],
     'Dusk Ball': () => [q.dark ? (g >= 7 ? 3 : 3.5) : 1, 'Night or cave'],
     'Quick Ball': () => [turn === 1 ? (g >= 5 ? 5 : 4) : 1, 'First turn'],
     'Level Ball': () => [lev, 'Your level higher'],
     'Lure Ball': () => [g === 9 ? (q.water ? 4 : 1) : q.fish ? (g === 7 ? 5 : g === 8 ? 4 : 3) : 1, g === 9 ? 'In water' : 'Fishing'],
-    'Moon Ball': () => [g === 2 ? 1 : (g === 4 ? MOON4 : MOON7).has(q.sid) ? 4 : 1, g === 2 ? 'Never works' : 'Moon Stone evolution'],
+    'Moon Ball': () => [g === 2 ? 1 : (cfru ? MOONC : g === 4 ? MOON4 : MOON7).has(q.sid) ? 4 : 1, g === 2 ? 'Never works' : 'Moon Stone evolution'],
     'Love Ball': () => [q.love ? 8 : 1, g === 2 ? 'Same species and gender' : 'Same species, opposite gender'],
     'Heavy Ball': () => [1, 'Heavy', heavy],
     'Fast Ball': () => [(g === 2 ? [81, 88, 114].includes(q.sid) : q.spe >= 100) ? 4 : 1, g === 2 ? 'Magnemite, Grimer, Tangela' : 'Base Speed 100+'],
@@ -3221,7 +3257,7 @@ function catchBalls(q) {
   if ([20, 21, 22].includes(vg.i) && lvl > (bd >= 8 ? 100 : 20 + 5 * bd)) block = 'Needs more Gym Badges';
   // Each ball's chance, with the working as lines of [label, value, note] for the Breakdown.
   const f2 = x => +x.toFixed(2), pc = x => (x > 0 && x < .001 ? '<0.1' : +(x * 100).toFixed(1)) + '%', sign = n => (n < 0 ? '−' : '+') + Math.abs(n);
-  const stn = slp ? 'Asleep or frozen' : 'Burned, poisoned or paralyzed';
+  const stn = cfru ? (slp ? 'Asleep' : 'Any other status') : slp ? 'Asleep or frozen' : 'Burned, poisoned or paralyzed';
   const chance = (n, m, add, t) => {
     const L = [], ln = (k, v, note = '') => { L.push([k, String(v), note]); }, done = p => ({p, L});
     if (n === 'Master Ball') { ln('Chance', '100%', 'Never fails'); return done(1); }
@@ -3269,6 +3305,25 @@ function catchBalls(q) {
       ln('Chance', pc(p), '4 checks in a row');
       return done(p);
     }
+    if (cfru) {
+      const C = n === 'Heavy Ball' ? Math.max(1, C0 + add) : C0, B10 = ub && n !== 'Beast Ball' ? 1 : Math.round(m * 10), fl = Math.floor;
+      if (n === 'Heavy Ball') { ln('Ball', sign(add), [ub ? '' : t, 'added to the catch rate'].filter(Boolean).join(' · ')); if (C !== C0) ln('Catch rate', C, 'With the ball, 1 at least'); if (ub) ln('Ultra Beast', '×0.1', 'Any ball but a Beast Ball'); }
+      else ln('Ball', '×' + B10 / 10, ub && n !== 'Beast Ball' ? 'Ultra Beast: any ball but a Beast Ball' : t);
+      ln('Max HP', M); ln('HP', H); ln('HP factor', '×' + f2((3 * M - 2 * H) / (3 * M)), hpf);
+      let X = fl(fl(C * B10 / 10) * (3 * M - 2 * H) / (3 * M));
+      if (lvl <= 20) { X = fl(X * (30 - lvl) / 10); ln('Low level', '×' + (30 - lvl) / 10, `(30 − ${lvl}) / 10, level 20 and below`); }
+      if (q.st) { X = fl(X * (slp ? 25 : 15) / 10); ln('Status', slp ? '×2.5' : '×1.5', stn); }
+      if (!q.gc && yl < lvl) { X = fl(X / 10); ln('Level', '×0.1', 'Above your level before the game is cleared'); }
+      ln('a', X, X >= 255 ? '255 or more always catches' : 'Each step rounds down');
+      if (X >= 255) { ln('Chance', '100%'); return done(1); }
+      X = Math.max(1, X);
+      const y = Math.min(1, fl(1048560 / fl(Math.sqrt(fl(Math.sqrt(fl(16711680 / X)))))) / 65536), dc = [0, 5, 10, 15, 20, 25][dex] * (q.charm ? 2 : 1);
+      const cc = Math.min(256, fl(fl(X * dc / 10) / 6)) / 256, p = cc * y ** 2 + (1 - cc) * y ** 4;
+      ln('Shake', pc(y), `${Math.round(y * 65536)} / 65536, one check`);
+      ln('Crit', pc(cc), `⌊a × ${dc / 10} / 6⌋ / 256 · Pokédex ${DEXT[dex]}${q.charm ? ' · Catching Charm' : ''}`);
+      ln('Chance', pc(p), cc ? 'Critical capture: 2 checks · otherwise 4 in a row' : '4 checks in a row');
+      return done(p);
+    }
     let C = C0 + add;
     const B = ub && n !== 'Beast Ball' ? 410 / 4096 : m;
     if (n === 'Heavy Ball') {
@@ -3313,7 +3368,7 @@ function catchBalls(q) {
 // and the calculator give the same numbers. '' for a ball the game doesn't have or a game without a calculator.
 // Change a rule there and change its sentence here.
 function ballText(n, vg) {
-  const g = vg.g, plain = ballsPlain(vg).includes(n);
+  const g = vg.g, plain = ballsPlain(vg).includes(n), cfru = vg.rules === 'cfru';
   if (NOCATCH.has(vg.i) || !(plain || ballsIn(vg).includes(n))) return '';
   const old = g === 2 || vg.i === 10, or1 = ' ×1 otherwise.'; // Gen II and HGSS: an Apricorn ball changes the catch rate itself
   const T = {
@@ -3324,7 +3379,7 @@ function ballText(n, vg) {
     'Net Ball': () => `×${g >= 7 ? 3.5 : 3} on Water or Bug types.` + or1,
     'Dive Ball': () => `×3.5 ${g === 3 ? 'underwater' : g === 9 ? 'on a Pokémon in water' : 'surfing or fishing'}.` + or1,
     'Nest Ball': () => g <= 4 ? '×(40 − level) / 10: ×3.9 level 1, ×3 level 10, ×2 level 20 and ×1 from level 30.'
-      : g <= 6 ? '×(41 − level) / 10: ×4 level 1, ×3.1 level 10, ×2.1 level 20 and ×1 from level 31.'
+      : g <= 6 || cfru ? '×(41 − level) / 10: ×4 level 1, ×3.1 level 10, ×2.1 level 20 and ×1 from level 31.'
       : '×(41 − level) / 10 below level 30: ×4 level 1, ×3.1 level 10, ×2.1 level 20 and ×1 from level 30.',
     'Repeat Ball': () => `×${g >= 7 ? 3.5 : 3} on a species caught before.` + or1,
     'Timer Ball': () => g <= 4 ? '×1 turn 1, +0.1 per turn: ×2 turn 11, ×3 turn 21 and max of ×4 turn 31.' : '×1 turn 1, +0.3 per turn: ×2.5 turn 6 and max of ×4 turn 11.',
@@ -3333,7 +3388,7 @@ function ballText(n, vg) {
     'Level Ball': () => (g >= 7 ? '×2 your level higher, ×4 at least double, ×8 at least four times.' : '×2 your level higher, ×4 more than double, ×8 more than four times.') + or1 + (g === 2 ? ' Ignores HP and status.' : ''),
     'Lure Ball': () => g === 9 ? '×4 on a Pokémon in water.' + or1 : `×${g === 7 ? 5 : g === 8 ? 4 : 3} fishing.` + or1,
     'Moon Ball': () => g === 2 ? 'Always ×1 (bug: meant to be ×4 on Moon Stone evolutions).'
-      : g === 4 ? '×4 on the Nidoran, Clefairy, Jigglypuff and Skitty families.' + or1 : '×4 on Nidorina, Nidorino, Clefairy, Jigglypuff, Skitty and Munna.' + or1,
+      : cfru ? '×4 on the Nidoran, Clefairy, Jigglypuff, Skitty and Munna families.' + or1 : g === 4 ? '×4 on the Nidoran, Clefairy, Jigglypuff and Skitty families.' + or1 : '×4 on Nidorina, Nidorino, Clefairy, Jigglypuff, Skitty and Munna.' + or1,
     'Love Ball': () => `×8 on your Pokémon’s species, ${g === 2 ? 'same gender (bug: meant to be opposite)' : 'opposite gender'}.` + or1,
     'Heavy Ball': () => 'Catch rate by weight: ' + (g === 2 ? '+40 from 409.6 kg, +30 from 307.2 kg, +20 from 204.8 kg, +0 from 102.4 kg, −20 below.' : g === 4 ? '+40 from 409.6 kg, +30 from 307.2 kg, +20 from 204.8 kg, −20 below.' : '+30 from 300 kg, +20 from 200 kg, +0 from 100 kg, −20 below.'),
     'Fast Ball': () => g === 2 ? '×4 on Magnemite, Grimer and Tangela only (bug).' + or1 : '×4 on base Speed 100+.' + or1,
@@ -3345,7 +3400,7 @@ function ballText(n, vg) {
 }
 // catch:end
 const CT = Object.assign({p: 0, l: 0, st: '', turn: 1, yl: 50, dex: 2, pow: 0, bd: 8}, store.get('ct', {}) || {}); // ball: the one the Breakdown shows
-const saveCT = () => store.set('ct', CT), TRK = ['dex', 'bd', 'charm', 'pow', 'yl'];
+const saveCT = () => store.set('ct', CT), TRK = ['dex', 'bd', 'charm', 'pow', 'yl', 'gc'];
 // "Capture rate" on a Pokémon's page opens it here; one of its Locations does too, as a fresh encounter there.
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-ct]'); if (!a) return;
@@ -3393,7 +3448,7 @@ async function showCatch() {
   const ask = () => {
     const {M, H} = hpOf();
     return {vg, cr, M, H, lvl: lv(), st: CT.st, types, w: det.w || 0, spe: B[5], sid: e.s, name: e.n, turn: CT.turn, yl: CT.yl, dark: CT.dark, water: CT.water, fish: CT.fish, seen: CT.seen, love: CT.love,
-      dex: CT.dex, charm: CT.charm, grass: CT.grass, pow: CT.pow, off: CT.off, bd: CT.bd};
+      dex: CT.dex, charm: CT.charm, grass: CT.grass, pow: CT.pow, off: CT.off, bd: CT.bd, gc: CT.gc};
   };
   const icon = n => { const it = ITEMS && ITEMS.list.find(x => x.n === n); return it ? `<a href="#i${it.i}" aria-label="${esc(n)}">${ispr(it.x)}</a>` : '<i class="isp none"></i>'; };
   // Throwing the same ball turn after turn: the average number of throws it takes, and the throws needed to have
@@ -3420,6 +3475,7 @@ async function showCatch() {
     const a = hpf + eq('a', t('Catch rate'), x, t('Ball'), x, t('HP factor'), x, t('Status'), ...(g >= 5 ? [x, t('Other')] : []));
     const shake = eq('Shake', sup(par(frac(t('a'), n(255))), g <= 5 ? frac(n(1), n(4)) : frac(n(3), n(16))));
     if (g <= 4) return a + shake + eq('Chance', sup(t('Shake'), n(4)));
+    if (cfru) return a + eq('Shake', sup(par(frac(t('a'), n(255))), frac(n(1), n(4)))) + eq('Chance', t('Crit'), x, sup(t('Shake'), n(2)), o('+'), par(n(1), o('−'), t('Crit')), x, sup(t('Shake'), n(4)));
     return a + shake + eq('Chance', t('Crit'), x, t('Shake'), o('+'), par(n(1), o('−'), t('Crit')), x, sup(t('Shake'), n(g === 5 ? 3 : 4)));
   };
   // A ball's own numbers, under its row once it is tapped (CT.ball, open while CT.bk).
@@ -3437,15 +3493,15 @@ async function showCatch() {
   };
   const sel = (k, opts, cur) => `<select data-cv="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   const num = (k, v, max) => `<input type="number" inputmode="numeric" min="1" max="${max}" data-cv="${k}" ${k === 'ch' ? 'data-cap="[data-cv=mh]"' : ''} value="${v}">`, hp = hpOf();
-  const POW = g === 5 ? 'Capture Power' : g === 6 ? 'O-Power' : g === 9 ? 'Catching Power' : '', youLv = has('Level Ball') || g === 8;
+  const cfru = vg.rules === 'cfru', POW = g === 5 ? 'Capture Power' : g === 6 ? 'O-Power' : g === 9 ? 'Catching Power' : '', youLv = has('Level Ball') || g === 8;
   // Two folds under the wild Pokémon. Encounter: how it was met (one way at a time) and where. Trainer: the save file's side, kept per game.
   const found = [['', 'Land'], ...(g === 5 ? [['grass', 'Dark grass']] : []), ...(has('Dive Ball') ? [['water', g === 3 ? 'Underwater' : g === 9 ? 'In water' : 'Surfing']] : []), ...(g !== 9 && (has('Lure Ball') || g >= 4) ? [['fish', 'Fishing']] : [])];
   const foundNow = () => found.find(x => x[0] && CT[x[0]]) || found[0];
   const encChips = [['dark', 'Night or cave', has('Dusk Ball')], ['off', 'Off guard', g === 9]].filter(x => x[2]);
-  const trChips = [['seen', 'Caught before', has('Repeat Ball')], ['love', 'Love Ball pair', has('Love Ball')], ['pow', 'Roto Catch', vg.i === 18], ['charm', 'Catching Charm', [20, 21, 22, 25, 26, 27].includes(vg.i)]].filter(x => x[2]);
-  const trSel = () => [g >= 5 ? ['Pokédex', sel('dex', DEXT.map((l, i) => [i, l]), CT.dex)] : 0, POW ? [POW, sel('pow', [[0, 'None'], [1, 'Lv 1'], [2, 'Lv 2'], [3, 'Lv 3']], CT.pow)] : 0, g >= 8 ? ['Badges', sel('bd', [0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => [n, n]), CT.bd)] : 0, youLv ? ['Your level', num('yl', CT.yl, 100)] : 0].filter(Boolean);
+  const trChips = [['seen', 'Caught before', has('Repeat Ball')], ['love', 'Love Ball pair', has('Love Ball')], ['pow', 'Roto Catch', vg.i === 18], ['charm', 'Catching Charm', [20, 21, 22, 25, 26, 27].includes(vg.i) || cfru], ['gc', 'Game cleared', cfru]].filter(x => x[2]);
+  const trSel = () => [g >= 5 ? ['Pokédex', sel('dex', DEXT.map((l, i) => [i, l]), CT.dex)] : 0, POW ? [POW, sel('pow', [[0, 'None'], [1, 'Lv 1'], [2, 'Lv 2'], [3, 'Lv 3']], CT.pow)] : 0, g >= 8 && !cfru ? ['Badges', sel('bd', [0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => [n, n]), CT.bd)] : 0, youLv ? ['Your level', num('yl', CT.yl, 100)] : 0].filter(Boolean);
   const FOLDS = [['enc', 'Encounter', found.length > 1 || encChips.length, () => [found.length > 1 ? foundNow()[1] : '', ...encChips.filter(c => CT[c[0]]).map(c => c[1])].filter(Boolean).join(' · ') || 'None'],
-    ['tr', 'Trainer', trSel().length || trChips.length, () => [g >= 5 ? 'Pokédex ' + DEXT[CT.dex] : '', POW && CT.pow ? `${POW} ${CT.pow}` : '', g >= 8 && CT.bd < 8 ? `${CT.bd} Badges` : '', ...trChips.filter(c => CT[c[0]]).map(c => c[1])].filter(Boolean).join(' · ') || 'None']].filter(x => x[2]);
+    ['tr', 'Trainer', trSel().length || trChips.length, () => [g >= 5 ? 'Pokédex ' + DEXT[CT.dex] : '', POW && CT.pow ? `${POW} ${CT.pow}` : '', g >= 8 && !cfru && CT.bd < 8 ? `${CT.bd} Badges` : '', ...trChips.filter(c => CT[c[0]]).map(c => c[1])].filter(Boolean).join(' · ') || 'None']].filter(x => x[2]);
   if (!FOLDS.some(x => x[0] === S.cfo)) S.cfo = '';
   const chipH = cs => cs.length ? `<div class="wrap">${cs.map(([k, l]) => `<button class="chip ${CT[k] ? 'on' : ''}" data-cf="${k}" aria-pressed="${!!CT[k]}">${l}</button>`).join('')}</div>` : '';
   const panel = () => S.cfo === 'enc' ? `${found.length > 1 ? `<div class="seg">${found.map(([k, l]) => `<button class="${foundNow()[0] === k ? 'on' : ''}" data-fb="${k}" aria-pressed="${foundNow()[0] === k}">${l}</button>`).join('')}</div>` : ''}${chipH(encChips)}`
@@ -3682,6 +3738,7 @@ Promise.all([...['index', 'meta', 'moves', 'chains'].map(n => getJSON(`data/${n}
     try { const L = packList(), x = L.find(p => p.id === PACK.id); if (x && x.vg !== PACK.vg) { x.vg = PACK.vg; localStorage.setItem('pdex.packs', JSON.stringify(L)); } } catch (e) {} // lists from before vg was kept
     if (!PACK.calc) NOCALC.add(PACK.vg);
     if (!PACK.catch) NOCATCH.add(PACK.vg);
+    else if (typeof PACK.catch === 'string') vgById.get(PACK.vg).rules = PACK.catch; // an engine's own capture routine (catchBalls); true: the official rules of its generation
   }
   gameBtn(); route(); if (!packAsk()) afterReload();
   loadItems().catch(() => {});

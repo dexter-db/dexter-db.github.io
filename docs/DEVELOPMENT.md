@@ -88,6 +88,14 @@ docs/
   library's own Pokémon (`calcMon`) and asks it for each move's result
   (`calcRow`). The two sides and the field are kept as `pdex.dc`. Games whose
   battle rules the library doesn't have are listed in `NOCALC`.
+- **A pack in the calculator** (`"calc": true`): the library only has the
+  official data, so the pack's is laid over it with the library's `overrides`:
+  base stats, types and weight in `calcMon`, power, type and category in
+  `packMove` (used by `move` in `calcRow`, the one place a move is made).
+  What the library's generation lacks stands on a newer generation's entry
+  (`calcAny`), or on nothing: such a move is `bare` and its row says
+  "Effects not modelled". `calcAb` turns a `like` ability into the one it
+  copies; one the library doesn't have goes in as none and the side says so.
 - **Odds** are Dexter's own, since the library only works out damage.
   `hitChance`, `critChance` and `actChance` (a turn lost to paralysis,
   sleep, freeze, confusion or infatuation) follow the picked generation;

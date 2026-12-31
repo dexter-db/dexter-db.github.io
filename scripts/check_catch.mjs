@@ -8,7 +8,7 @@ const src = html.slice(html.indexOf('// catch:begin'), html.indexOf('// catch:en
 const ctx = {}; vm.createContext(ctx); vm.runInContext(src + '\nthis.api = {catchBalls, crAt, ballsIn, ballText};', ctx);
 const {catchBalls, crAt, ballsIn, ballText} = ctx.api;
 const VG = {rb: {i: 1, g: 1}, y: {i: 2, g: 1}, gs: {i: 3, g: 2}, rs: {i: 5, g: 3}, e: {i: 6, g: 3}, dp: {i: 8, g: 4}, hgss: {i: 10, g: 4}, bw: {i: 11, g: 5}, xy: {i: 15, g: 6}, oras: {i: 16, g: 6},
-  sm: {i: 17, g: 7}, usum: {i: 18, g: 7}, swsh: {i: 20, g: 8}, bdsp: {i: 23, g: 8}, sv: {i: 25, g: 9}};
+  sm: {i: 17, g: 7}, usum: {i: 18, g: 7}, swsh: {i: 20, g: 8}, bdsp: {i: 23, g: 8}, sv: {i: 25, g: 9}, cfru: {i: 1001, g: 8, rules: 'cfru'}};
 const base = {cr: 45, M: 100, H: 100, lvl: 50, st: '', types: [1], w: 500, spe: 50, sid: 1, turn: 2, yl: 50, dex: 0, bd: 8};
 const p = (vg, ball, o = {}) => { const r = catchBalls({...base, vg: VG[vg], ...o}).rows.find(x => x.n === ball); if (!r) throw new Error(`${ball} not in ${vg}`); return r.p; };
 let bad = 0;
@@ -73,6 +73,26 @@ eq('Kyogre in Gen III', crAt(382, 3, VG.e), 5); eq('Kyogre in X and Y', crAt(382
 eq('Rayquaza in Gen III', crAt(384, 45, VG.e), 3); eq('Rayquaza in X and Y', crAt(384, 45, VG.xy), 3); eq('Rayquaza in ORAS', crAt(384, 45, VG.oras), 45);
 eq('Dialga in Gen IV', crAt(483, 3, VG.dp), 30); eq('Dialga in X and Y', crAt(483, 3, VG.xy), 30); eq('Dialga in ORAS', crAt(483, 3, VG.oras), 3);
 eq('Reshiram in Gen V', crAt(643, 3, VG.bw), 45); eq('Reshiram in X and Y', crAt(643, 3, VG.xy), 45); eq('Reshiram in Sun and Moon', crAt(643, 3, VG.sm), 3); eq('Kartana in Sun and Moon', crAt(798, 45, VG.sm), 255);
+// CFRU (a pack's engine; src/catching.c): a = ⌊⌊C × B/10⌋ × (3M − 2H) / 3M⌋, then ⌊× (30 − level)/10⌋ to level 20, ⌊× 2.5⌋ asleep or
+// ⌊× 1.5⌋ another status, ⌊/ 10⌋ above your level before the game is cleared; Gen III's shake check, 4 times, or 2 on a critical
+// capture, whose chance is ⌊⌊a × Pokédex × charm / 10⌋ / 6⌋ / 256.
+const y1 = X => Math.floor(1048560 / Math.floor(Math.sqrt(Math.floor(Math.sqrt(Math.floor(16711680 / X)))))) / 65536;
+const cf = (X, dc = 0) => { const y = y1(X), cc = Math.floor(Math.floor(X * dc / 10) / 6) / 256; return cc * y ** 2 + (1 - cc) * y ** 4; };
+near('CFRU Poké Ball, full HP', p('cfru', 'Poké Ball'), cf(15));
+near('CFRU Ultra Ball, 1 HP, asleep', p('cfru', 'Ultra Ball', {H: 1, st: 'slp'}), cf(Math.floor(Math.floor(90 * 298 / 300) * 2.5)));
+near('CFRU freeze is frostbite: ×1.5', p('cfru', 'Poké Ball', {st: 'frz'}), cf(22));
+near('CFRU low level', p('cfru', 'Poké Ball', {lvl: 5, yl: 50}), cf(Math.floor(15 * 25 / 10)));
+near('CFRU above your level, game not cleared', p('cfru', 'Ultra Ball', {lvl: 60, yl: 50}), cf(3));
+near('CFRU above your level, game cleared', p('cfru', 'Ultra Ball', {lvl: 60, yl: 50, gc: true}), cf(30));
+near('CFRU critical capture, Pokédex 601+', p('cfru', 'Ultra Ball', {H: 1, dex: 5}), cf(89, 25));
+near('CFRU critical capture with the charm', p('cfru', 'Ultra Ball', {H: 1, dex: 2, charm: true}), cf(89, 20));
+near('CFRU Timer Ball on turn 6', p('cfru', 'Timer Ball', {turn: 6}), cf(Math.floor(Math.floor(45 * 25 / 10) / 3)));
+near('CFRU Nest Ball at level 30 is ×1.1', p('cfru', 'Nest Ball', {lvl: 30, yl: 50}), cf(Math.floor(Math.floor(45 * 11 / 10) / 3)));
+near('CFRU Dusk Ball is ×3', p('cfru', 'Dusk Ball', {dark: true}), cf(45));
+near('CFRU Moon Ball knows Munna', p('cfru', 'Moon Ball', {sid: 517}), cf(60));
+near('CFRU other balls on an Ultra Beast', p('cfru', 'Ultra Ball', {sid: 793}), cf(Math.floor(Math.floor(45 / 10) / 3)));
+near('CFRU Beast Ball on anything else', p('cfru', 'Beast Ball'), cf(Math.floor(Math.floor(45 / 10) / 3)));
+near('CFRU catch rate 255, 1 HP, asleep', p('cfru', 'Poké Ball', {cr: 255, H: 1, st: 'slp'}), 1);
 // The item pages' wording: every ball in every game has some, and its numbers are the calculator's.
 for (const vg of Object.keys(VG)) for (const n of ballsIn(VG[vg])) if (!ballText(n, VG[vg])) { bad++; console.log(`FAIL no wording for ${n} in ${vg}`); }
 const mult = (vg, ball, o) => +catchBalls({...base, vg: VG[vg], ...o}).rows.find(x => x.n === ball).m.slice(1);
