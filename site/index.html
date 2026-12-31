@@ -2936,7 +2936,7 @@ function calcRow(G, A, D, mv, vg, field, X) { // one move's result: {lo, hi, hp,
   if (!name) return {no: 'Not in the calculator'};
   const line = (k, v, note) => `<div><span>${k}</span><b>${v}</b>${note ? `<i>${esc(note)}</i>` : ''}</div>`;
   // The chance to knock out within 1, 2, 3 ... uses: the spread added to itself, stopping at the target's HP.
-  const koBy = (U, hp) => { const out = []; let cum = dOne(0); for (let k = 1; k <= 8; k++) { cum = dConv(cum, U, hp); const p = Math.min(1, (cum.get(hp) || 0) + 1e-9); if (p > 1e-6) out.push([k, p]); if (p > .9995 || out.length === 4) break; } return out; };
+  const koBy = (U, hp) => { const out = []; let cum = dOne(0); for (let k = 1; k <= 8; k++) { cum = dConv(cum, U, hp); const p = Math.min(1, (cum.get(hp) || 0) + 1e-9); if (p > 1e-6) out.push([k, p]); if (p > .9995) break; } return out; };
   try {
     const act = actChance(g, A, mv), haz = hazards(g, D, field), left = Math.max(0, D.curHP() - haz);
     if (OHKO.has(id)) { // the library has no damage for these: they either miss or take everything
@@ -3121,15 +3121,16 @@ function battleRow(c, id) {
     const fx = () => { if (!mv.ec || scl.length || !mv.e || !A || !D) return ''; const aa = abOf(A), off = g >= 5 && aa === 'sheerforce' ? 'Sheer Force' : g >= 3 && !BREAK.includes(aa) && abOf(D) === 'shielddust' ? 'Shield Dust' : g >= 9 && itOf(D) === 'covertcloak' ? 'Covert Cloak' : '';
       return how(`${mv.e.replace(/\.$/, '')} · ${off ? 'stopped by ' + off : Math.min(100, mv.ec * (g >= 3 && aa === 'serenegrace' ? 2 : 1)) + '%'}`); };
     const order = r.ord && r.ord.pr ? how(`Priority ${stage(r.ord.pr)} · moves ${r.ord.first ? 'first' : 'last'}`) : '';
-    const kos = r.kos && r.kos.length ? `<div class="dko"><span>KO</span>${r.kos.map(([k, p]) => `<div><b>${pct(p)}</b><i>${k === 1 ? '1 use' : k + ' uses'}</i></div>`).join('')}</div>` : '';
+    const kos = r.kos && r.kos.length ? `<div class="dko"><span>KO</span>${r.kos.slice(0, 4).map(([k, p]) => `<div><b>${pct(p)}</b><i>${k === 1 ? '1 use' : k + ' uses'}</i></div>`).join('')}</div>` : '';
     // Hit is only worth a tile when it can miss.
     const tiles = r.H ? `<div class="dx">${r.fixed || r.ohko || !r.C ? '' : dx('Crit', pct(r.C.p))}${r.H.p < 1 ? dx('Hit', pct(r.H.p)) : ''}${r.act && r.act.p < 1 ? dx('Moves', pct(r.act.p)) : ''}</div>`.replace('<div class="dx"></div>', '') : '';
     const notes = () => how(r.as ? `Used as ${r.as}` : '') + how(r.bare ? 'Effects not modelled' : '') + (r.per ? '' : how(r.hitsNote)) + how(r.rec) + order + scs + fx() + how(r.act && r.act.p < 1 ? r.act.why.join(' · ') : '');
     // Under the damage: the uses a KO takes, from the fewest that can do it to the number that always does.
     // "3+" when no number is certain (it can miss, or it takes more than is worked out).
-    const koR = !r.kos || !r.left ? '' : !r.kos.length ? (r.hi ? 'KO in 9+ uses' : '') : (([a], [z, p]) => `KO in ${p > .9995 ? rng(a, z) : a + '+'} ${p > .9995 && z === 1 ? 'use' : 'uses'}`)(r.kos[0], r.kos[r.kos.length - 1]);
-    // Beside it, what stretches that range: the chance to hit, and to move at all, when either is under 100%.
-    const koWhy = [r.H && r.H.p < 1 ? 'Hit ' + pct(r.H.p) : '', r.act && r.act.p < 1 ? 'Moves ' + pct(r.act.p) : ''].filter(Boolean).join(' · ');
+    const koR = !r.kos || !r.left ? '' : !r.kos.length ? (r.hi ? 'KO in 9+ uses' : '') : (([a], [z, p]) => `KO in ${p > .9995 ? rng(a, z) : a + '–9+'} ${p > .9995 && z === 1 ? 'use' : 'uses'}`)(r.kos[0], r.kos[r.kos.length - 1]);
+    // Beside it, what stretches that range: the chance to hit, a critical hit when only one reaches the fewest uses, and the chance to move at all.
+    const koCrit = r.kos && r.kos.length && r.C && r.C.p > 0 && r.C.p < 1 && r.chi && r.hi && r.kos[0][0] < Math.ceil(r.left / r.hi);
+    const koWhy = [r.H && r.H.p < 1 ? 'Hit ' + pct(r.H.p) : '', koCrit ? 'Crit ' + pct(r.C.p) : '', r.act && r.act.p < 1 ? 'Can move ' + pct(r.act.p) : ''].filter(Boolean).join(' · ');
     // The rest of a move's numbers are folded under Odds, and stay open through redraws (S.mo).
     const odds = (h, lead = '', sub = '') => h ? `<details class="dmo" data-mo="${c.key}${id}" ${S.mo && S.mo.has(c.key + id) ? 'open' : ''}><summary><b>${esc(lead)}${sub ? `<small> · ${sub}</small>` : ''}</b><span>Odds</span></summary>${h}</details>` : lead ? `<div class="dkr">${esc(lead)}</div>` : '';
     const bkd = () => (r.bk || '').replace('<details', S.bk && S.bk.has(String(id)) ? '<details open' : '<details');
