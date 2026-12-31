@@ -395,6 +395,9 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .opt.wx{display:flex;align-items:center;gap:8px;padding:4px 16px 4px 8px}.opt.wx .spr{width:52px;height:52px;flex:none}
 .ed .mv .ef{-webkit-line-clamp:unset}
 .ed .wrap .mvc{height:32px}
+.xl{padding:0!important;gap:0!important;cursor:default!important}.xl a{display:flex;align-items:center;align-self:stretch;padding:0 9px 0 11px;color:inherit}
+.xl button{align-self:stretch;min-width:34px;padding:0;border:0;border-left:1px solid #0000004d;background:none;color:inherit;font-size:18px;line-height:1;cursor:pointer}
+.chip.on.xl button{border-left-color:#8886}.mvc.xl,.ed .wrap .mvc.xl{height:36px}
 .orow.hm{grid-template-columns:108px minmax(0,1fr) 24px}.orow.hm .mvc{justify-self:start;cursor:default}
 .ta{height:auto;padding:10px 12px;font:14px/1.3 ui-monospace,monospace;resize:none}
 .two{display:flex;gap:8px}.two .btn{margin:8px 0 0}
@@ -1277,6 +1280,8 @@ function plFilter(P) {
   return {test, note};
 }
 const plCount = P => P.moves.length + P.abils.length + P.min.filter(v => v > 0).length + P.vst.length + P.types.length + P.gens.length + (AV ? (P.catch.length ? 1 : 0) + (P.rar ? 1 : 0) : 0) + (P.evo ? 1 : 0) + (P.forms ? 1 : 0);
+// A picked move or item as a chip in two parts: the name opens its page, the × takes it off.
+const xLink = (cls, href, name, attr) => `<span class="${cls} xl"><a href="${href}">${esc(name)}</a><button ${attr} aria-label="Remove ${esc(name)}">×</button></span>`;
 const xChip = (k, label) => `<button class="chip" data-rm="${k}" aria-label="Remove">${label}<i>×</i></button>`;
 const typeDot = t => `<span class="tb t${t}" style="height:16px;width:16px;padding:0"></span>${esc(tname(t))}`;
 const VSK = {weak: 'Weak to', res: 'Resists', imm: 'Immune to'};
@@ -2475,7 +2480,7 @@ function openMember(team, ix, det, toMoves) {
   const el = $('#sheetIn');
   const drawA = () => { $('#ea').innerHTML = '<div class="gg">Ability</div>' + (abs.map(([a, h]) => { const x = abById.get(a), on = a === curAb();
     return `<button class="opt ${on ? 'on' : ''}" data-ab="${a}" aria-pressed="${on}"><b>${esc(x.n)}${h ? ' <span class="tag">Hidden</span>' : ''}</b><span>${esc(textAt('a', x, vg) || x.e)}</span></button>`; }).join('') || '<div class="txt mut">None</div>'); };
-  const chips = s => s.map(id => { const v = mvAt(mvById.get(id), vg.i); return `<button class="mvc t${v.t}" data-un="${id}" aria-label="Remove ${esc(v.n)}">${esc(v.n)} ×</button>`; }).join('');
+  const chips = s => s.map(id => { const v = mvAt(mvById.get(id), vg.i); return xLink('mvc t' + v.t, '#m' + id, v.n, `data-un="${id}"`); }).join('');
   const drawM = () => {
     const s = sel();
     $('#es').innerHTML = `<div class="gg">Moves <small>${s.length}/4</small></div>${s.length ? `<div class="wrap">${chips(s)}</div>` : ''}${L.length ? '<button class="tadd" data-addmv>＋ Move</button>' : ''}`;
@@ -2498,6 +2503,7 @@ function openMember(team, ix, det, toMoves) {
     q.oninput = () => { draw(); $('#ml').scrollTop = 0; };
     $('#sheetIn').onclick = ev => {
       if (ev.target.closest('[data-x]')) return back();
+      if (ev.target.closest('a[href]')) return closeSheet();
       const tb2 = ev.target.closest('[data-mtab]'); if (tb2) { tab = +tb2.dataset.mtab; draw(); $('#ml').scrollTop = 0; return; }
       const s = sel(), un = ev.target.closest('[data-un]'), row = ev.target.closest('.mv');
       if (un) pick(s.filter(x => x !== +un.dataset.un));
@@ -2523,7 +2529,7 @@ function openMember(team, ix, det, toMoves) {
   const B = baseStats(e, gen), sp = spreadFor(vg, m);
   const items = gen >= 2 && !NOSPREAD.has(vg.i) || vg.i === 32;
   const drawI = () => { if (!items) return; const it = m.it && itById.get(m.it);
-    $('#ei').innerHTML = `<div class="gg">Item</div><div class="wrap">${m.it ? `<button class="chip on" data-unit aria-label="Remove item">${esc(it ? it.n : 'Item')}<i>×</i></button>` : '<button class="chip" data-additem>+ Item</button>'}</div>`; };
+    $('#ei').innerHTML = `<div class="gg">Item</div><div class="wrap">${m.it ? (it ? xLink('chip on', '#i' + it.i, it.n, 'data-unit') : '<button class="chip on" data-unit aria-label="Remove item">Item<i>×</i></button>') : '<button class="chip" data-additem>+ Item</button>'}</div>`; };
   if (sp) { $('#esp').innerHTML = '<div class="gg">Stats</div>' + spreadHtml(sp, B, e); spreadPaint($('#esp [data-spread]'), sp, B, e); }
   el.oninput = ev => { if (!sp || !ev.target.dataset.sp) return; spreadInput(sp, ev.target, B, e); spreadSave(m, sp); saveTeams(); if (curHash === 'teams') underSoon(() => keep(showTeams)); };
   const itemIn = x => heldIn(x, vg);
@@ -3199,9 +3205,10 @@ async function showCalc() {
   const first = X.sa === undefined ? '' : `<div class="dord">${X.sa === X.sd ? 'Speed tie' : `<b>${esc(byId.get((X.tr ? X.sa < X.sd : X.sa > X.sd) ? DC.a.p : DC.d.p).n)}</b> moves first`} <span>Speed ${X.sa} against ${X.sd}${X.tr ? ' · Trick Room' : ''}</span></div>`;
   const state = s => [s.on && g >= 3 ? 'Ability active' : '', s.dm && canMax(vg) ? 'Dynamax' : '', s.z && canZ(vg) ? 'Z-Moves' : '', s.fe ? 'Focus Energy' : '', s.cf ? 'Confused' : '', s.at && g >= 2 ? 'Infatuated' : '', s.af && g >= 9 ? `${s.af} fainted` : '', s.acc ? `${stage(s.acc)} Acc` : '', s.eva ? `${stage(s.eva)} Eva` : '', (STATUS.find(x => x[0] === s.st && x[0]) || [])[1], s.te && hasTera(vg) ? 'Tera ' + tname(s.te) : ''].filter(Boolean).join(' · ');
   // Each stat as it stands in battle: the stat with its stage applied, and the stage's multiplier (+1 is ×1.5, +2 is ×2 ...; -1 is ×0.67, -2 is ×0.5 ...).
-  const stats = (s, mon) => `<div class="dst">${[0, 1, 2, 3, 4, 5].filter(i => !(g < 2 && i === 4)).map(i => {
-    const n = i ? (s.bo || [])[i] || 0 : 0, m = n >= 0 ? (2 + n) / 2 : 2 / (2 - n), raw = i ? mon.rawStats[['hp', 'atk', 'def', 'spa', 'spd', 'spe'][i]] : mon.maxHP();
-    return `<div class="${n > 0 ? 'up' : n < 0 ? 'dn' : ''}"><span>${statLab(STATS, i, g)}</span><b>${i ? Math.floor(raw * m) : mon.curHP() < raw ? mon.curHP() + '/' + raw : raw}</b>${n ? `<i>×${+m.toFixed(2)}</i>` : ''}</div>`;
+  const stats = (s, mon, eff) => `<div class="dst">${[0, 1, 2, 3, 4, 5].filter(i => !(g < 2 && i === 4)).map(i => {
+    const key = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'][i], n = i ? (s.bo || [])[i] || 0 : 0, raw = i ? mon.rawStats[key] : mon.maxHP();
+    const v = i ? (eff[key] > 0 ? eff[key] : Math.floor(raw * (n >= 0 ? (2 + n) / 2 : 2 / (2 - n)))) : 0, m = i && raw ? v / raw : 1, ch = Math.abs(m - 1) > .004;
+    return `<div class="${ch ? (m > 1 ? 'up' : 'dn') : ''}"><span>${statLab(STATS, i, g)}</span><b>${i ? v : mon.curHP() < raw ? mon.curHP() + '/' + raw : raw}</b>${ch ? `<i>×${+m.toFixed(2)}</i>` : ''}</div>`;
   }).join('')}</div>`;
   const card = (k, label) => {
     const s = DC[k], e = byId.get(s.p), mon = k === 'a' ? A : D;
@@ -3210,9 +3217,23 @@ async function showCalc() {
     const evs = sp ? sp.ev.map((v, i) => v ? `${v} ${STATS[i]}` : '').filter(Boolean).join(' / ') : '';
     return `<div class="dc" data-side="${k}" role="button" tabindex="0"><div class="dch">${label}</div><div class="tm"><a href="#p${e.i}" aria-label="${esc(e.n)}">${frame(e, pokeTypes(e, null, g))}</a><div class="tmi"><b>${esc(e.n)}</b><div class="ts">${pokeTypes(e, null, g).map(tb).join('')}</div></div><span class="abn">${ab && g >= 3 ? esc(ab.n) : ''}${it ? `<br>${esc(it.n)}` : ''}</span></div>
       <div class="how">${mon ? `Lv ${sp ? sp.l : s.l || S.lvl}${sp ? ` · ${esc(META.nat[sp.n][0])}${evs ? ' · ' + esc(evs) : ''}` : ''}` : `Not in the calculator for ${esc(vgName(vg.i))}`}</div>
-      ${PACK && mon && ab && g >= 3 && !calcAb(g, ab) ? `<div class="how">${esc(ab.n)} · Not modelled</div>` : ''}${mon && state(s) ? `<div class="how" style="color:var(--ink)">${esc(state(s))}</div>` : ''}${mon ? stats(s, mon) : ''}</div>`;
+      ${PACK && mon && ab && g >= 3 && !calcAb(g, ab) ? `<div class="how">${esc(ab.n)} · Not modelled</div>` : ''}${mon && state(s) ? `<div class="how" style="color:var(--ink)">${esc(state(s))}</div>` : ''}${mon ? stats(s, mon, EFF[k]) : ''}</div>`;
   };
   // Both ways at once: your moves on the opponent, then the opponent's on you, with the sides, the field and the turn order turned round.
+  // Each side's Attack, Defense, Sp. Atk and Sp. Def as the library puts them in its sum against the other side: with
+  // stages and with what an ability, an item or the weather does to the stat itself (Solar Power, Choice Band, Eviolite,
+  // Sandstorm on a Rock type ...). Asked of the library's own steps (CALC._, as calcBreak does) with two plain moves, so
+  // nothing a move's type brings in (Blaze, Thick Fat) is counted. Gen I and II have no such steps: stages only there.
+  const EFF = {a: {}, d: {}};
+  if (A && D) { const I = CALC._, sfx = g >= 7 ? 'SMSSSV' : g >= 5 ? 'BWXY' : g === 4 ? 'DPP' : g === 3 ? 'ADV' : '';
+    const side = (k, o, at, df, f) => { try { for (const [name, ak, dk] of [['Pound', 'atk', 'def'], ['Confusion', 'spa', 'spd']]) {
+      const m = new CALC.Move(G, name), pr = CALC.calculate(G, at, df, m, f), a = pr.attacker, d = pr.defender;
+      EFF[k][ak] = sfx === 'ADV' ? I.calculateAttackADV(G, a, d, m, {}, false) : I['calculateAttack' + sfx](G, a, d, m, f, {}, false);
+      EFF[o][dk] = sfx === 'ADV' ? I.calculateDefenseADV(G, d, m, {}, false) : I['calculateDefense' + sfx](G, a, d, m, f, {}, false);
+    } } catch (e) { delete EFF[k].atk; delete EFF[k].spa; delete EFF[o].def; delete EFF[o].spd; } };
+    if (I && sfx) { side('a', 'd', A, D, field); facing(DC.d, DC.a, F, () => side('d', 'a', D, A, fieldR)); }
+    if (X.sa !== undefined) { EFF.a.spe = X.sa; EFF.d.spe = X.sd; }
+  }
   const mvs = DC.a.mv.filter(id => mvById.has(id)), mvsD = (DC.d.mv || []).filter(id => mvById.has(id)), XR = Object.assign({}, X, {sa: X.sd, sd: X.sa});
   const row = id => battleRow({G, vg, A, D, field, X, k: 'a', key: '', edit: true}, id);
   const rowD = id => facing(DC.d, DC.a, F, () => battleRow({G, vg, A: D, D: A, field: fieldR, X: XR, k: 'd', key: 'd', edit: true}, id));
@@ -3375,7 +3396,7 @@ function openSide(k, vg, again, pickMon) {
   <div class="fsf"><button class="rs" data-chg>Change</button><button class="ap" data-x>Done</button></div>`, 'fs tall mid');
   const el = $('#sheetIn'), cur = () => { const ids = abs.map(a => a[0]); return ids.includes(s.a) ? s.a : ids[0] || 0; };
   const drawA = () => { $('#ea').innerHTML = abs.length ? '<div class="gg">Ability</div>' + abs.map(([a, h]) => { const x = abById.get(a), on = a === cur(); return `<button class="opt ${on ? 'on' : ''}" data-ab="${a}" aria-pressed="${on}"><b>${esc(x.n)}${h ? ' <span class="tag">Hidden</span>' : ''}${PACK && !calcAb(g, x) ? ' <span class="tag">Not modelled</span>' : ''}</b><span>${esc(x.e || x.f || '')}</span></button>`; }).join('') : ''; };
-  const drawI = () => { if (g < 2) return; const it = itById.get(s.it); $('#ei').innerHTML = `<div class="gg">Item</div><div class="wrap">${it ? `<button class="chip on" data-unit aria-label="Remove item">${esc(it.n)}<i>×</i></button>` : '<button class="chip" data-additem>+ Item</button>'}</div>`; };
+  const drawI = () => { if (g < 2) return; const it = itById.get(s.it); $('#ei').innerHTML = `<div class="gg">Item</div><div class="wrap">${it ? xLink('chip on', '#i' + it.i, it.n, 'data-unit') : '<button class="chip" data-additem>+ Item</button>'}</div>`; };
   $('#esp').innerHTML = sp ? '<div class="gg">Stats</div>' + spreadHtml(sp, B, e, s.bo || []) : osp ? '<div class="gg">Stats</div>' + spreadHtml(osp, B, e) : `<div class="gg">Level</div><div class="spt"><label>Level<input type="number" inputmode="numeric" min="1" max="100" data-lv value="${s.l || S.lvl}"></label></div>`;
   if (sp || osp) spreadPaint($('#esp [data-spread]'), sp || osp, B, e);
   const bo = () => s.bo || (s.bo = [0, 0, 0, 0, 0, 0]), sel = (k, opts, cur) => `<select data-bt="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
