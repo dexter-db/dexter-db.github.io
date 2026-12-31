@@ -515,7 +515,7 @@ input[type=number]:not(:focus){-webkit-user-select:none;user-select:none;-webkit
 .nh{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;font-weight:600;font-size:18px;line-height:1.2}.nh .spr{width:40px;height:40px;margin:-6px -8px -6px -6px}.nh .tag{margin:0}
 /* Battle page, Team: yours down the side, the opponent's across. A cell is cut from its top-left corner to its bottom-right, so each half has a
    whole edge towards its own Pokémon: the bottom-left half, beside yours, is your best hit; the top-right, under theirs, is theirs. Each half takes its move's type colour, and a band along its outer edge when the type chart is not neutral: green where
-   that favours you (your hit is super effective, theirs is resisted), red where it does not. */
+   that hit is super effective, red where it is resisted or has no effect, whichever side is hitting. */
 .bt{--hc:44px;--rh:52px;display:grid;grid-template-columns:var(--hc) repeat(var(--n),minmax(0,1fr)) 26px;gap:4px;padding:12px 14px 0;align-items:center}
 .bt .bth{display:block;text-align:center;font:600 13px/1.1 'Barlow Condensed',sans-serif;color:var(--mut)}.bt .spr{width:100%;height:auto;aspect-ratio:1;max-width:44px;margin:auto}
 .btc{position:relative;height:var(--rh);padding:0;border:0;background:none;cursor:pointer;border-radius:3px;overflow:hidden}
@@ -526,7 +526,7 @@ input[type=number]:not(:focus){-webkit-user-select:none;user-select:none;-webkit
 .btc .me{padding-left:10px}.btc .op{padding-top:10px}
 .btc .e2::before,.btc .e0::before{content:'';position:absolute;background:var(--k);box-shadow:0 0 0 1.5px var(--bg)}
 .btc .me::before{left:0;top:0;bottom:0;width:6px}.btc .op::before{left:0;right:0;top:0;height:6px}
-.btc .me.e2,.btc .op.e0,.bkey .g{--k:#16a34a}.btc .me.e0,.btc .op.e2,.bkey .r{--k:#dc2626}.bkey i{background:var(--k)}
+.btc .e2,.bkey .g{--k:#16a34a}.btc .e0,.bkey .r{--k:#dc2626}.bkey i{background:var(--k)}
 .btc .me i{width:5px;height:5px;border-radius:50%;background:currentColor;margin:0 0 9px 3px}
 .btc.best{box-shadow:0 0 0 2px var(--ink)}
 .bts{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 15px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}.bts.across{flex-direction:row;gap:8px;height:22px}
@@ -3346,14 +3346,13 @@ function showMatch(vg, top) {
     const top1 = D.M.map((d, j) => A.M.length > 1 ? C.reduce((bi, r, i) => r[j].score > C[bi][j].score ? i : bi, 0) : -1);
     const hd = x => `<a class="bth" href="#p${x.e.i}" aria-label="${esc(x.e.n)}">${frame(x.e, pokeTypes(x.e, null, g), 1)}${x.mon.level}</a>`;
     const bare = A.M.filter(a => !a.s.mv.some(id => mvById.has(id))).map(a => a.e.n);
-    // The sums down the right and along the bottom, all from your side. Each cell counts once, by its two edges: a green one (your hit super
-    // effective, or theirs resisted) is for you, a red one against. More green than red is strong, more red weak, and none or one of each even.
-    const net = c => (c.deal ? (c.deal.e === 'e2') - (c.deal.e === 'e0') : 0) + (c.take ? (c.take.e === 'e0') - (c.take.e === 'e2') : 0);
-    const sum = (cells, cls) => { const st = cells.filter(c => net(c) > 0).length, wk = cells.filter(c => net(c) < 0).length, ev = cells.length - st - wk;
-      return `<span class="bts ${cls}" role="img" aria-label="${st} strong, ${ev} even, ${wk} weak"><b class="g ${st ? '' : 'z'}">${st}</b><b class="${ev ? '' : 'z'}">${ev}</b><b class="r ${wk ? '' : 'z'}">${wk}</b></span>`; };
+    // The sums count the edges in line with them: down the right, the left edges of that row (your hit on each of theirs); along the bottom,
+    // the top edges of that column (that opponent's hit on each of yours). Green is super effective, red resisted or no effect, the middle neither.
+    const sum = (H, cls) => { const st = H.filter(h => h && h.e === 'e2').length, wk = H.filter(h => h && h.e === 'e0').length, ev = H.length - st - wk;
+      return `<span class="bts ${cls}" role="img" aria-label="${st} super effective, ${ev} neutral, ${wk} resisted"><b class="g ${st ? '' : 'z'}">${st}</b><b class="${ev ? '' : 'z'}">${ev}</b><b class="r ${wk ? '' : 'z'}">${wk}</b></span>`; };
     grid = `<div class="btw"><div class="bt" style="--n:${D.M.length}"><span></span>${D.M.map(hd).join('')}<span></span>${A.M.map((a, i) => hd(a) + D.M.map((d, j) => { const c = C[i][j];
-      return `<button class="btc ${top1[j] === i ? 'best' : ''}" data-bt="${i},${j}" aria-label="${esc(a.e.n)} against ${esc(d.e.n)}: deals ${c.deal ? c.deal.hi + '%' : 'nothing'}, takes ${c.take ? c.take.hi + '%' : 'nothing'}${c.fast ? ', moves first' : ''}"><span class="me ${c.deal ? `t${c.deal.t} ${c.deal.e}` : ''}">${c.deal ? c.deal.hi : '–'}${c.fast ? '<i></i>' : ''}</span><span class="op ${c.take ? `t${c.take.t} ${c.take.e}` : ''}">${c.take ? c.take.hi : '–'}</span></button>`; }).join('') + sum(C[i], '')).join('')}<span></span>${D.M.map((d, j) => sum(C.map(r => r[j]), 'across')).join('')}<span></span></div></div>
-      <p class="note">Bottom left: your best hit, % of its HP. Top right: the opponent’s. Colour: the move’s type.</p><p class="note bkey">Edge: <span><i class="g"></i>yours super effective, theirs resisted</span><span><i class="r"></i>yours resisted, theirs super effective</span></p><p class="note bkey">Sums, of matchups: <b class="g">more green edges</b> · <b>even</b> · <b class="r">more red</b></p><p class="note">Highest roll. Dot: moves first. Outlined: best answer.${bare.length ? ` No moves picked: ${esc(bare.join(', '))}.` : ''}</p>`;
+      return `<button class="btc ${top1[j] === i ? 'best' : ''}" data-bt="${i},${j}" aria-label="${esc(a.e.n)} against ${esc(d.e.n)}: deals ${c.deal ? c.deal.hi + '%' : 'nothing'}, takes ${c.take ? c.take.hi + '%' : 'nothing'}${c.fast ? ', moves first' : ''}"><span class="me ${c.deal ? `t${c.deal.t} ${c.deal.e}` : ''}">${c.deal ? c.deal.hi : '–'}${c.fast ? '<i></i>' : ''}</span><span class="op ${c.take ? `t${c.take.t} ${c.take.e}` : ''}">${c.take ? c.take.hi : '–'}</span></button>`; }).join('') + sum(C[i].map(c => c.deal), '')).join('')}<span></span>${D.M.map((d, j) => sum(C.map(r => r[j].take), 'across')).join('')}<span></span></div></div>
+      <p class="note">Bottom left: your best hit, % of its HP. Top right: the opponent’s. Colour: the move’s type.</p><p class="note bkey">Edge: <span><i class="g"></i>super effective</span><span><i class="r"></i>resisted</span>Left: your hit. Top: theirs.</p><p class="note bkey">Sums: <b class="g">super effective</b> · <b>neutral</b> · <b class="r">resisted</b>. Right: your hits. Bottom: theirs.</p><p class="note">Highest roll. Dot: moves first. Outlined: best answer.${bare.length ? ` No moves picked: ${esc(bare.join(', '))}.` : ''}</p>`;
   } else if (A && D) grid = `<div class="empty">No Pokémon for ${esc(vgName(vg.i))}</div>`;
   view.innerHTML = `${top}<div class="dcs">${card('a', 'Yours', A)}<button class="fbtn dir dsw" id="tswap" aria-label="Swap yours and the opponent’s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>${card('d', 'Opponent', D)}</div>${grid}`;
   const pick = k => { // a saved team or a boss's team, for either side
