@@ -615,7 +615,7 @@ async function packAdd(buf, url) {
     : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [clean(k), clean(x)])) : v;
   const q = clean(p), str = v => typeof v === 'string' ? v : '';
   await packOp('readwrite', s => s.put(q));
-  localStorage.setItem('pdex.packs', JSON.stringify([...packList().filter(x => x.id !== q.id), {id: q.id, name: q.name, short: str(q.short), version: str(q.version), built: str(q.built), url: url || '', vg: q.vg}]));
+  localStorage.setItem('pdex.packs', JSON.stringify([...packList().filter(x => x.id !== q.id), {id: q.id, name: q.name, short: str(q.short), version: str(q.version), built: str(q.built), url: url || '', vg: q.vg, size: buf.byteLength}]));
   return q;
 }
 // A link to a pack: a GitHub page link is turned into the file's own. '' when it isn't an https link.
@@ -892,7 +892,7 @@ function openMenu(note) {
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const built = META.src ? new Date(META.src.built + 'T12:00:00').toLocaleDateString(undefined, {year: 'numeric', month: 'short', day: 'numeric'}) : '';
   const more = (icon, title, sub, body) => `<details><summary class="mi">${icon}<div><b>${title}</b><span class="s">${sub}</span></div><i class="chev">›</i></summary><div class="mb">${body}</div></details>`;
-  const packRows = () => packList().map(p => `<div class="pkr"><div><b>${esc(p.name)}</b><span class="s">${esc([p.version, p.built].filter(Boolean).join(' · '))}</span></div><button class="btn" data-pku="${esc(p.id)}"${p.id === PACK_ID ? ' disabled' : ''}>${p.id === PACK_ID ? 'In use' : 'Use'}</button><button class="btn alt" data-pkd="${esc(p.id)}">Remove</button></div>`).join('')
+  const packRows = () => packList().map(p => `<div class="pkr"><div><b>${esc(p.name)}</b><span class="s">${esc([p.version, p.built].filter(Boolean).join(' · '))}</span></div><button class="btn" data-pku="${esc(p.id)}"${p.id === PACK_ID ? ' disabled' : ''}>${p.id === PACK_ID ? 'In use' : 'Use'}</button>${p.url ? `<button class="btn alt" data-pkr="${esc(p.id)}">Update</button>` : ''}<button class="btn alt" data-pkd="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></div>`).join('')
     + (PACK_ID ? '<div class="pkr"><div><b>Official games</b></div><button class="btn" data-pku="">Use</button></div>' : '');
   const credit = c => `<p class="mut sm">${esc(c.what)}: ${/^https:\/\//.test(c.url || '') ? `<a href="${esc(c.url)}" style="text-decoration:underline">${esc(c.who)}</a>` : esc(c.who)}${c.terms ? ' · ' + esc(c.terms) : ''}</p>`;
   openSheet(`<div class="fsh"><h3>Dexter</h3><button class="fsx" data-x aria-label="Close">×</button></div>
@@ -976,6 +976,14 @@ function openMenu(note) {
   el.onclick = async e => {
     if (e.target.closest('[data-x]')) return closeSheet();
     const pu = e.target.closest('[data-pku]'); if (pu) return packUse(pu.dataset.pku);
+    const pr = e.target.closest('[data-pkr]'); if (pr) { // fetch the pack again from the link it came from
+      const p = packList().find(x => x.id === pr.dataset.pkr), s = $('#pkS'); if (!p || !p.url || busy) return;
+      busy = true; s.textContent = 'Updating…';
+      try { const q = await packAdd(await (async () => { const r = await fetch(p.url, {cache: 'no-store'}); if (!r.ok) throw 0; return r.arrayBuffer(); })(), p.url);
+        if ((packList().find(x => x.id === q.id) || {}).size === p.size && q.built === p.built) s.textContent = 'Up to date · ' + q.name; else if (q.id === PACK_ID) return packUse(q.id); else { s.textContent = 'Updated · ' + q.name; $('#pkL').innerHTML = packRows(); } }
+      catch (x) { s.textContent = packErr(x); } finally { busy = false; }
+      return;
+    }
     const pd = e.target.closest('[data-pkd]'); if (pd) { await packDel(pd.dataset.pkd); const l = $('#pkL'); if (l) l.innerHTML = packRows(); return; }
     if (e.target.closest('#pkFile')) return $('#pkF').click();
     const th = e.target.closest('[data-th]'); if (th) { store.set('theme', th.dataset.th); setTheme(th.dataset.th); return showTh(); }

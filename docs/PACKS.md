@@ -14,8 +14,8 @@ Unbound; it reads its engine's sources directly.
 
 Menu → **Packs** → **Add file** (a `.dexpack` on the device) or paste a link and **Add link**, then **Use**. A link
 has to be `https` and readable from a web page: a file in a public GitHub repository works (the page link is
-turned into the raw one), a release download does not. Adding a pack that is already there replaces it, which
-is how a pack is updated. **Official games** in the same list, or in the game picker, goes back.
+turned into the raw one), a release download does not. A pack added from a link has an **Update** button in that list, which
+fetches it again; adding a pack that is already there replaces it too. **Official games** in the same list, or in the game picker, goes back.
 
 A pack's own page can send people straight in: `https://dexter-db.github.io/?pack=<link, URL-encoded>` opens Dexter,
 shows the link and asks; **Add** fetches it, adds it and switches to it (`packAsk`).
