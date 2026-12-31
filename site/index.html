@@ -406,7 +406,12 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .drh{display:flex;align-items:center;gap:8px}.drh b{font-weight:600;font-size:17px}
 /* A shaded box is a link to that thing's own page; the rest of a move's row opens and shuts its Odds, the rest of a side's card edits it. */
 .drh a{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;margin-left:-10px;border-radius:3px;background:var(--card)}.drh a::after{content:'›';font-size:20px;line-height:1;color:var(--mut)}
-.dr{cursor:pointer}.dc .tm>a{border-radius:3px;background:var(--card)}.dc:active .tm>a{background:var(--line)}
+.dr{cursor:pointer}
+/* The list's picture frame on the Teams and tool pages: its picture keeps its size there, and grids take a small one. */
+.fr{display:inline-block;vertical-align:top}.fr>i>.spr.spr{width:64px;height:64px;max-width:none;aspect-ratio:auto;margin:-2px}.fr.s{zoom:.66;margin:auto;display:block}.bth .fr.s{margin:0 auto 3px}
+/* A grid's heading picture grows with its column, in steps, up to twice the list's size. */
+.tdef>a,.bt .bth{container-type:inline-size}
+@container (min-width:62px){.fr.s{zoom:1}}@container (min-width:93px){.fr.s{zoom:1.5}.fr.s .spr{image-rendering:pixelated}}@container (min-width:124px){.fr.s{zoom:2}}
 .drh .rm{flex:none;width:36px;height:36px;margin:-6px -8px -6px auto;border:0;background:none;font-size:22px;color:var(--mut);cursor:pointer}
 .drv{display:flex;align-items:baseline;gap:10px;margin-top:2px}.drv b{font:700 24px/1.1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}.drv span{font-size:14px;color:var(--mut)}
 .dx{display:flex;gap:6px;margin-top:8px}.dx div{flex:1;min-width:0;padding:5px 8px 4px;border-radius:3px;background:var(--card)}.dx span{display:block;font-size:13px;font-weight:600;color:var(--mut)}.dx b{font:700 18px/1.15 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
@@ -505,7 +510,7 @@ input[type=number]:not(:focus){-webkit-user-select:none;user-select:none;-webkit
 /* Battle page, Team: yours down the side, the opponent's across. A cell is cut from its top-left corner to its bottom-right, so each half has a
    whole edge towards its own Pokémon: the bottom-left half, beside yours, is your best hit; the top-right, under theirs, is theirs. Each half takes its move's type colour, and a band along its outer edge when the type chart is not neutral: green where
    that favours you (your hit is super effective, theirs is resisted), red where it does not. */
-.bt{display:grid;grid-template-columns:44px repeat(var(--n),minmax(0,1fr));gap:4px;padding:12px 14px 0;align-items:center}
+.bt{display:grid;grid-template-columns:44px repeat(var(--n),minmax(0,1fr)) 26px;gap:4px;padding:12px 14px 0;align-items:center}
 .bt .bth{display:block;text-align:center;font:600 13px/1.1 'Barlow Condensed',sans-serif;color:var(--mut)}.bt .spr{width:100%;height:auto;aspect-ratio:1;max-width:44px;margin:auto}
 .btc{position:relative;height:52px;padding:0;border:0;background:none;cursor:pointer;border-radius:3px;overflow:hidden}
 .btc span{position:absolute;inset:0;display:flex;padding:3px 5px;font:700 16px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;background:var(--card);color:var(--ink)}
@@ -518,10 +523,12 @@ input[type=number]:not(:focus){-webkit-user-select:none;user-select:none;-webkit
 .btc .me.e2,.btc .op.e0,.bkey .g{--k:#16a34a}.btc .me.e0,.btc .op.e2,.bkey .r{--k:#dc2626}.bkey i{background:var(--k)}
 .btc .me i{width:5px;height:5px;border-radius:50%;background:currentColor;margin:0 0 9px 3px}
 .btc.best{box-shadow:0 0 0 2px var(--ink)}
+.bts{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 15px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}.bts.across{flex-direction:row;gap:8px;height:22px}
+.bts b,.bkey b{color:var(--mut)}.bts .g,.bkey b.g{color:#16a34a}.bts .r,.bkey b.r{color:#dc2626}.bts .z{opacity:.35}
 .bkey i{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:4px}.bkey span{margin-right:12px;white-space:nowrap}
-.bph{display:flex;align-items:center;gap:8px;padding:12px 16px 2px 8px}.bph .spr{width:52px;height:52px}.bph b{font-size:17px;font-weight:600}.bph .dch{margin:0}
+.bph{display:flex;align-items:center;gap:10px;padding:12px 16px 4px 14px}.bph .spr{width:52px;height:52px}.bph b{font-size:17px;font-weight:600}.bph .dch{margin:0}
 .btn2{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.btn2 b{font-size:17px;font-weight:600}
-.bm{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 8px;padding:10px 14px 12px 8px;border-bottom:1px solid var(--line)}
+.bm{display:grid;grid-template-columns:62px minmax(0,1fr);gap:0 10px;padding:10px 14px 12px 14px;border-bottom:1px solid var(--line)}
 .bmh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.bmh b{font-size:17px;font-weight:600}.bmh .npc{margin-left:auto}
 .bmm{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0 8px}.bmm a{display:flex;align-items:center;gap:6px;min-height:30px;font-weight:600;font-size:15px;min-width:0}.bmm a span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bmb{display:flex;gap:8px}.bmb .chip{height:34px}
@@ -722,7 +729,7 @@ function spr(x, shiny, big) {
 }
 // A Pokémon's type colours as light, for a ring, a glow or a frame: --a the first type, --b the second (the same again for one type).
 const lit = ts => `--a:var(--g${+ts[0]});--b:var(--g${+(ts[1] ?? ts[0])})`;
-const frame = (e, ts) => `<span class="fr" style="${lit(ts)}"><i>${spr(e.x, false)}</i></span>`;
+const frame = (e, ts, small) => `<span class="fr${small ? ' s' : ''}" style="${lit(ts)}"><i>${spr(e.x, false)}</i></span>`; // small: for a grid's headings
 // Item icons sit on sheets of 400 (20 × 20), one cell per distinct picture.
 function ispr(x, big) {
   if (x == null || x < 0) return `<i class="isp none${big ? ' big' : ''}"></i>`;
@@ -856,6 +863,9 @@ function openGames(pick, cur) {
 function openSheet(h, cls) { const el = $('#sheetIn'); $('#sheet').classList.toggle('mid', / mid$/.test(cls || '')); el.className = 'in' + (cls ? ' ' + cls : ''); el.onclick = el.oninput = null; el.innerHTML = h; el.scrollTop = 0; $('#sheet').hidden = false;
   if (!SHEET_H) try { history.pushState({sheet: 1}, ''); } catch (e) {}
   SHEET_H = 1; }
+// The page under an open sheet, drawn again a moment after the sheet's last change, so what it shows (a level, a stat) keeps up while typing or sliding.
+let underT = 0;
+const underSoon = fn => { clearTimeout(underT); underT = setTimeout(() => { if (!$('#sheet').hidden) fn(); }, 160); };
 function hideSheet() { $('#sheet').hidden = true; const el = $('#sheetIn'); el.onclick = el.oninput = null; el.innerHTML = ''; }
 // An open sheet is one step of history, so the phone's Back closes it before it leaves the page. SHEET_H: 0 no step, 1 the step is the
 // sheet's, 2 the sheet has just closed and the step is about to be taken back, unless another sheet opens first and takes it over.
@@ -2062,7 +2072,7 @@ function showNpc(id) {
       + line('Battle', st.bt ? esc(st.bt[0].toUpperCase() + st.bt.slice(1)) : '') + line('Items', (st.bag || []).map(b => item(b) + (b[2] > 1 ? ' ×' + b[2] : '')).join(', '))
       + `<h2>Team <small>${st.m.length}</small></h2>` + st.m.map((m, j) => {
         const e = byId.get(m.p), ab = abById.get(m.a); if (!e) return '';
-        return `<div class="bm"><a href="#p${e.i}" aria-label="${esc(e.n)}">${spr(e.x, false)}</a><div>
+        return `<div class="bm"><a href="#p${e.i}" aria-label="${esc(e.n)}">${frame(e, pokeTypes(e, null, vgById.get(n.g).g))}</a><div>
         <div class="bmh"><a href="#p${e.i}"><b>${esc(e.n)}</b></a>${pokeTypes(e, null, vgById.get(n.g).g).map(tb).join('')}<span class="npc">Lv ${m.l}</span></div>
         <div class="mut sm">${[ab ? `<a href="#a${ab.i}">${esc(ab.n)}</a>` : '', item(m.it), m.gd === 'F' ? 'Female' : m.gd === 'M' ? 'Male' : '', 'IV ' + m.iv].filter(Boolean).join(' · ')}</div>
         <div class="bmm">${m.mv.map(id => mvById.get(id)).filter(Boolean).map(x => `<a href="#m${x.i}">${tb(mvAt(x, n.g).t)}<span>${esc(x.n)}</span></a>`).join('')}</div>
@@ -2350,7 +2360,7 @@ function openHits(C, d) {
   const rows = C.M.map(x => {
     const mv = x.moves.filter(v => v.c !== 1 && v.t && factor(v.t, d, C.gen) > 1), ty = x.picked ? [] : x.atk.filter(a => factor(a, d, C.gen) > 1);
     if (!mv.length && !ty.length) return '';
-    return `<a class="tm" href="#p${x.e.i}">${spr(x.e.x, false)}<div class="tmi"><b>${esc(x.e.n)}</b><div class="ts">${x.types.map(tb).join('')}</div></div></a>
+    return `<a class="tm" href="#p${x.e.i}">${frame(x.e, x.types)}<div class="tmi"><b>${esc(x.e.n)}</b><div class="ts">${x.types.map(tb).join('')}</div></div></a>
     <div class="tmv">${mv.map(v => `<a class="mvc t${v.t}" href="#m${v.i}">${esc(v.n)}${x.types.includes(v.t) ? '<small>STAB</small>' : ''}</a>`).join('')}${ty.length ? ty.map(tb).join('') + '<span class="mut sm">No moves picked</span>' : ''}</div>`;
   }).join('');
   openSheet(`<div class="fsh"><h3 class="mini">Hits ${tb(d)}</h3><button class="fsx" data-x aria-label="Close">×</button></div>
@@ -2359,7 +2369,7 @@ function openHits(C, d) {
 }
 const TTABS = [['def', 'Defense'], ['off', 'Offense'], ['stats', 'Stats'], ['hm', 'HMs']];
 function teamTab(C, k) {
-  const {M, T, gen} = C, n = M.length, mini = x => `<a href="#p${x.e.i}" aria-label="${esc(x.e.n)}">${spr(x.e.x, false)}</a>`;
+  const {M, T, gen} = C, n = M.length, mini = x => `<a href="#p${x.e.i}" aria-label="${esc(x.e.n)}">${frame(x.e, x.types, 1)}</a>`;
   if (k === 'def') return `<h2>Damage taken <small>Gen ${ROMAN[gen]} chart</small></h2>
     <div class="tdef" style="--n:${n}"><span></span>${M.map(mini).join('')}<span class="h">Weak</span><span class="h">Resist</span>
     ${T.map((a, j) => { const w = M.filter(x => x.take[j][0] > 1).length, r = M.filter(x => x.take[j][0] < 1).length;
@@ -2399,7 +2409,7 @@ async function showTeams() {
   view.innerHTML = `<div class="pad"><h1>Teams</h1></div>
   <div class="ctrl"><select id="tsel" aria-label="Team">${TM.list.map(t => `<option value="${t.id}" ${t === team ? 'selected' : ''}>${esc(t.n)} · ${t.m.length}/6</option>`).join('')}<option value="+">＋ New team</option></select><button class="fbtn" id="tedit">Edit</button></div>
   <div class="notice" style="background:var(--card);margin-top:0">Game: <b>${esc(vgName(C.vg.i))}</b>${teamFrom(team) ? ` · made for ${esc(teamFrom(team))}` : ''} · <a href="#" id="tgame" style="text-decoration:underline">${teamFrom(team) && PACK ? 'move here' : 'change'}</a></div>
-  <div style="margin-top:8px">${C.M.map(x => `<div class="tmw" data-ed="${x.ix}" role="button" tabindex="0"><div class="tm">${spr(x.e.x, false)}<div class="tmi"><b><small>Lv ${team.m[x.ix].l || S.lvl}</small>${esc(x.e.n)}</b><div class="ts">${x.types.map(tb).join('')}</div></div>${
+  <div style="margin-top:8px">${C.M.map(x => `<div class="tmw" data-ed="${x.ix}" role="button" tabindex="0"><div class="tm">${frame(x.e, x.types)}<div class="tmi"><b><small>Lv ${team.m[x.ix].l || S.lvl}</small>${esc(x.e.n)}</b><div class="ts">${x.types.map(tb).join('')}</div></div>${
     x.ab || itById.get(team.m[x.ix].it) ? `<span class="abn">${x.ab ? esc(abById.get(x.ab).n) : ''}${itById.get(team.m[x.ix].it) ? `<br>${esc(itById.get(team.m[x.ix].it).n)}` : ''}</span>` : ''}<button class="rm" data-rm="${x.ix}" aria-label="Remove ${esc(x.e.n)}">×</button></div>${
     x.moves.length || x.learn.length ? `<div class="tmv">${x.moves.map(v => `<span class="mvc t${v.t}">${esc(v.n)}</span>`).join('') || '<span class="mvadd">＋ Moves</span>'}</div>` : ''}</div>`).join('')}</div>
   ${room ? `<button class="tadd" id="tadd">＋ Add Pokémon · ${team.m.length}/6</button>` : ''}
@@ -2480,7 +2490,7 @@ function openMember(team, ix, det) {
   const drawI = () => { if (!items) return; const it = m.it && itById.get(m.it);
     $('#ei').innerHTML = `<div class="gg">Item</div><div class="wrap">${m.it ? `<button class="chip on" data-unit aria-label="Remove item">${esc(it ? it.n : 'Item')}<i>×</i></button>` : '<button class="chip" data-additem>+ Item</button>'}</div>`; };
   if (sp) { $('#esp').innerHTML = '<div class="gg">Stats</div>' + spreadHtml(sp, B, e); spreadPaint($('#esp [data-spread]'), sp, B, e); }
-  el.oninput = ev => { if (!sp || !ev.target.dataset.sp) return; spreadInput(sp, ev.target, B, e); spreadSave(m, sp); saveTeams(); };
+  el.oninput = ev => { if (!sp || !ev.target.dataset.sp) return; spreadInput(sp, ev.target, B, e); spreadSave(m, sp); saveTeams(); if (curHash === 'teams') underSoon(() => keep(showTeams)); };
   const itemIn = x => heldIn(x, vg);
   const addItem = async () => {
     try { await loadItems(); } catch (err) { toast('No connection'); return; }
@@ -3152,7 +3162,7 @@ async function showCalc() {
     if (!e) return `<div class="dc"><div class="dch">${label}</div><button class="tadd" data-pick="${k}" style="margin:0;width:100%">＋ Pokémon</button></div>`;
     const ab = abById.get(s.a || (pokeAbils(e, null, g)[0] || [0])[0]), it = itById.get(s.it), sp = hasSpread(vg) ? spreadOf(s) : null;
     const evs = sp ? sp.ev.map((v, i) => v ? `${v} ${STATS[i]}` : '').filter(Boolean).join(' / ') : '';
-    return `<div class="dc" data-side="${k}" role="button" tabindex="0"><div class="dch">${label}</div><div class="tm"><a href="#p${e.i}" aria-label="${esc(e.n)}">${spr(e.x, false)}</a><div class="tmi"><b>${esc(e.n)}</b><div class="ts">${pokeTypes(e, null, g).map(tb).join('')}</div></div><span class="abn">${ab && g >= 3 ? esc(ab.n) : ''}${it ? `<br>${esc(it.n)}` : ''}</span></div>
+    return `<div class="dc" data-side="${k}" role="button" tabindex="0"><div class="dch">${label}</div><div class="tm"><a href="#p${e.i}" aria-label="${esc(e.n)}">${frame(e, pokeTypes(e, null, g))}</a><div class="tmi"><b>${esc(e.n)}</b><div class="ts">${pokeTypes(e, null, g).map(tb).join('')}</div></div><span class="abn">${ab && g >= 3 ? esc(ab.n) : ''}${it ? `<br>${esc(it.n)}` : ''}</span></div>
       <div class="how">${mon ? `Lv ${sp ? sp.l : s.l || S.lvl}${sp ? ` · ${esc(META.nat[sp.n][0])}${evs ? ' · ' + esc(evs) : ''}` : ''}` : `Not in the calculator for ${esc(vgName(vg.i))}`}</div>
       ${PACK && mon && ab && g >= 3 && !calcAb(g, ab) ? `<div class="how">${esc(ab.n)} · Not modelled</div>` : ''}${mon && state(s) ? `<div class="how" style="color:var(--ink)">${esc(state(s))}</div>` : ''}${mon ? stats(s, mon) : ''}</div>`;
   };
@@ -3267,11 +3277,16 @@ function showMatch(vg, top) {
       return {deal, take, fast, sa, sd, out, inn, score: (deal ? Math.min(deal.hi, 100) : 0) - (take ? Math.min(take.hi, 100) : 0) + (fast ? .5 : 0)};
     }));
     const top1 = D.M.map((d, j) => A.M.length > 1 ? C.reduce((bi, r, i) => r[j].score > C[bi][j].score ? i : bi, 0) : -1);
-    const hd = x => `<a class="bth" href="#p${x.e.i}" aria-label="${esc(x.e.n)}">${spr(x.e.x, false)}${x.mon.level}</a>`;
+    const hd = x => `<a class="bth" href="#p${x.e.i}" aria-label="${esc(x.e.n)}">${frame(x.e, pokeTypes(x.e, null, g), 1)}${x.mon.level}</a>`;
     const bare = A.M.filter(a => !a.s.mv.some(id => mvById.has(id))).map(a => a.e.n);
-    grid = `<div class="bt" style="--n:${D.M.length}"><span></span>${D.M.map(hd).join('')}${A.M.map((a, i) => hd(a) + D.M.map((d, j) => { const c = C[i][j];
-      return `<button class="btc ${top1[j] === i ? 'best' : ''}" data-bt="${i},${j}" aria-label="${esc(a.e.n)} against ${esc(d.e.n)}: deals ${c.deal ? c.deal.hi + '%' : 'nothing'}, takes ${c.take ? c.take.hi + '%' : 'nothing'}${c.fast ? ', moves first' : ''}"><span class="me ${c.deal ? `t${c.deal.t} ${c.deal.e}` : ''}">${c.deal ? c.deal.hi : '–'}${c.fast ? '<i></i>' : ''}</span><span class="op ${c.take ? `t${c.take.t} ${c.take.e}` : ''}">${c.take ? c.take.hi : '–'}</span></button>`; }).join('')).join('')}</div>
-      <p class="note">Bottom left: your best hit, % of its HP. Top right: the opponent’s. Colour: the move’s type.</p><p class="note bkey">Edge: <span><i class="g"></i>yours super effective, theirs resisted</span><span><i class="r"></i>yours resisted, theirs super effective</span></p><p class="note">Highest roll. Dot: moves first. Outlined: best answer.${bare.length ? ` No moves picked: ${esc(bare.join(', '))}.` : ''}</p>`;
+    // The sums down the right and along the bottom, all from your side. Each cell counts once, by its two edges: a green one (your hit super
+    // effective, or theirs resisted) is for you, a red one against. More green than red is strong, more red weak, and none or one of each even.
+    const net = c => (c.deal ? (c.deal.e === 'e2') - (c.deal.e === 'e0') : 0) + (c.take ? (c.take.e === 'e0') - (c.take.e === 'e2') : 0);
+    const sum = (cells, cls) => { const st = cells.filter(c => net(c) > 0).length, wk = cells.filter(c => net(c) < 0).length, ev = cells.length - st - wk;
+      return `<span class="bts ${cls}" role="img" aria-label="${st} strong, ${ev} even, ${wk} weak"><b class="g ${st ? '' : 'z'}">${st}</b><b class="${ev ? '' : 'z'}">${ev}</b><b class="r ${wk ? '' : 'z'}">${wk}</b></span>`; };
+    grid = `<div class="bt" style="--n:${D.M.length}"><span></span>${D.M.map(hd).join('')}<span></span>${A.M.map((a, i) => hd(a) + D.M.map((d, j) => { const c = C[i][j];
+      return `<button class="btc ${top1[j] === i ? 'best' : ''}" data-bt="${i},${j}" aria-label="${esc(a.e.n)} against ${esc(d.e.n)}: deals ${c.deal ? c.deal.hi + '%' : 'nothing'}, takes ${c.take ? c.take.hi + '%' : 'nothing'}${c.fast ? ', moves first' : ''}"><span class="me ${c.deal ? `t${c.deal.t} ${c.deal.e}` : ''}">${c.deal ? c.deal.hi : '–'}${c.fast ? '<i></i>' : ''}</span><span class="op ${c.take ? `t${c.take.t} ${c.take.e}` : ''}">${c.take ? c.take.hi : '–'}</span></button>`; }).join('') + sum(C[i], '')).join('')}<span></span>${D.M.map((d, j) => sum(C.map(r => r[j]), 'across')).join('')}<span></span></div>
+      <p class="note">Bottom left: your best hit, % of its HP. Top right: the opponent’s. Colour: the move’s type.</p><p class="note bkey">Edge: <span><i class="g"></i>yours super effective, theirs resisted</span><span><i class="r"></i>yours resisted, theirs super effective</span></p><p class="note bkey">Sums, of matchups: <b class="g">more green edges</b> · <b>even</b> · <b class="r">more red</b></p><p class="note">Highest roll. Dot: moves first. Outlined: best answer.${bare.length ? ` No moves picked: ${esc(bare.join(', '))}.` : ''}</p>`;
   } else if (A && D) grid = `<div class="empty">No Pokémon for ${esc(vgName(vg.i))}</div>`;
   view.innerHTML = `${top}<div class="dcs">${card('a', 'Yours', A)}<button class="fbtn dir dsw" id="tswap" aria-label="Swap yours and the opponent’s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>${card('d', 'Opponent', D)}</div>${grid}`;
   const pick = k => { // a saved team or a boss's team, for either side
@@ -3294,7 +3309,7 @@ function showMatch(vg, top) {
   const pair = (i, j) => {
     const a = A.M[i], d = D.M[j], c = C[i][j], F0 = {dbl: false, crit: false}, X = {tr: false, terrain: field.terrain, sa: c.sa, sd: c.sd}, XR = {tr: false, terrain: field.terrain, sa: c.sd, sd: c.sa};
     const who = (x, label) => { const ab = abById.get(x.s.a || (pokeAbils(x.e, null, g)[0] || [0])[0]), it = itById.get(x.s.it);
-      return `<div class="bph"><a href="#p${x.e.i}" aria-label="${esc(x.e.n)}">${spr(x.e.x, false)}</a><div><div class="dch">${label}</div><b>${esc(x.e.n)}</b> <span class="mut sm">${['Lv ' + x.mon.level, ab && g >= 3 ? esc(ab.n) : '', it ? esc(it.n) : ''].filter(Boolean).join(' · ')}</span></div></div>`; };
+      return `<div class="bph"><a href="#p${x.e.i}" aria-label="${esc(x.e.n)}">${frame(x.e, pokeTypes(x.e, null, g))}</a><div><div class="dch">${label}</div><b>${esc(x.e.n)}</b> <span class="mut sm">${['Lv ' + x.mon.level, ab && g >= 3 ? esc(ab.n) : '', it ? esc(it.n) : ''].filter(Boolean).join(' · ')}</span></div></div>`; };
     const rows = (x, y, X, key) => facing(x.s, y.s, F0, () => x.s.mv.filter(id => mvById.has(id)).map(id => battleRow({G, vg, A: x.mon, D: y.mon, field, X, k: key, key: 'p' + key}, id)).join('')) || '<div class="txt mut">No moves picked</div>';
     openSheet(`<div class="fsh"><h3>${esc(a.e.n)} · ${esc(d.e.n)}</h3><button class="fsx" data-x aria-label="Close">×</button></div>
     <div class="fsb">${c.sa === undefined ? '' : `<div class="dord">${c.sa === c.sd ? 'Speed tie' : `<b>${esc((c.sa > c.sd ? a : d).e.n)}</b> moves first`} <span>Speed ${c.sa} against ${c.sd}</span></div>`}
@@ -3326,11 +3341,11 @@ function openSide(k, vg, again, pickMon) {
     <label>HP %<input type="number" inputmode="numeric" min="1" max="100" data-bt="hp" value="${s.hp > 0 && s.hp < 100 ? s.hp : 100}"></label></div>`;
   el.oninput = ev => {
     const bt = ev.target.dataset.bt, v = ev.target.value;
-    if (bt) { if (bt === 'st' || bt === 'gd') s[bt] = v; else if (bt === 'af' || bt === 'mu') s[bt] = +v; else if (bt === 'te') s.te = +v; else if (bt === 'acc' || bt === 'eva') s[bt] = +v; else if (bt === 'hp') s.hp = Math.max(1, Math.min(100, parseInt(v, 10) || 100)); else bo()[+bt.slice(2)] = +v; saveDC(); return; }
+    if (bt) { if (bt === 'st' || bt === 'gd') s[bt] = v; else if (bt === 'af' || bt === 'mu') s[bt] = +v; else if (bt === 'te') s.te = +v; else if (bt === 'acc' || bt === 'eva') s[bt] = +v; else if (bt === 'hp') s.hp = Math.max(1, Math.min(100, parseInt(v, 10) || 100)); else bo()[+bt.slice(2)] = +v; saveDC(); if (curHash === 'calc') underSoon(again); return; }
     if ((sp || osp) && ev.target.dataset.sp) { spreadInput(sp || osp, ev.target, B, e); spreadSave(s, sp || osp); }
     else if (ev.target.dataset.lv !== undefined) s.l = Math.max(1, Math.min(100, parseInt(ev.target.value, 10) || 1));
     else return;
-    saveDC();
+    saveDC(); if (curHash === 'calc') underSoon(again);
   };
   el.onclick = ev => {
     if (ev.target.closest('[data-x],a[href]')) { closeSheet(); return again(); }
@@ -3696,7 +3711,7 @@ async function showCatch() {
   const folds = () => FOLDS.length ? `<div class="cfo">${FOLDS.map(([k, l, , sum]) => `<button class="${S.cfo === k ? 'on' : ''}" data-cfo="${k}" aria-expanded="${S.cfo === k}"><span>${l}</span><b>${esc(sum())}</b></button>`).join('')}</div>${S.cfo ? `<div class="cfp">${panel()}</div>` : ''}` : '';
   const sums = () => FOLDS.forEach(([k, , , sum]) => { const b = view.querySelector(`[data-cfo="${k}"] b`); if (b) b.textContent = sum(); });
   // The wild Pokémon and its settings stay put (.cth is sticky); the balls scroll under them.
-  view.innerHTML = `${head}<div class="cth"><div class="dcs"><div class="dc" data-pick role="button" tabindex="0"><div class="dch">Wild</div><div class="tm"><a href="#p${e.i}" aria-label="${esc(e.n)}">${spr(e.x, false)}</a><div class="tmi"><b>${esc(e.n)}</b><div class="ts">${types.map(tb).join('')}</div></div><span class="abn">Catch rate<br><b style="display:inline;color:var(--ink)">${cr}</b></span></div>
+  view.innerHTML = `${head}<div class="cth"><div class="dcs"><div class="dc" data-pick role="button" tabindex="0"><div class="dch">Wild</div><div class="tm"><a href="#p${e.i}" aria-label="${esc(e.n)}">${frame(e, types)}</a><div class="tmi"><b>${esc(e.n)}</b><div class="ts">${types.map(tb).join('')}</div></div><span class="abn">Catch rate<br><b style="display:inline;color:var(--ink)">${cr}</b></span></div>
     ${ok(e) ? (CT.at ? `<div class="how">${esc(CT.at)}</div>` : '') : `<div class="how">Not in ${esc(vgName(vg.i))}</div>`}</div></div>
   <div class="spt eq c5"><label>Level${num('l', lv(), 100)}</label><label>HP${num('ch', hp.H, 999)}</label><label>Max HP<input type="number" inputmode="numeric" min="${hp.lo}" max="${hp.hi}" data-mark="${hp.est}" data-cv="mh" value="${hp.M}"></label><label>Status${statusBtn('data-cv="st"', CT.st || '')}</label><label>Turn${num('turn', CT.turn, 99)}</label></div>
   <div id="cfx">${folds()}</div></div>

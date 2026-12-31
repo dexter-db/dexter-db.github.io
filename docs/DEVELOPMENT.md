@@ -223,7 +223,8 @@ docs/
   its range in % of the target's HP, worked out by the library with no field and no critical hit, on the move's type
   colour, with a band on its outer edge when the type chart is not neutral (green where that favours you: your hit
   super effective or theirs resisted; red for the reverse), a dot when yours moves first, and an outline on the best answer to each
-  of theirs (most dealt less most taken). The picker for either side has a star on every team and a Favorites tab of the starred ones
+  of theirs (most dealt less most taken). Down the right and along the bottom are sums for each row and column: how many of its cells have more
+  green edges than red, as many of each, or more red, so they add up to the other team's size. The picker for either side has a star on every team and a Favorites tab of the starred ones
   (`pdex.bfav`; `pickFrom`'s `fav`). A tap on a cell opens that pair in a wide sheet to read (`pair`): both Pokémon, who moves first and every move
   each way as the same rows 1 v 1 draws, with bars, Odds and Breakdown, on a plain field. It changes nothing. A boss's page has a Team battle
   button that opens the view against its team.
