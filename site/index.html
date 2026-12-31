@@ -3135,8 +3135,8 @@ function battleRow(c, id) {
     // "3+" when no number is certain (it can miss, or it takes more than is worked out).
     const k0 = r.kos0 || r.kos; // without critical hits: they are rare, and counted in they would pull the fewest uses down on most rows
     const koR = !k0 || !r.left ? '' : !k0.length ? (r.hi ? 'KO in 9+ uses' : '') : (([a], [z, p]) => `KO in ${p > .9995 ? rng(a, z) : a + '–9+'} ${p > .9995 && z === 1 ? 'use' : 'uses'}`)(k0[0], k0[k0.length - 1]);
-    // Beside it, what stretches that range (the chance to hit, and to move at all), and the fewer uses a critical hit can make it.
-    const koCrit = r.kos && r.kos.length && k0 !== r.kos && (!k0.length || r.kos[0][0] < k0[0][0]) ? r.kos[0][0] + ' with crit' : '';
+    // Beside it, what stretches that range (the chance to hit, and to move at all), and the fewest uses critical hits make likely enough to name.
+    const koC = r.kos && k0 !== r.kos ? r.kos.find(([k, p]) => p >= .01 && (!k0.length || k < k0[0][0])) : null, koCrit = koC ? `${koC[0]} with crit ${pct(koC[1])}` : ''; // the chance of a KO by then, and no note for one under 1%
     const koWhy = [r.H && r.H.p < 1 ? 'Hit ' + pct(r.H.p) : '', r.act && r.act.p < 1 ? 'Chance to move ' + pct(r.act.p) : '', koCrit].filter(Boolean).join(' · ');
     // The rest of a move's numbers are folded under Odds, and stay open through redraws (S.mo).
     const odds = (h, lead = '', sub = '') => h ? `<details class="dmo" data-mo="${c.key}${id}" ${S.mo && S.mo.has(c.key + id) ? 'open' : ''}><summary><b>${esc(lead)}${sub ? `<small> · ${sub}</small>` : ''}</b><span>Odds</span></summary>${h}</details>` : lead ? `<div class="dkr">${esc(lead)}</div>` : '';
