@@ -3998,7 +3998,7 @@ const HOLD_MS = 120;
 
 /* ---------- scrub: hold a number, then slide left or right to change it; or tap it for a slider that stays ---------- */
 // Works on every number field and, held, on any dropdown whose choices are a run of numbers (stat stages, badges).
-// On a touch screen a tap opens the same slider and leaves it open: slide on it exactly as when holding (the same
+// A tap, or a click with a mouse, opens the same slider and leaves it open (with a mouse the field stays focused, to type in too): slide on it exactly as when holding (the same
 // code, fine speeds and all), step with − and +, or press the keyboard button to type. Every step fires the field's own input event, so the page updates as it moves
 // and nothing else needs to know about this.
 (() => {
@@ -4113,7 +4113,7 @@ const HOLD_MS = 120;
   }, {passive: true, capture: true});
   // A tap away from an open slider only closes it: it does not also press what it landed on. (On the window, so it
   // comes before every other click handler.)
-  addEventListener('click', e => { if (sticky && !pop.contains(e.target)) { stop(); e.preventDefault(); e.stopPropagation(); } }, true);
+  addEventListener('click', e => { if (pdrag) { pdrag = false; if (sticky) return; } if (sticky && !pop.contains(e.target)) { stop(); e.preventDefault(); e.stopPropagation(); } }, true);
   document.addEventListener('click', e => { // the quick tap: a slider that stays
     const k = sticky && e.target.closest && e.target.closest('#scrub [data-k]');
     if (k) {
@@ -4121,6 +4121,9 @@ const HOLD_MS = 120;
       const t = el; stop(); t.focus(); try { t.select(); } catch (err) {} return; // type it instead
     }
     if (pop.contains(e.target)) return;
+    if (slid) { slid = false; return; } // the click that ends a slide with the mouse
+    // With a mouse, a click on a number opens the same slider and leaves the field focused, so it can be typed in as well.
+    if (byMouse(e) && e.target.matches && e.target.matches('input[type=number]')) return begin(e.target, true);
     const t = e.target.matches && !e.target.matches('input,select,button,a') && hit(e.target, e.clientX, e.clientY);
     if (t && t !== document.activeElement) e.preventDefault(); // most fields sit in a label, which would focus them and bring up the keyboard
     if (t && t !== document.activeElement) begin(t, true);
@@ -4143,11 +4146,32 @@ const HOLD_MS = 120;
   // The keyboard put away (Android's back button) leaves its field focused, and a focused field takes taps itself
   // and would bring the keyboard back. So when the screen grows back, let go of the field.
   if (window.visualViewport) { let vh = visualViewport.height; visualViewport.addEventListener('resize', () => { const h = visualViewport.height, a = document.activeElement; if (h > vh + 120 && a && a.matches('input[type=number]')) a.blur(); vh = h; }); }
-  // a mouse can do it too, on number fields
-  let mouse = false;
-  document.addEventListener('mousedown', e => { if (e.button || !e.target.matches || !e.target.matches('input[type=number]')) return; mouse = true; down(e.target, e.clientX, e.clientY); }, true);
-  document.addEventListener('mousemove', e => { if (mouse && drag(e.clientX, e.clientY)) { e.preventDefault(); getSelection().removeAllRanges(); } }, true);
-  document.addEventListener('mouseup', () => { if (mouse) { mouse = false; if (on) stop(); else idle(); } }, true);
+  // A mouse can do it too, on number fields: press and move sideways to slide at once (no wait: a click that does not move is a click),
+  // or click for the slider that stays, which the mouse drags as a finger does. slid / pdrag: a slide has just ended, so the click that follows is not one.
+  let mouse = false, pmouse = false, slid = false, pdrag = false;
+  const byMouse = e => e.pointerType ? e.pointerType === 'mouse' : matchMedia('(hover: hover) and (pointer: fine)').matches;
+  document.addEventListener('mousedown', e => {
+    slid = pdrag = false; if (e.button) return;
+    if (sticky && pop.contains(e.target)) { // on the open slider: keep the field's focus, and slide unless it is a button
+      e.preventDefault(); if (!e.target.closest('button')) { pmouse = true; tdrag = true; moved = false; x0 = x = e.clientX; y0 = e.clientY; }
+      return;
+    }
+    if (sticky || !e.target.matches || !e.target.matches('input[type=number]')) return;
+    if (on) stop(); idle(); mouse = true; cand = e.target; x0 = x = e.clientX; y0 = e.clientY;
+  }, true);
+  document.addEventListener('mousemove', e => {
+    if (pmouse) { if (Math.abs(e.clientX - x0) > 3) moved = true; move(e.clientX, e.clientY); return e.preventDefault(); }
+    if (!mouse) return;
+    if (cand && Math.abs(e.clientX - x0) > 5) { const c = cand; cand = null; begin(c, false); }
+    if (on) { move(e.clientX, e.clientY); e.preventDefault(); getSelection().removeAllRanges(); }
+  }, true);
+  document.addEventListener('mouseup', () => {
+    if (pmouse) { pmouse = tdrag = false; pdrag = moved; zone = 0; ends.children[1].textContent = ''; return; }
+    if (mouse) { mouse = false; if (on) { slid = true; stop(); } else idle(); }
+  }, true);
+  // typed while the slider is open: it follows
+  document.addEventListener('input', e => { if (sticky && el && e.target === el && e.isTrusted) { const r = range(el); if (r) { R = r; i = pos = R.at; paint(); } } }, true);
+  document.addEventListener('keydown', e => { if (sticky && (e.key === 'Escape' || e.key === 'Enter')) { stop(); e.stopPropagation(); } }, true); // the slider alone, not the sheet under it
   // said once, the first time a number field is used
   document.addEventListener('focusin', e => {
     if (store.get('scrub') || on || !e.target.matches || !e.target.matches('input[type=number]')) return;
