@@ -124,7 +124,8 @@ docs/
   the body, which swaps the red strip at the top for the search bar (`.top`) and shows the recent pages; `hideRes` takes
   it off again. The game and the gear (`#tr`) lie over the top right of every page inside `#sc` and scroll with it, so a
   page's first row keeps 132px clear there (`main>.pad:first-child`, `.mvh`, a first `.notice`, or a `.trs` spacer).
-- **Version and last check.** The menu's Update row shows the version, which is the published commit's time: `deploy.yml`
+- **Version and last check.** The menu's Update row shows the version, which is the published commit's time
+  (both dates as `YYYY-MM-DD-HH-MM` in the device's own time, `when`): `deploy.yml`
   writes it over the `__BUILT__` placeholder in the uploaded `index.html` (`BUILT`; an undeployed copy goes by the page's
   own date), and when Update last reached the server (`pdex.chk`).
 - **Downloaded means frozen.** Once every file is saved, the page puts an `offline-flag` entry in the cache
