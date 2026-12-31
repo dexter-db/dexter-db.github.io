@@ -361,6 +361,7 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .c.x4{background:#b91c1c;color:#fff}.c.x2{background:#f87171;color:#3b0606}.c.x05{background:#86efac;color:#052e14}.c.x025{background:#16a34a;color:#fff}.c.x0{background:#374151;color:#fff}
 .c.byab{box-shadow:inset 0 0 0 2px var(--ink)}
 .tdef .c.n{background:none;font-size:17px}.tdef .c.hot{color:var(--red)}
+.tdef .wk{color:#dc2626}.tdef .rs{color:#16a34a}.tdef .c.wk.hot{color:#dc2626;text-decoration:underline;text-underline-offset:3px} /* as on the Battle grid: red is against you, green for you; three or more weak is underlined */
 .tdef.off{grid-template-columns:44px repeat(var(--n),minmax(0,1fr)) 36px}
 .c.dot,.c.ring{background:#86efac;color:#052e14}.c.dot{background:#16a34a;color:#fff}
 .c.dot::after,.c.ring::after,.key i::after{content:'';display:inline-block;box-sizing:border-box;width:12px;height:12px;border-radius:50%;vertical-align:-1px;border:2.5px solid currentColor}
@@ -410,7 +411,7 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 /* The list's picture frame on the Teams and tool pages: its picture keeps its size there, and grids take a small one. */
 .fr{display:inline-block;vertical-align:top}.fr>i>.spr.spr{width:64px;height:64px;max-width:none;aspect-ratio:auto;margin:-2px}.fr.s{zoom:.66;margin:auto;display:block}.bth .fr.s{margin:0 auto 3px}
 /* A grid's heading picture grows with its column, in steps, up to twice the list's size. */
-.tdef>a,.bt .bth{container-type:inline-size}
+.tdef>a{container-type:inline-size}
 @container (min-width:62px){.fr.s{zoom:1}}@container (min-width:93px){.fr.s{zoom:1.5}.fr.s .spr{image-rendering:pixelated}}@container (min-width:124px){.fr.s{zoom:2}}
 .drh .rm{flex:none;width:36px;height:36px;margin:-6px -8px -6px auto;border:0;background:none;font-size:22px;color:var(--mut);cursor:pointer}
 .drv{display:flex;align-items:baseline;gap:10px;margin-top:2px}.drv b{font:700 24px/1.1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}.drv span{font-size:14px;color:var(--mut)}
@@ -510,9 +511,9 @@ input[type=number]:not(:focus){-webkit-user-select:none;user-select:none;-webkit
 /* Battle page, Team: yours down the side, the opponent's across. A cell is cut from its top-left corner to its bottom-right, so each half has a
    whole edge towards its own Pokémon: the bottom-left half, beside yours, is your best hit; the top-right, under theirs, is theirs. Each half takes its move's type colour, and a band along its outer edge when the type chart is not neutral: green where
    that favours you (your hit is super effective, theirs is resisted), red where it does not. */
-.bt{display:grid;grid-template-columns:44px repeat(var(--n),minmax(0,1fr)) 26px;gap:4px;padding:12px 14px 0;align-items:center}
+.bt{--hc:44px;--rh:52px;display:grid;grid-template-columns:var(--hc) repeat(var(--n),minmax(0,1fr)) 26px;gap:4px;padding:12px 14px 0;align-items:center}
 .bt .bth{display:block;text-align:center;font:600 13px/1.1 'Barlow Condensed',sans-serif;color:var(--mut)}.bt .spr{width:100%;height:auto;aspect-ratio:1;max-width:44px;margin:auto}
-.btc{position:relative;height:52px;padding:0;border:0;background:none;cursor:pointer;border-radius:3px;overflow:hidden}
+.btc{position:relative;height:var(--rh);padding:0;border:0;background:none;cursor:pointer;border-radius:3px;overflow:hidden}
 .btc span{position:absolute;inset:0;display:flex;padding:3px 5px;font:700 16px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;background:var(--card);color:var(--ink)}
 .btc .me{clip-path:polygon(0 2px,calc(100% - 2px) 100%,0 100%);align-items:flex-end;justify-content:flex-start}
 .btc .op{clip-path:polygon(2px 0,100% 0,100% calc(100% - 2px));align-items:flex-start;justify-content:flex-end}
@@ -527,6 +528,10 @@ input[type=number]:not(:focus){-webkit-user-select:none;user-select:none;-webkit
 .bts b,.bkey b{color:var(--mut)}.bts .g,.bkey b.g{color:#16a34a}.bts .r,.bkey b.r{color:#dc2626}.bts .z{opacity:.35}
 .bkey i{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:4px}.bkey span{margin-right:12px;white-space:nowrap}
 .bph{display:flex;align-items:center;gap:10px;padding:12px 16px 4px 14px}.bph .spr{width:52px;height:52px}.bph b{font-size:17px;font-weight:600}.bph .dch{margin:0}
+/* Yours and the opponent's pictures are one size, set by the room the whole grid has, and the rows grow to match. */
+.btw{container-type:inline-size}.bt .fr.s{zoom:.66}.bt .fr.s .spr{image-rendering:auto}
+@container (min-width:560px){.bt{--hc:66px;--rh:62px}.bt .fr.s{zoom:1}}
+@container (min-width:900px){.bt{--hc:98px;--rh:93px}.bt .fr.s{zoom:1.5}.bt .fr.s .spr{image-rendering:pixelated}.btc span{font-size:21px;padding:7px 10px}.btc .me{padding-left:14px}.btc .op{padding-top:14px}.bts{font-size:18px}}
 .btn2{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.btn2 b{font-size:17px;font-weight:600}
 .bm{display:grid;grid-template-columns:62px minmax(0,1fr);gap:0 10px;padding:10px 14px 12px 14px;border-bottom:1px solid var(--line)}
 .bmh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.bmh b{font-size:17px;font-weight:600}.bmh .npc{margin-left:auto}
@@ -2371,9 +2376,9 @@ const TTABS = [['def', 'Defense'], ['off', 'Offense'], ['stats', 'Stats'], ['hm'
 function teamTab(C, k) {
   const {M, T, gen} = C, n = M.length, mini = x => `<a href="#p${x.e.i}" aria-label="${esc(x.e.n)}">${frame(x.e, x.types, 1)}</a>`;
   if (k === 'def') return `<h2>Damage taken <small>Gen ${ROMAN[gen]} chart</small></h2>
-    <div class="tdef" style="--n:${n}"><span></span>${M.map(mini).join('')}<span class="h">Weak</span><span class="h">Resist</span>
+    <div class="tdef" style="--n:${n}"><span></span>${M.map(mini).join('')}<span class="h wk">Weak</span><span class="h rs">Resist</span>
     ${T.map((a, j) => { const w = M.filter(x => x.take[j][0] > 1).length, r = M.filter(x => x.take[j][0] < 1).length;
-      return `<span class="tb t${a}">${esc(tname(a).slice(0, 3))}</span>` + M.map(x => { const [f, base] = x.take[j]; return `<span class="c ${clsF(f)} ${f !== base ? 'byab' : ''}">${f === 1 ? '' : fmtF(f)}</span>`; }).join('') + `<span class="c n ${w >= 3 ? 'hot' : ''}">${w || ''}</span><span class="c n">${r || ''}</span>`; }).join('')}</div>
+      return `<span class="tb t${a}">${esc(tname(a).slice(0, 3))}</span>` + M.map(x => { const [f, base] = x.take[j]; return `<span class="c ${clsF(f)} ${f !== base ? 'byab' : ''}">${f === 1 ? '' : fmtF(f)}</span>`; }).join('') + `<span class="c n wk ${w >= 3 ? 'hot' : ''}">${w || ''}</span><span class="c n rs">${r || ''}</span>`; }).join('')}</div>
     <p class="note">Outlined: changed by ability. Resist includes immune.</p>`;
   if (k === 'off') { // same grid as Defense: a filled dot is a super effective hit with STAB, a ring is one without
     const hit = T.map(d => M.map(x => { const se = x.atk.filter(a => factor(a, d, gen) > 1); return se.length ? (se.some(a => x.types.includes(a)) ? 'dot' : 'ring') : ''; }));
@@ -3284,8 +3289,8 @@ function showMatch(vg, top) {
     const net = c => (c.deal ? (c.deal.e === 'e2') - (c.deal.e === 'e0') : 0) + (c.take ? (c.take.e === 'e0') - (c.take.e === 'e2') : 0);
     const sum = (cells, cls) => { const st = cells.filter(c => net(c) > 0).length, wk = cells.filter(c => net(c) < 0).length, ev = cells.length - st - wk;
       return `<span class="bts ${cls}" role="img" aria-label="${st} strong, ${ev} even, ${wk} weak"><b class="g ${st ? '' : 'z'}">${st}</b><b class="${ev ? '' : 'z'}">${ev}</b><b class="r ${wk ? '' : 'z'}">${wk}</b></span>`; };
-    grid = `<div class="bt" style="--n:${D.M.length}"><span></span>${D.M.map(hd).join('')}<span></span>${A.M.map((a, i) => hd(a) + D.M.map((d, j) => { const c = C[i][j];
-      return `<button class="btc ${top1[j] === i ? 'best' : ''}" data-bt="${i},${j}" aria-label="${esc(a.e.n)} against ${esc(d.e.n)}: deals ${c.deal ? c.deal.hi + '%' : 'nothing'}, takes ${c.take ? c.take.hi + '%' : 'nothing'}${c.fast ? ', moves first' : ''}"><span class="me ${c.deal ? `t${c.deal.t} ${c.deal.e}` : ''}">${c.deal ? c.deal.hi : '–'}${c.fast ? '<i></i>' : ''}</span><span class="op ${c.take ? `t${c.take.t} ${c.take.e}` : ''}">${c.take ? c.take.hi : '–'}</span></button>`; }).join('') + sum(C[i], '')).join('')}<span></span>${D.M.map((d, j) => sum(C.map(r => r[j]), 'across')).join('')}<span></span></div>
+    grid = `<div class="btw"><div class="bt" style="--n:${D.M.length}"><span></span>${D.M.map(hd).join('')}<span></span>${A.M.map((a, i) => hd(a) + D.M.map((d, j) => { const c = C[i][j];
+      return `<button class="btc ${top1[j] === i ? 'best' : ''}" data-bt="${i},${j}" aria-label="${esc(a.e.n)} against ${esc(d.e.n)}: deals ${c.deal ? c.deal.hi + '%' : 'nothing'}, takes ${c.take ? c.take.hi + '%' : 'nothing'}${c.fast ? ', moves first' : ''}"><span class="me ${c.deal ? `t${c.deal.t} ${c.deal.e}` : ''}">${c.deal ? c.deal.hi : '–'}${c.fast ? '<i></i>' : ''}</span><span class="op ${c.take ? `t${c.take.t} ${c.take.e}` : ''}">${c.take ? c.take.hi : '–'}</span></button>`; }).join('') + sum(C[i], '')).join('')}<span></span>${D.M.map((d, j) => sum(C.map(r => r[j]), 'across')).join('')}<span></span></div></div>
       <p class="note">Bottom left: your best hit, % of its HP. Top right: the opponent’s. Colour: the move’s type.</p><p class="note bkey">Edge: <span><i class="g"></i>yours super effective, theirs resisted</span><span><i class="r"></i>yours resisted, theirs super effective</span></p><p class="note bkey">Sums, of matchups: <b class="g">more green edges</b> · <b>even</b> · <b class="r">more red</b></p><p class="note">Highest roll. Dot: moves first. Outlined: best answer.${bare.length ? ` No moves picked: ${esc(bare.join(', '))}.` : ''}</p>`;
   } else if (A && D) grid = `<div class="empty">No Pokémon for ${esc(vgName(vg.i))}</div>`;
   view.innerHTML = `${top}<div class="dcs">${card('a', 'Yours', A)}<button class="fbtn dir dsw" id="tswap" aria-label="Swap yours and the opponent’s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>${card('d', 'Opponent', D)}</div>${grid}`;
