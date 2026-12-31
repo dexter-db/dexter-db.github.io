@@ -2962,19 +2962,25 @@ function calcRow(G, A, D, mv, vg, field, X) { // one move's result: {lo, hi, hp,
     const C = fixed ? {p: 0, why: ['Fixed damage']} : critChance(g, r.attacker, r.defender, r.move, special ? 0 : mv.i);
     const perHit = r.move.multiaccuracy && hitRolls(r).length > 1 && abOf(r.attacker) !== 'skilllink';
     // One spread per possible number of hits, then all of them weighed together.
+    const plain = !DC.f.crit && C.p > 0 && C.p < 1;
     let lo = Infinity, hi = 0, clo = Infinity, chi = 0; const per = []; // per: [hits, chance, lowest, highest, crit lowest, crit highest, its spread] for each number of hits
     const parts = (counts || [[0, 1]]).map(([n, w]) => {
       const r0 = n === shown && !DC.f.crit ? r : C.p < 1 ? run(false, n) : null, r1 = n === shown && DC.f.crit ? r : C.p > 0 ? run(true, n) : null;
       const a = hitRolls(r0 || r1), b = r1 ? hitRolls(r1) : a, [l, h] = (DC.f.crit ? r1 : r0 || r1).range(); lo = Math.min(lo, l); hi = Math.max(hi, h); const row = [n, w, l, h, 0, 0]; per.push(row);
       if (r1 && r0 && C.p > 0) { const [cl, ch] = r1.range(); clo = Math.min(clo, cl); chi = Math.max(chi, ch); row[4] = cl; row[5] = ch; }
       const each = a.map((xs, i) => dMix([[1 - C.p, dUni(xs)], [C.p, dUni(b.length === a.length ? b[i] : xs)]]));
-      if (!perHit) return [w, row[6] = dMix([[1 - H.p, dOne(0)], [H.p, each.reduce((t, x) => dConv(t, x), dOne(0))]])];
-      // A move that checks accuracy before every hit stops at its first miss.
-      const ends = []; let cum = dOne(0), reach = 1;
-      for (const x of each) { ends.push([reach * (1 - H.p), cum]); reach *= H.p; cum = dConv(cum, x); }
-      return [w, row[6] = dMix([...ends, [reach, cum]])];
+      const all = each => {
+        if (!perHit) return dMix([[1 - H.p, dOne(0)], [H.p, each.reduce((t, x) => dConv(t, x), dOne(0))]]);
+        // A move that checks accuracy before every hit stops at its first miss.
+        const ends = []; let cum = dOne(0), reach = 1;
+        for (const x of each) { ends.push([reach * (1 - H.p), cum]); reach *= H.p; cum = dConv(cum, x); }
+        return dMix([...ends, [reach, cum]]);
+      };
+      if (plain) row[7] = all(a.map(xs => dUni(xs))); // the same with no critical hits, for the KO line
+      return [w, row[6] = all(each)];
     });
     const U = dMix([[1 - act.p, dOne(0)], [act.p, dMix(parts)]]), cur = r.defender.curHP(), exp = dMean(U, cur), kos = left ? koBy(U, left) : [];
+    const kos0 = plain && left ? koBy(dMix([[1 - act.p, dOne(0)], [act.p, dMix(parts.map(([w], i) => [w, per[i][7]]))]]), left) : kos; // the uses a KO takes when no hit is critical
     // what a critical hit multiplies this move's damage by here: its range against the ordinary one, as a usual multiplier when it is within 4% of one
     const critR = chi && lo + hi ? (clo + chi) / (lo + hi) : 0, critN = [1.5, 2, 2.25, 3, 4].find(c => Math.abs(critR / c - 1) < .04), critX = critR ? (critN ? '× ' + critN : '≈ × ' + +critR.toFixed(2)) : '';
     let rec = ''; try { const x = r.recoil().recoil, y = r.recovery().recovery, f = v => Array.isArray(v) ? v : [v, v], rg = (a, b) => a === b ? a : `${a}–${b}`, mx = r.attacker.maxHP();
@@ -2985,7 +2991,7 @@ function calcRow(G, A, D, mv, vg, field, X) { // one move's result: {lo, hi, hp,
       + (act.p < 1 ? line('Moves', pct(act.p), act.why.join(' · ')) : '') + (hitsNote ? line('Hits', counts.length > 1 ? `${counts[0][0]}–${counts[counts.length - 1][0]}` : counts[0][0], hitsNote + (counts.length > 1 ? ` · the sums above are for ${shown}` : '')) : '')
       + line('Expected', Math.round(exp * 10) / 10, `Average per use, counting ${[H.p < 1 ? 'misses' : '', 'critical hits', counts && counts.length > 1 ? 'the number of hits' : '', act.p < 1 ? 'lost turns' : ''].filter(Boolean).join(', ')}. No more than the target’s ${cur} HP is counted.${perHit ? ' Each hit checks accuracy, and a miss ends the move.' : ''}`);
     if (H.p < 1 || act.p < 1 || (counts && counts.length > 1) || perHit) ko = ''; // it assumes every hit lands; the KO odds below don't
-    return {lo, hi, hp, left: cur, ko, H, C, act, ord, exp, kos, haz, fixed, rec, hitsNote, per: per.length > 1 ? per.map(x => [...x.slice(0, 6), act.p * dMean(x[6], cur)]) : null, as: r.move.name !== name && !proxy ? r.move.name : '', bare: !!(ov && ov.bare), clo: chi ? clo : 0, chi, bk: calcBreak(r, vg, mv.i, more, proxy ? name : '')};
+    return {lo, hi, hp, left: cur, ko, H, C, act, ord, exp, kos, kos0, haz, fixed, rec, hitsNote, per: per.length > 1 ? per.map(x => [...x.slice(0, 6), act.p * dMean(x[6], cur)]) : null, as: r.move.name !== name && !proxy ? r.move.name : '', bare: !!(ov && ov.bare), clo: chi ? clo : 0, chi, bk: calcBreak(r, vg, mv.i, more, proxy ? name : '')};
   } catch (e) { return {no: 'Can’t be worked out'}; }
 }
 // How a result comes about, for the Breakdown under each move. The library only hands back the finished numbers,
@@ -3127,10 +3133,11 @@ function battleRow(c, id) {
     const notes = () => how(r.as ? `Used as ${r.as}` : '') + how(r.bare ? 'Effects not modelled' : '') + (r.per ? '' : how(r.hitsNote)) + how(r.rec) + order + scs + fx() + how(r.act && r.act.p < 1 ? r.act.why.join(' · ') : '');
     // Under the damage: the uses a KO takes, from the fewest that can do it to the number that always does.
     // "3+" when no number is certain (it can miss, or it takes more than is worked out).
-    const koR = !r.kos || !r.left ? '' : !r.kos.length ? (r.hi ? 'KO in 9+ uses' : '') : (([a], [z, p]) => `KO in ${p > .9995 ? rng(a, z) : a + '–9+'} ${p > .9995 && z === 1 ? 'use' : 'uses'}`)(r.kos[0], r.kos[r.kos.length - 1]);
-    // Beside it, what stretches that range: the chance to hit, a critical hit when only one reaches the fewest uses, and the chance to move at all.
-    const koCrit = r.kos && r.kos.length && r.C && r.C.p > 0 && r.C.p < 1 && r.chi && r.hi && r.kos[0][0] < Math.ceil(r.left / r.hi);
-    const koWhy = [r.H && r.H.p < 1 ? 'Hit ' + pct(r.H.p) : '', koCrit ? 'Crit ' + pct(r.C.p) : '', r.act && r.act.p < 1 ? 'Chance to move ' + pct(r.act.p) : ''].filter(Boolean).join(' · ');
+    const k0 = r.kos0 || r.kos; // without critical hits: they are rare, and counted in they would pull the fewest uses down on most rows
+    const koR = !k0 || !r.left ? '' : !k0.length ? (r.hi ? 'KO in 9+ uses' : '') : (([a], [z, p]) => `KO in ${p > .9995 ? rng(a, z) : a + '–9+'} ${p > .9995 && z === 1 ? 'use' : 'uses'}`)(k0[0], k0[k0.length - 1]);
+    // Beside it, what stretches that range (the chance to hit, and to move at all), and the fewer uses a critical hit can make it.
+    const koCrit = r.kos && r.kos.length && k0 !== r.kos && (!k0.length || r.kos[0][0] < k0[0][0]) ? r.kos[0][0] + ' with crit' : '';
+    const koWhy = [r.H && r.H.p < 1 ? 'Hit ' + pct(r.H.p) : '', r.act && r.act.p < 1 ? 'Chance to move ' + pct(r.act.p) : '', koCrit].filter(Boolean).join(' · ');
     // The rest of a move's numbers are folded under Odds, and stay open through redraws (S.mo).
     const odds = (h, lead = '', sub = '') => h ? `<details class="dmo" data-mo="${c.key}${id}" ${S.mo && S.mo.has(c.key + id) ? 'open' : ''}><summary><b>${esc(lead)}${sub ? `<small> · ${sub}</small>` : ''}</b><span>Odds</span></summary>${h}</details>` : lead ? `<div class="dkr">${esc(lead)}</div>` : '';
     const bkd = () => (r.bk || '').replace('<details', S.bk && S.bk.has(String(id)) ? '<details open' : '<details');
