@@ -345,7 +345,14 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .mv4{order:5;flex:1 0 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px 0 1px}
 .mv4 .mvc,.mv4 .mvadd{display:block;line-height:28px;overflow:hidden;text-overflow:ellipsis;cursor:inherit}.mv4 .mvadd{line-height:26px;text-align:center}
 .tmw .mv4{padding:5px 6px 1px 2px}.tmw .dst{margin:5px 10px 9px 6px}
-@media(min-width:640px){.tmw .tm,.dc .tm{flex-wrap:nowrap;gap:10px}.tmw .tm .tmi,.dc .tm .tmi{flex:0 0 176px}.tmw .mv4,.dc .mv4{order:0;flex:1 1 0;max-width:330px;padding:4px 0}.tmw .abn,.dc .abn,.tmw .grip{margin-left:auto}.tmw .abn+.grip{margin-left:0}}
+/* A row of the Teams and Pokémon lists is one line: ability and item to the left of the moves, and under the name on a narrow screen. */
+.tmw .tm .abn{max-width:none;text-align:left}
+@media(max-width:639px){.tmw .tm{display:grid;grid-template-columns:auto 104px minmax(0,1fr) auto;column-gap:6px;padding:5px 2px 2px 6px}
+.tmw .tm>.fr{grid-area:1/1/3/2}.tmw .tm .tmi{grid-area:1/2/2/3;align-self:end;min-width:0}.tmw .tm .abn{grid-area:2/2/3/3;align-self:start;font-size:13px;line-height:1.25;padding-top:2px}
+.tmw .mv4{grid-area:1/3/3/4;padding:0}.tmw .mv4 .mvc,.tmw .mv4 .mvadd{padding:0 5px;font-size:13px}.tmw .grip{grid-area:1/4/3/5;width:22px;padding:10px 3px}
+.tmw .tm .spr{width:44px;height:44px}.tmw .tm .ts{gap:3px}.tmw .tm .tb{height:20px;padding:0 5px;font-size:13px;letter-spacing:.01em}.tmw .tm b{overflow-wrap:anywhere}.tmw .tm b{font-size:15px}.tmw .tm b small{display:block;font-size:13px;margin:0}.tmw .tm:not(:has(.abn)) .tmi{grid-row:1/3;align-self:center}}
+.tm .sub{font-size:13px;line-height:1.25;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:640px){.tmw .tm,.dc .tm{flex-wrap:nowrap;gap:10px}.tmw .tm .tmi,.dc .tm .tmi{flex:0 0 176px}.tmw .mv4,.dc .mv4{order:0;flex:1 1 0;max-width:330px;padding:4px 0}.dc .abn,.tmw .grip{margin-left:auto}.tmw .tm .abn{flex:0 0 124px}}
 /* The handle a row is dragged by (sortable). While one is held the others slide out of its way. */
 .grip{flex:none;width:36px;height:44px;padding:10px;cursor:grab;touch-action:none;background:radial-gradient(circle,var(--mut) 1.5px,#0000 2px) 0 0/8px 8px content-box content-box}
 .sorting{-webkit-user-select:none;user-select:none}.sorting>*{transition:transform .15s}.sorting>.drag{transition:none;position:relative;z-index:2;background:var(--card);box-shadow:0 4px 14px #0007;cursor:grabbing}
@@ -402,6 +409,9 @@ h2+.seg,.seg.pg{margin:0 14px 6px;max-width:320px}
 .opt{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 16px;cursor:pointer}
 .opt b{display:block;font-weight:600;font-size:16px}.opt span{display:block;font-size:14px;line-height:1.3;color:var(--mut)}.opt .tag{display:inline}
 .opt.on{background:var(--hi)}
+/* A picker's list in sections: one heading per team or boss. */
+.pgh{display:flex;align-items:baseline;gap:8px;padding:18px 16px 6px;border-bottom:2px solid var(--ink);font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase}.pgh:first-child{padding-top:10px}.pgh small{margin-left:auto;font:500 13px Barlow,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--mut)}
+.epc{display:flex;gap:8px;padding:4px 16px 2px}.epc .tin{flex:1;min-width:0}.epc .btn{flex:none;width:auto;margin:0;min-height:44px;padding:0 16px}
 .optf{display:flex;border-bottom:1px solid var(--line)}.optf .opt{flex:1;min-width:0;border-bottom:0}.ofv{flex:none;width:56px;border:0;background:none;font-size:24px;line-height:1;color:var(--line);cursor:pointer}.ofv.on{color:var(--red)}
 .opt.wx{display:flex;align-items:center;gap:8px;padding:4px 16px 4px 8px}.opt.wx .spr{width:52px;height:52px;flex:none}
 .ed .mv .ef{-webkit-line-clamp:unset}
@@ -616,7 +626,7 @@ input[type=number]:not(:focus){-webkit-user-select:none;user-select:none;-webkit
     <a href="#catch" data-t="catch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="7"/><path d="M5 14h4.5M14.5 14H19"/><circle cx="12" cy="14" r="2.5"/><path d="M12 2v2M5.5 4 7 5.5M18.5 4 17 5.5"/></svg>Catch</a>
     <a href="#compare" data-t="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7.5 20h9M5 7h14M5 7l-2.6 6.2a2.6 2.6 0 0 0 5.2 0zM19 7l-2.6 6.2a2.6 2.6 0 0 0 5.2 0z"/></svg>Compare</a>
   </div></div>
-  <a href="#teams" data-t="teams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="8" r="3.2"/><circle cx="17" cy="8" r="3.2"/><circle cx="12" cy="16.5" r="3.2"/></svg>Teams</a>
+  <a href="#teams" data-t="teams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="8" r="3.2"/><circle cx="17" cy="8" r="3.2"/><circle cx="12" cy="16.5" r="3.2"/></svg>PC</a>
 </nav>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 <div id="toast" role="status" hidden></div>
@@ -730,7 +740,7 @@ darkMq.addEventListener('change', barColor);
 setTheme(store.get('theme', ''));
 const byId = new Map(), bySp = new Map(), mvById = new Map(), abById = new Map(), itById = new Map(), vgById = new Map(), shards = new Map();
 const S = {
-  vg: store.get('vg', 0), ttab: 'def', tsort: -1, shiny: false, lvl: store.get('lvl', 50) === 100 ? 100 : 50, mtab: 1, ptab: store.get('ptab', 'info'),
+  vg: store.get('vg', 0), ttab: 'def', tsort: -1, shiny: false, lvl: store.get('lvl', 50) === 100 ? 100 : 50, mtab: 1, ptab: store.get('ptab', 'info'), pct: store.get('pct', 'teams') === 'pc' ? 'pc' : 'teams',
   pl: loadF('pl', pl0, [['type', 'types'], ['gen', 'gens']]),
   ml: loadF('ml', ml0, [['type', 'types'], ['cat', 'cats']]),
   il: loadF('il', il0, []),
@@ -973,7 +983,7 @@ function openMenu(note) {
     ${more(ICON.home, 'Install', standalone ? 'Installed' : 'Add to home screen', standalone ? '<p>Installed.</p>' : '<p><b>iPhone:</b> Safari → Share → <b>Add to Home Screen</b></p><p><b>Android:</b> Chrome → ⋮ → <b>Install app</b></p>')}
     ${swOK ? more(ICON.fix, 'Reset', 'Clear saved files', '<p>Clears saved files and reloads. Settings, teams and history are kept.</p><button class="btn" id="mReset">Reset</button><p class="mut sm" id="mResetS" style="margin-top:8px"></p>') : ''}
     ${more(ICON.pack, 'Packs', esc(PACK ? PACK.name : 'ROM hacks'), `<div id="pkL">${packRows()}</div><input class="tin" id="pkU" type="url" placeholder="Link to a pack" aria-label="Link to a pack" autocomplete="off" spellcheck="false"><div class="two"><button class="btn" id="pkLink">Add link</button><button class="btn alt" id="pkFile">Add file</button></div><input type="file" id="pkF" hidden><p class="mut sm" id="pkS" style="margin-top:8px"></p>`)}
-    ${more(ICON.save, 'Backup', 'Teams', '<textarea class="tin ta" id="bk" rows="4" placeholder="Paste a backup" aria-label="Backup text" autocomplete="off" spellcheck="false"></textarea><div class="two"><button class="btn" id="bkCopy">Copy</button><button class="btn" id="bkLoad" style="background:var(--bg);color:var(--ink);border:1px solid var(--line)">Restore</button></div><p class="mut sm" id="bkS" style="margin-top:8px"></p>')}
+    ${more(ICON.save, 'Backup', 'PC', '<textarea class="tin ta" id="bk" rows="4" placeholder="Paste a backup" aria-label="Backup text" autocomplete="off" spellcheck="false"></textarea><div class="two"><button class="btn" id="bkCopy">Copy</button><button class="btn" id="bkLoad" style="background:var(--bg);color:var(--ink);border:1px solid var(--line)">Restore</button></div><p class="mut sm" id="bkS" style="margin-top:8px"></p>')}
     ${more(ICON.info, 'About', 'Data and credits', `${PACK ? `<p><b>${esc(PACK.name)}</b>${PACK.version ? ' ' + esc(PACK.version) : ''} is a pack: its data is not part of Dexter.</p>${(Array.isArray(PACK.credits) ? PACK.credits : []).map(credit).join('')}` : ''}<p>Data and sprites: <a href="https://pokeapi.co" style="text-decoration:underline">PokéAPI</a>${built ? ', ' + esc(built) : ''}. Settings, teams and history stay on this device.</p>
       <p class="mut sm">Pokémon and all related names and images are © and ™ Nintendo, Creatures Inc., GAME FREAK inc. and The Pokémon Company. Dexter is an unofficial, non-commercial fan reference and is not affiliated with or endorsed by them, PokéAPI or Serebii. <a href="https://github.com/dexter-db/dexter-db.github.io" style="text-decoration:underline">Source code and licenses</a></p>`)}
   </div>`, 'fs');
@@ -1022,7 +1032,7 @@ function openMenu(note) {
   };
   const backup = async () => {
     const box = $('#bk'), n = TM.list.length; box.value = teamsExport();
-    try { await navigator.clipboard.writeText(box.value); $('#bkS').textContent = `Copied · ${n} team${n === 1 ? '' : 's'}`; }
+    try { await navigator.clipboard.writeText(box.value); $('#bkS').textContent = `Copied · ${n} team${n === 1 ? '' : 's'}${TM.pc.length ? ` · ${TM.pc.length} Pokémon` : ''}`; }
     catch (e) { box.focus(); box.select(); $('#bkS').textContent = 'Select all and copy'; }
   };
   const restore = () => {
@@ -1355,6 +1365,7 @@ function listPokemon(noLoad) {
   };
 }
 // A searchable list that takes the filter sheet's place. done(id) on a choice, done(null) on ×.
+// A row with h starts a section under that heading (hs: a note beside it) when the row before it had another.
 // fav: {has(key), toggle(key)} gives each row with a key (f) a star, and a Favorites tab ahead of the others holding the starred rows; it opens there when there are any.
 function pickFrom(title, rows, done, tabs, fav) { // rows: [{i, n, s: second line, x: sprite (optional), g: tab key, q: more words to search by (optional), f: favorite key (optional)}], in the order to show; tabs: [[key, label], ...]
   if (fav) tabs = [['fav', 'Favorites'], ...(tabs || [])];
@@ -1365,8 +1376,11 @@ function pickFrom(title, rows, done, tabs, fav) { // rows: [{i, n, s: second lin
   const draw = () => {
     const nq = norm(q.value);
     if (tabs) $('#ptab').innerHTML = tabs.map(([k, l]) => `<button class="${k === tab ? 'on' : ''}" data-ptab="${k}" aria-pressed="${k === tab}">${l}</button>`).join('');
-    $('#pl').innerHTML = rows.filter(r => !tabs || (tab === 'fav' ? r.f && fav.has(r.f) : r.g === tab)).map(r => [nq ? Math.min(...[r.n, ...(r.q || [])].map(t => rank(t, nq)).map(k => k < 0 ? 9 : k)) : 0, r]).map(x => [x[0] === 9 ? -1 : x[0], x[1]]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0]).slice(0, 120)
-      .map(([, r]) => { const b = `<button class="opt ${r.x !== undefined ? 'wx' : ''}" data-pick="${r.i}">${r.x !== undefined ? spr(r.x, false) : ''}<div><b>${esc(r.n)}</b><span>${esc(r.s)}</span></div></button>`, on = fav && r.f && fav.has(r.f);
+    const L = rows.filter(r => !tabs || (tab === 'fav' ? r.f && fav.has(r.f) : r.g === tab)).map(r => [nq ? Math.min(...[r.n, ...(r.q || [])].map(t => rank(t, nq)).map(k => k < 0 ? 9 : k)) : 0, r]).map(x => [x[0] === 9 ? -1 : x[0], x[1]]).filter(x => x[0] >= 0);
+    if (!L.some(x => x[1].h)) L.sort((a, b) => a[0] - b[0]); // a list in sections keeps its order, so each section stays whole
+    let sec;
+    $('#pl').innerHTML = L.slice(0, 120)
+      .map(([, r]) => { const hk = r.h ? r.h + '\n' + (r.hs || '') : '', hd = hk && hk !== sec ? `<div class="pgh">${esc(r.h)}${r.hs ? `<small>${esc(r.hs)}</small>` : ''}</div>` : ''; sec = hk; const b = hd + `<button class="opt ${r.x !== undefined ? 'wx' : ''}" data-pick="${r.i}">${r.x !== undefined ? spr(r.x, false) : ''}<div><b>${esc(r.n)}</b><span>${esc(r.s)}</span></div></button>`, on = fav && r.f && fav.has(r.f);
         return fav && r.f ? `<div class="optf">${b}<button class="ofv ${on ? 'on' : ''}" data-fav="${esc(r.f)}" aria-pressed="${!!on}" aria-label="Favorite ${esc(r.n)}">${on ? '★' : '☆'}</button></div>` : b; }).join('') || `<div class="empty">${tab === 'fav' && !nq ? 'None · tap ☆ on a team' : 'None'}</div>`;
   };
   q.oninput = draw;
@@ -1772,7 +1786,7 @@ async function showPokemon(pid) {
   <section class="hero" style="${lit(types)}">
     ${types[1] == null ? '<i class="gl"></i>' : '<i class="gl l"></i><i class="gl r"></i>'}
     <div class="top2">
-    <div class="nav">${prev ? `<a class="ib" href="#p${prev.i}" aria-label="Previous">‹</a>` : ''}<button class="ib" id="tplus" aria-label="Add to team">${inTeam(pid) ? '✓' : '＋'}</button><button class="ib ${CMP.includes(pid) ? 'on' : ''}" id="cmpb" aria-label="Compare" aria-pressed="${CMP.includes(pid)}">${CICON}</button>${next ? `<a class="ib" href="#p${next.i}" aria-label="Next">›</a>` : ''}</div></div>
+    <div class="nav">${prev ? `<a class="ib" href="#p${prev.i}" aria-label="Previous">‹</a>` : ''}<button class="ib" id="tplus" aria-label="Add">${inTeam(pid) ? '✓' : '＋'}</button><button class="ib ${CMP.includes(pid) ? 'on' : ''}" id="cmpb" aria-label="Compare" aria-pressed="${CMP.includes(pid)}">${CICON}</button>${next ? `<a class="ib" href="#p${next.i}" aria-label="Next">›</a>` : ''}</div></div>
     <div class="disc" role="button" tabindex="0" aria-label="Shiny" aria-pressed="${S.shiny}">${spr(e.x, S.shiny, true)}</div>
     <h1>${esc(e.n)}</h1><div class="ge">${pad(e.s)} · ${sp.lg ? 'Legendary · ' : sp.my ? 'Mythical · ' : sp.bb ? 'Baby · ' : ''}${esc(sp.ge)}${e.f ? ' · ' + esc(e.f) : ''}${S.shiny ? ' · Shiny' : ''}</div>
     <div class="ts">${types.map(tb).join('')}</div>
@@ -1808,7 +1822,7 @@ async function showPokemon(pid) {
   disc.onclick = () => { S.shiny = !S.shiny; keep(() => showPokemon(pid)); };
   disc.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); disc.onclick(); } };
   $('#cmpb').onclick = ev => { const b = ev.currentTarget, r = toggleCmp(pid); b.classList.toggle('on', r.on); b.setAttribute('aria-pressed', r.on); toast(r.msg, '#compare', 'View'); };
-  $('#tplus').onclick = ev => { const r = addToTeam(pid); if (r.ok) ev.currentTarget.textContent = '✓'; toast(r.msg, '#teams', 'View'); };
+  $('#tplus').onclick = ev => { const b = ev.currentTarget; openAdd(pid, () => { b.textContent = inTeam(pid) ? '✓' : '＋'; }); };
   view.oninput = ev => { if (ev.target.dataset.sp && calcSp() && ev.target.closest('#spc')) spreadInput(calcSp(), ev.target, B, e); };
   view.onclick = ev => {
     const tab = ev.target.closest('[data-tab]'); if (tab) { goTab(tab.dataset.tab); return; }
@@ -2322,8 +2336,12 @@ $('#toast').addEventListener('click', () => { $('#toast').hidden = true; });
 //  - with a version number, so a later format can be migrated step by step, after a copy of the old data is set aside;
 //  - edited in place and never rebuilt, so fields added by a newer version survive an older one, and a Pokémon or
 //    move this build doesn't know is hidden, not deleted.
-// Shape: {v, cur: team id, list: [{id, n: name, vg: game, m: [{p: Pokémon id, a: ability id, mv: [move ids]}]}]}
-const TEAMS_V = 1;
+// Shape: {v, cur: team id, list: [{id, n: name, vg: game, m: [{p: Pokémon id, a: ability id, mv: [move ids]}]}], pc: [saved Pokémon]}
+// The PC holds Pokémon saved under a name of their own, each shaped like a member plus {id, nn: its name, which no other has, vg: the game
+// it was made for}. A member made on a team belongs to that team alone until it is saved. A saved one on a team is the same object here
+// as in TM.pc, so a change made anywhere is made everywhere; stored, the team keeps a copy with ref: its id (teamsOut), which a build
+// without the PC reads as an ordinary member, and loading joins the two again (pcLink).
+const TEAMS_V = 1, PC_MAX = 300;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 // One list for the official games and every pack. A team keeps the game it was made for; where the data in use
 // doesn't have that game it is worked out for the game picked here (teamVg) until "change" gives it one.
@@ -2340,26 +2358,59 @@ function loadTeams() {
       localStorage.removeItem(k);
     }
   } catch (e) {}
-  if (!t || typeof t !== 'object' || !Array.isArray(t.list)) return {v: TEAMS_V, cur: '', list: []};
+  if (!t || typeof t !== 'object' || !Array.isArray(t.list)) return {v: TEAMS_V, cur: '', list: [], pc: []};
   const from = t.v || 1;
   if (from < TEAMS_V) { store.set('teams.v' + from, t); /* migrations go here, one per version: if (from < 2) { ... } */ t.v = TEAMS_V; }
   t.v = t.v || TEAMS_V;
   t.list = t.list.filter(x => x && typeof x === 'object' && Array.isArray(x.m));
   for (const x of t.list) { x.id = String(x.id || uid()); x.n = String(x.n || 'Team'); x.m = x.m.filter(m => m && Number.isFinite(+m.p)); }
+  t.pc = (Array.isArray(t.pc) ? t.pc : []).filter(x => x && typeof x === 'object' && Number.isFinite(+x.p) && x.id);
+  const names = new Set();
+  for (const x of t.pc) { x.id = String(x.id); let nn = String(x.nn || '').trim() || 'Pokémon', k = 1; while (names.has(nn.toLowerCase())) nn = `${String(x.nn || 'Pokémon').trim()} ${++k}`; names.add(nn.toLowerCase()); x.nn = nn; }
+  return pcLink(t);
+}
+// Every stored member with a ref becomes the saved Pokémon itself. One whose saved Pokémon is gone stays as the team's own.
+function pcLink(t) {
+  const by = new Map(t.pc.map(x => [x.id, x])), saved = new Set(t.pc);
+  for (const tm of t.list) { const seen = new Set();
+    tm.m = tm.m.map(m => { if (saved.has(m)) return m; const x = m.ref && by.get(String(m.ref)); if (x) return x; delete m.ref; delete m.id; delete m.nn; return m; }).filter(m => !seen.has(m) && seen.add(m)); }
   return t;
 }
 const TM = loadTeams();
-function saveTeams() { if (!store.set('teams', TM)) toast('Not saved · storage full'); }
-const teamsExport = () => JSON.stringify({dexter: 'teams', v: TEAMS_V, teams: TM.list});
+const teamsOut = () => TM.list.map(t => ({...t, m: t.m.map(m => m.id ? {...m, id: undefined, nn: undefined, vg: undefined, ref: m.id} : m)}));
+function saveTeams() { if (!store.set('teams', {...TM, list: teamsOut()})) toast('Not saved · storage full'); }
+const pcTaken = (nn, but) => TM.pc.some(x => x !== but && x.nn.toLowerCase() === nn.toLowerCase());
+const pcFree = (nn, but) => { let k = 1, s = nn; while (pcTaken(s, but)) s = `${nn} ${++k}`; return s; };
+function pcName(v, but) { // a typed name made fit to save, or '' with the reason shown
+  const nn = String(v).trim().replace(/\s+/g, ' ').slice(0, 16);
+  if (!nn || pcTaken(nn, but)) { toast(nn ? 'Name taken' : 'Name needed'); return ''; }
+  return nn;
+}
+const loose = m => { const {id, nn, vg, ref, ...r} = JSON.parse(JSON.stringify(m)); return r; }; // a copy that is nobody's: for a team's own member or a calculator side
+const pcTeams = x => TM.list.filter(t => t.m.includes(x));
+function pcSave(m, nn, vg) { // m as it stands goes into the PC; where it is on a team it stays, now shared
+  if (TM.pc.length >= PC_MAX) { toast('PC full'); return false; }
+  try { navigator.storage.persist(); } catch (e) {}
+  Object.assign(m, {id: uid(), nn, vg}); TM.pc.push(m); saveTeams(); return true;
+}
+function pcDrop(x) { for (const t of pcTeams(x)) t.m[t.m.indexOf(x)] = loose(x); TM.pc.splice(TM.pc.indexOf(x), 1); } // teams that had it keep a copy
+const teamsExport = () => JSON.stringify({dexter: 'teams', v: TEAMS_V, teams: teamsOut(), pc: TM.pc});
 function teamsImport(text) { // adds the teams in a backup; one with the same id replaces the copy here
   const o = JSON.parse(text); if (!o || o.dexter !== 'teams' || !Array.isArray(o.teams)) throw new Error('backup');
   let k = 0;
+  const mem = m => ({...m, p: +m.p, a: +m.a || 0, mv: (Array.isArray(m.mv) ? m.mv : []).map(Number).filter(Number.isFinite).slice(0, 8)});
+  for (const x of (Array.isArray(o.pc) ? o.pc : []).slice(0, PC_MAX)) { // saved Pokémon first, so the teams' members find them
+    if (!x || !x.id || !Number.isFinite(+x.p)) continue;
+    const id = String(x.id), old = TM.pc.find(y => y.id === id), y = {...mem(x), id, vg: +x.vg || S.vg || 25, nn: pcFree(String(x.nn || '').trim().slice(0, 16) || 'Pokémon', old)};
+    if (old) { for (const f of Object.keys(old)) delete old[f]; Object.assign(old, y); } else if (TM.pc.length < PC_MAX) TM.pc.push(y);
+  }
   for (const t of o.teams.slice(0, 60)) {
     if (!t || !Array.isArray(t.m)) continue;
     const team = {...t, id: String(t.id || uid()), n: String(t.n || 'Team').slice(0, 24), vg: +t.vg || S.vg || 25, // fields this build doesn't know are kept
-      m: t.m.filter(m => m && Number.isFinite(+m.p)).slice(0, 6).map(m => ({...m, p: +m.p, a: +m.a || 0, mv: (Array.isArray(m.mv) ? m.mv : []).map(Number).filter(Number.isFinite).slice(0, 8)}))};
+      m: t.m.filter(m => m && Number.isFinite(+m.p)).slice(0, 6).map(m => ({...mem(m), id: undefined}))};
     const i = TM.list.findIndex(x => x.id === team.id); if (i >= 0) TM.list[i] = team; else TM.list.push(team); k++;
   }
+  pcLink(TM);
   if (!curTeam() && TM.list[0]) TM.cur = TM.list[0].id;
   saveTeams(); return k;
 }
@@ -2370,11 +2421,11 @@ const inTeam = pid => { const t = curTeam(); return !!t && t.m.some(m => m.p ===
 function newTeam(from) {
   let k = TM.list.length + 1; while (TM.list.some(t => t.n === 'Team ' + k)) k++;
   try { navigator.storage.persist(); } catch (e) {} // ask the browser not to evict saved data under storage pressure
-  const t = {id: uid(), n: from ? from.n + ' copy' : 'Team ' + k, vg: from ? from.vg : S.vg || 25, m: from ? from.m.map(m => ({...m, mv: (m.mv || []).slice()})) : []};
+  const t = {id: uid(), n: from ? from.n + ' copy' : 'Team ' + k, vg: from ? from.vg : S.vg || 25, m: from ? from.m.map(m => m.id ? m : {...m, mv: (m.mv || []).slice()}) : []}; // a saved Pokémon is shared with the copy
   TM.list.push(t); TM.cur = t.id; saveTeams(); return t;
 }
-function addToTeam(pid) {
-  const t = curTeam() || newTeam();
+function addToTeam(pid, t) {
+  t = t || curTeam() || newTeam();
   if (t.m.some(m => m.p === pid)) return {ok: false, msg: 'In ' + t.n};
   if (t.m.length >= 6) return {ok: false, msg: t.n + ' is full'};
   t.m.push({p: pid, a: 0}); saveTeams();
@@ -2458,27 +2509,52 @@ function teamTab(C, k) {
     <p class="note">From picked moves, or base stats if none.${gen < 4 ? ' Before Gen IV, a move’s type decides physical or special.' : ''}</p>`; }
   return `<h2>HMs</h2>${C.hm.map(([num, id]) => { const v = mvAt(mvById.get(id), C.vg.i), who = v ? M.filter(x => x.can.has(id)) : []; return v ? `<div class="orow hm"><span class="mvc t${v.t}">${esc(v.n)}</span><div class="os">${who.map(mini).join('') || '<span class="mut">—</span>'}</div><span class="val">${who.length || ''}</span></div>` : ''; }).join('')}`;
 }
+// One row of the Teams and Pokémon lists. x: the member as teamCalc has it, m: as it is stored, C: teamCalc's answer, key: what a tap opens,
+// sub: more for the line under a saved Pokémon's name.
+const memRow = (x, m, C, key, grip, sub) => { const it = itById.get(m.it), sp = spreadFor(C.vg, m);
+  return `<div class="tmw" data-ed="${key}" role="button" tabindex="0"><div class="tm">${frame(x.e, x.types)}<div class="tmi"><b><small>Lv ${m.l || S.lvl}</small>${esc(m.nn || x.e.n)}</b>${m.nn ? `<div class="sub">${esc(x.e.n + (sub || ''))}</div>` : ''}<div class="ts">${x.types.map(tb).join('')}</div></div>${
+    x.ab || it ? `<span class="abn">${x.ab ? esc(abById.get(x.ab).n) : ''}${it ? `${x.ab ? '<br>' : ''}${esc(it.n)}` : ''}</span>` : ''}${
+    mv4(x.moves) || (x.learn.length ? '<div class="mv4"><span class="mvadd">＋ Moves</span></div>' : '')}${grip ? '<span class="grip" aria-hidden="true"></span>' : ''}</div>${
+    sp ? `<div class="dst">${statIx(C.gen).map(i => `<div><span>${statLab(STATS, i, C.gen)}</span><b>${sp.o ? oldStat(sp, x.b, i) : spreadStat(sp, x.b, i, x.e)}</b></div>`).join('')}</div>` : ''}</div>`; };
+// The PC page is two lists: the teams, and the Pokémon saved on their own (S.pct).
+const pcHead = () => `<div class="pad"><h1>PC</h1></div><div class="seg pg" role="group" aria-label="View">${[['teams', 'Teams'], ['pc', 'Pokémon']].map(([k, l]) => `<button class="${S.pct === k ? 'on' : ''}" data-pct="${k}" aria-pressed="${S.pct === k}">${l}</button>`).join('')}</div>`;
+const pcTab = e => { const b = e.target.closest('[data-pct]'); if (!b) return false; if (b.dataset.pct !== S.pct) { S.pct = b.dataset.pct; store.set('pct', S.pct); sc.scrollTop = 0; showTeams(); } return true; };
+async function showPC() {
+  const L = TM.pc.filter(x => byId.has(x.p)), dets = new Map();
+  await Promise.all(L.map(async x => { try { dets.set(x.p, (await shard(byId.get(x.p).s)).p[x.p]); } catch (e) {} }));
+  if (curHash !== 'teams' || S.pct !== 'pc') return;
+  const full = TM.pc.length >= PC_MAX;
+  view.innerHTML = `${pcHead()}<div id="tlist">${L.map(x => { const C = teamCalc({vg: x.vg, m: [x]}, dets), n = pcTeams(x).length;
+    return C.M[0] ? memRow(C.M[0], x, C, TM.pc.indexOf(x), L.length > 1, ` · ${VGS[C.vg.i] || vgName(C.vg.i)}${n ? ` · ${n} team${n === 1 ? '' : 's'}` : ''}`) : ''; }).join('')}</div>
+  ${full ? '' : `<button class="tadd" id="padd">＋ Pokémon${L.length ? ` · ${L.length}` : ''}</button>`}`;
+  if (!full) $('#padd').onclick = () => openPicker(null);
+  sortable($('#tlist'), '.tmw', (a, b) => { const ia = TM.pc.indexOf(L[a]), x = TM.pc.splice(ia, 1)[0]; TM.pc.splice(TM.pc.indexOf(L[b]) + (b > a ? 1 : 0), 0, x); saveTeams(); keep(showTeams); });
+  view.onclick = e => {
+    if (pcTab(e)) return;
+    const ed = e.target.closest('[data-ed]'), x = ed && TM.pc[+ed.dataset.ed]; if (x) openMember(pcAs(x), +ed.dataset.ed, dets.get(x.p));
+  };
+}
+// A saved Pokémon as openMember takes a member: on a stand-in team that is the PC itself, in the Pokémon's own game.
+const pcAs = x => ({pc: true, vg: x.vg, m: TM.pc});
 async function showTeams() {
+  if (S.pct === 'pc') return showPC();
   const team = curTeam();
   if (!team) {
-    view.innerHTML = '<div class="pad"><h1>Teams</h1><div class="mut sm">0 teams</div></div><button class="tadd" id="tnew">＋ New team</button>';
+    view.innerHTML = pcHead() + '<button class="tadd" id="tnew">＋ New team</button>';
     $('#tnew').onclick = () => { newTeam(); showTeams(); };
+    view.onclick = pcTab;
     return;
   }
   const dets = new Map(); // past typings live in the detail files; fall back to today's types if one won't load
   await Promise.all(team.m.filter(m => byId.has(m.p)).map(async m => { try { dets.set(m.p, (await shard(byId.get(m.p).s)).p[m.p]); } catch (e) {} }));
-  if (curHash !== 'teams' || curTeam() !== team) return;
+  if (curHash !== 'teams' || curTeam() !== team || S.pct === 'pc') return;
   const C = teamCalc(team, dets), n = C.M.length, room = team.m.length < 6;
   const tabs = TTABS.filter(x => x[0] !== 'hm' || C.hm.length), tkeys = tabs.map(x => x[0]); // HMs only where the game has them
   if (!tkeys.includes(S.ttab)) S.ttab = 'def';
-  view.innerHTML = `<div class="pad"><h1>Teams</h1></div>
+  view.innerHTML = `${pcHead()}
   <div class="ctrl"><select id="tsel" aria-label="Team">${TM.list.map(t => `<option value="${t.id}" ${t === team ? 'selected' : ''}>${esc(t.n)} · ${t.m.length}/6</option>`).join('')}<option value="+">＋ New team</option></select><button class="fbtn" id="tedit">Edit</button></div>
   <div class="notice" style="background:var(--card);margin-top:0">Game: <b>${esc(vgName(C.vg.i))}</b>${teamFrom(team) ? ` · made for ${esc(teamFrom(team))}` : ''} · <a href="#" id="tgame" style="text-decoration:underline">${teamFrom(team) && PACK ? 'move here' : 'change'}</a></div>
-  <div style="margin-top:8px" id="tlist">${C.M.map(x => { const m = team.m[x.ix], it = itById.get(m.it), sp = spreadFor(C.vg, m);
-    return `<div class="tmw" data-ed="${x.ix}" role="button" tabindex="0"><div class="tm">${frame(x.e, x.types)}<div class="tmi"><b><small>Lv ${m.l || S.lvl}</small>${esc(x.e.n)}</b><div class="ts">${x.types.map(tb).join('')}</div></div>${
-    mv4(x.moves) || (x.learn.length ? '<div class="mv4"><span class="mvadd">＋ Moves</span></div>' : '')}${
-    x.ab || it ? `<span class="abn">${x.ab ? esc(abById.get(x.ab).n) : ''}${it ? `<br>${esc(it.n)}` : ''}</span>` : ''}${C.M.length > 1 ? '<span class="grip" aria-hidden="true"></span>' : ''}</div>${
-    sp ? `<div class="dst">${statIx(C.gen).map(i => `<div><span>${statLab(STATS, i, C.gen)}</span><b>${sp.o ? oldStat(sp, x.b, i) : spreadStat(sp, x.b, i, x.e)}</b></div>`).join('')}</div>` : ''}</div>`; }).join('')}</div>
+  <div style="margin-top:8px" id="tlist">${C.M.map(x => memRow(x, team.m[x.ix], C, x.ix, C.M.length > 1)).join('')}</div>
   ${room ? `<button class="tadd" id="tadd">＋ Add Pokémon · ${team.m.length}/6</button>` : ''}
   ${n ? `<div class="secnav" style="margin-top:14px"><div class="ptabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-ttab="${k}" class="${k === S.ttab ? 'on' : ''}" aria-selected="${k === S.ttab}">${l}</button>`).join('')}</div></div><div id="tabc" role="tabpanel" style="min-height:60vh">${teamTab(C, S.ttab)}</div>` : ''}`;
   const drawT = () => { for (const b of view.querySelectorAll('[data-ttab]')) { const on = b.dataset.ttab === S.ttab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); } $('#tabc').innerHTML = teamTab(C, S.ttab); };
@@ -2496,6 +2572,7 @@ async function showTeams() {
   if (room) $('#tadd').onclick = () => openPicker(team);
   sortable($('#tlist'), '.tmw', (a, b) => { const ix = C.M.map(x => x.ix); team.m.splice(ix[b], 0, team.m.splice(ix[a], 1)[0]); again(); });
   view.onclick = e => {
+    if (pcTab(e)) return;
     const ed = e.target.closest('[data-ed]'); if (ed) { openMember(team, +ed.dataset.ed, dets.get(team.m[+ed.dataset.ed].p)); return; }
     const hc = e.target.closest('[data-hit]'); if (hc) { openHits(C, +hc.dataset.hit); return; }
     const ts = e.target.closest('[data-tsort]'); if (ts) { S.tsort = S.tsort === +ts.dataset.tsort ? -1 : +ts.dataset.tsort; drawT(); return; }
@@ -2519,8 +2596,32 @@ function openTeamEdit(team) {
     saveTeams(); closeSheet(); if (curHash === 'teams') showTeams();
   };
 }
+// The ＋ on a Pokémon's page: onto a team as that team's own, or into the PC under a name.
+function openAdd(pid, done) {
+  const e = byId.get(pid), cur = curTeam();
+  openSheet(`<div class="fsh"><span class="mini">${spr(e.x, false)}<h3>${esc(e.n)}</h3></span><button class="fsx" data-x aria-label="Close">×</button></div>
+  <div class="fsb ed"><div class="gg">PC</div><div class="epc"><input class="tin" id="pcn" maxlength="16" placeholder="Name" aria-label="Name" autocomplete="off"><button class="btn" data-pcsave>Save</button></div>
+  <div class="gg">Team</div>${[...TM.list].sort((a, b) => (b === cur) - (a === cur)).map(t => `<button class="opt ${t.m.some(m => m.p === pid) ? 'on' : ''}" data-team="${t.id}"><b>${esc(t.n)}</b><span>${t.m.length}/6 · ${esc(vgName(teamVg(t).i))}</span></button>`).join('')}
+  <button class="tadd" data-team="+">＋ New team</button></div>`, 'fs tall mid');
+  $('#sheetIn').onclick = ev => {
+    if (ev.target.closest('[data-x]')) return closeSheet();
+    if (ev.target.closest('[data-pcsave]')) return pcNew(pid, $('#pcn').value, S.vg || 25);
+    const b = ev.target.closest('[data-team]'); if (!b) return;
+    const t = b.dataset.team === '+' ? (TM.list.length < 30 ? newTeam() : null) : TM.list.find(x => x.id === b.dataset.team); if (!t) return;
+    const r = addToTeam(pid, t); toast(r.msg, '#teams', 'View'); if (!r.ok) return;
+    TM.cur = t.id; S.pct = 'teams'; store.set('pct', S.pct); saveTeams(); closeSheet(); done();
+  };
+}
+// A new saved Pokémon under the name typed, then its sheet to build it in.
+async function pcNew(pid, name, vg) {
+  const nn = pcName(name), m = {p: pid, a: 0}; if (!nn || !pcSave(m, nn, vg)) return;
+  S.pct = 'pc'; store.set('pct', S.pct); if (curHash === 'teams') keep(showTeams);
+  let det; try { det = (await shard(byId.get(pid).s)).p[pid]; } catch (e) {}
+  openMember(pcAs(m), TM.pc.indexOf(m), det);
+}
+// A member's sheet. team.pc: a saved Pokémon opened from the PC (pcAs), where it is renamed, put on teams and deleted.
 function openMember(team, ix, det, toMoves) {
-  const m = team.m[ix], e = byId.get(m.p), vg = teamVg(team), gen = vg.g;
+  const m = team.m[ix], e = byId.get(m.p), vg = teamVg(team), gen = vg.g, P = !!team.pc;
   const abs = pokeAbils(e, det, gen), ord = x => [1, 4, 3, 2].indexOf(x) + 1 || 9, seen = new Set();
   // one row per move: level-up first (by level), then TM / HM, tutor, egg
   const all = ((det && det.mv[vg.i]) || []).filter(l => mvById.has(l[0])).sort((a, b) => ord(a[1]) - ord(b[1]) || (a[1] === 1 ? a[2] - b[2] : 0) || String(a[3] || '').localeCompare(String(b[3] || ''), undefined, {numeric: true}));
@@ -2529,9 +2630,9 @@ function openMember(team, ix, det, toMoves) {
   const sel = () => (m.mv || []).filter(id => seen.has(id)).slice(0, 4);
   const pick = s => { m.mv = [...s, ...(m.mv || []).filter(id => !seen.has(id))]; }; // moves from another game stay stored
   const curAb = () => { const ids = abs.map(a => a[0]); return ids.includes(m.a) ? m.a : ids[0] || 0; };
-  openSheet(`<div class="fsh"><a class="mini" href="#p${e.i}">${spr(e.x, false)}<h3>${esc(e.n)}</h3></a><button class="fsx" data-x aria-label="Close">×</button></div>
-  <div class="fsb ed"><div id="ea"></div><div id="ei"></div><div id="esp"></div><div id="es"></div></div>
-  <div class="fsf"><button class="rs" data-del>Remove</button>${NOCALC.has(vg.i) ? '' : '<button class="rs" data-dmg>Battle</button>'}<button class="ap" data-x>Done</button></div>`, 'fs tall mid');
+  openSheet(`<div class="fsh"><a class="mini" href="#p${e.i}">${spr(e.x, false)}<h3 id="eh"></h3></a><button class="fsx" data-x aria-label="Close">×</button></div>
+  <div class="fsb ed"><div id="epc"></div><div id="ea"></div><div id="ei"></div><div id="esp"></div><div id="es"></div></div>
+  <div class="fsf"><button class="rs" data-del>${P ? 'Delete' : 'Remove'}</button>${NOCALC.has(vg.i) ? '' : '<button class="rs" data-dmg>Battle</button>'}<button class="ap" data-x>Done</button></div>`, 'fs tall mid');
   const el = $('#sheetIn'), foot = el.querySelector('.fsf'), foot0 = foot.innerHTML;
   const drawA = () => { $('#ea').innerHTML = '<div class="gg">Ability</div>' + (abs.map(([a, h]) => { const x = abById.get(a), on = a === curAb();
     return `<button class="opt ${on ? 'on' : ''}" data-ab="${a}" aria-pressed="${on}"><b>${esc(x.n)}${h ? ' <span class="tag">Hidden</span>' : ''}</b><span>${esc(textAt('a', x, vg) || x.e)}</span></button>`; }).join('') || '<div class="txt mut">None</div>'); };
@@ -2575,9 +2676,9 @@ function openMember(team, ix, det, toMoves) {
     if (ev.target.closest('[data-x],a[href]')) return closeSheet();
     const s = sel(), ab = ev.target.closest('[data-ab]'), un = ev.target.closest('[data-un]');
     if (ev.target.closest('[data-addmv]')) return openMoves();
-    if (ev.target.closest('[data-del]')) { foot.innerHTML = `<span class="cf">Remove ${esc(e.n)}?</span><button class="rs" data-delno>Cancel</button><button class="ap" data-delyes>Remove</button>`; return; } // asked first: a set takes a while to make again
+    if (ev.target.closest('[data-del]')) { foot.innerHTML = `<span class="cf">${P ? 'Delete' : 'Remove'} ${esc(m.nn || e.n)}?</span><button class="rs" data-delno>Cancel</button><button class="ap" data-delyes>${P ? 'Delete' : 'Remove'}</button>`; return; } // asked first: a set takes a while to make again
     if (ev.target.closest('[data-delno]')) { foot.innerHTML = foot0; return; }
-    if (ev.target.closest('[data-delyes]')) { team.m.splice(ix, 1); closeSheet(); }
+    if (ev.target.closest('[data-delyes]')) { if (P) pcDrop(m); else team.m.splice(ix, 1); closeSheet(); }
     else if (ab) { m.a = +ab.dataset.ab; drawA(); }
     else if (un) { pick(s.filter(x => x !== +un.dataset.un)); drawM(); }
     else return;
@@ -2596,10 +2697,40 @@ function openMember(team, ix, det, toMoves) {
     const cut = s => s.length > 90 ? s.slice(0, 89).trimEnd() + '…' : s;
     pickFrom('Items', ITEMS.list.filter(itemIn).sort(itemSort).map(x => ({i: x.i, n: x.n, s: cut(x.e || x.f || '')})), id => { if (id) { m.it = id; saveTeams(); if (curHash === 'teams') keep(showTeams); } openMember(team, ix, det); });
   };
+  // The PC: a team's own member is saved under a name; a saved one is renamed, or unlinked so this team has a copy of its own.
+  // Opened from the PC it also has its game and the teams it is on.
+  const under = () => { if (curHash === 'teams') keep(showTeams); };
+  const drawP = () => {
+    const n = m.id ? pcTeams(m).length : 0;
+    $('#eh').innerHTML = esc(m.nn || e.n) + (m.nn ? ` <small class="mut sm">${esc(e.n)}</small>` : '');
+    $('#epc').innerHTML = `<div class="gg">${P ? 'Name' : 'PC'}${m.id && !P ? `<small>Shared${n > 1 ? ` · ${n} teams` : ''}</small>` : ''}</div>
+    <div class="epc"><input class="tin" id="pcn" maxlength="16" value="${esc(m.nn || '')}" placeholder="Name" aria-label="Name" autocomplete="off"><button class="btn" data-pcsave>${m.id ? 'Rename' : 'Save'}</button></div>
+    ${m.id ? `<div class="wrap">${P ? '<button class="chip" data-pcdup>Duplicate</button>' : '<button class="chip" data-unlink>Unlink</button>'}</div>` : ''}
+    ${P ? `<div class="gg">Game</div><div class="wrap"><button class="chip" data-pcgame>${esc(vgName(vg.i))}</button></div>
+    ${TM.list.length ? `<div class="gg">Teams <small>${n || ''}</small></div><div class="wrap">${TM.list.map(t => `<button class="chip ${t.m.includes(m) ? 'on' : ''}" data-pcteam="${t.id}" aria-pressed="${t.m.includes(m)}">${esc(t.n)}</button>`).join('')}</div>` : ''}` : ''}`;
+  };
+  const pcClick = ev => {
+    if (ev.target.closest('[data-pcsave]')) {
+      const nn = pcName($('#pcn').value, m); if (!nn) return true;
+      if (m.id) { m.nn = nn; saveTeams(); } else if (!pcSave(m, nn, vg.i)) return true; else toast('Saved · ' + nn);
+      drawP(); under(); return true;
+    }
+    if (ev.target.closest('[data-unlink]')) { team.m[ix] = loose(m); saveTeams(); under(); openMember(team, ix, det); return true; }
+    if (ev.target.closest('[data-pcdup]')) { const y = loose(m); if (pcSave(y, pcFree(m.nn), m.vg)) { under(); openMember(pcAs(y), TM.pc.indexOf(y), det); } return true; }
+    if (ev.target.closest('[data-pcgame]')) { openGames(v => { m.vg = v; saveTeams(); under(); setTimeout(() => openMember(pcAs(m), ix, det)); }, vg.i); return true; } // after the game list has closed itself
+    const tc = ev.target.closest('[data-pcteam]'); if (!tc) return false;
+    const t = TM.list.find(x => x.id === tc.dataset.pcteam); if (!t) return true;
+    if (t.m.includes(m)) t.m.splice(t.m.indexOf(m), 1);
+    else if (t.m.length >= 6) { toast(t.n + ' is full'); return true; }
+    else if (t.m.some(x => x.p === m.p)) { toast(`${e.n} in ${t.n}`); return true; }
+    else t.m.push(m);
+    saveTeams(); drawP(); under(); return true;
+  };
   const click = el.onclick;
   el.onclick = ev => {
+    if (pcClick(ev)) return;
     if (ev.target.closest('[data-dmg]')) { // this member becomes the calculator's attacker, in the team's game
-      DC.a = Object.assign(JSON.parse(JSON.stringify(m)), {mv: sel()}); DC.t.on = false; saveDC();
+      DC.a = Object.assign(loose(m), {mv: sel()}); DC.t.on = false; saveDC();
       if (S.vg !== vg.i) { S.vg = vg.i; store.set('vg', S.vg); gameBtn(); }
       closeSheet(); location.hash = 'calc'; return;
     }
@@ -2608,36 +2739,57 @@ function openMember(team, ix, det, toMoves) {
     click(ev);
   };
   if (items && m.it && !ITEMS) loadItems().then(drawI, () => {});
-  drawA(); drawI(); drawM();
+  drawP(); drawA(); drawI(); drawM();
   if (toMoves) $('#es').scrollIntoView({block: 'center'});
 }
 const heldIn = (x, vg) => { if (x.tm || !HELD.has(x.c)) return false; const k = (ITEMS.vgs || []).indexOf(vg.i); return k >= 0 ? !!(x.v >> k & 1) : x.g <= vg.g; };
 // Item categories a Pokémon can usefully hold (PokéAPI's own "holdable" flag is missing for newer items).
 const HELD = new Set([3, 4, 5, 6, 7, 12, 13, 14, 15, 16, 17, 18, 19, 36, 42, 44, 45, 46]);
-function openPicker(team) {
-  const vg = teamVg(team), inSet = gameSet(vg.i), dataV = AV ? vg.v.filter(v => AV.wild.has(v)) : [];
+function openPicker(team) { // team: the one to add to, or null to choose the species of a new saved Pokémon
+  const vg = team ? teamVg(team) : vgById.get(S.vg || 25) || META.vgs[0], inSet = gameSet(vg.i), dataV = AV ? vg.v.filter(v => AV.wild.has(v)) : [];
   const find = dataV.length ? catchFinder(dataV, false) : null;
+  const saved = team ? TM.pc.filter(x => byId.has(x.p) && (!inSet || inSet.has(x.p))) : []; // with a team, its PC tab: saved Pokémon go on as they are, shared
+  let tab = 'all';
   openSheet(`<div class="fsh"><h3 id="ph"></h3><button class="fsx" data-x aria-label="Close">×</button></div>
-  <div class="pk"><input class="tin" id="pq" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-label="Search Pokémon">${find ? fChk('pc', 'Catchable in ' + esc(VGS[vg.i] || vgName(vg.i)), false).replace('data-f="pc"', 'id="pc"') : ''}</div><div class="fsb" id="pl"></div>`, 'fs tall');
+  <div class="pk">${saved.length ? '<div class="seg" id="pkt" style="margin:0 0 8px"></div>' : ''}<input class="tin" id="pq" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-label="Search Pokémon">${find ? fChk('pc', 'Catchable in ' + esc(VGS[vg.i] || vgName(vg.i)), false).replace('data-f="pc"', 'id="pc"') : ''}</div><div class="fsb" id="pl"></div>`, 'fs tall');
   const el = $('#sheetIn'), q = $('#pq'), pc = $('#pc');
   const draw = () => {
-    $('#ph').textContent = `Add Pokémon · ${team.m.length}/6`;
+    $('#ph').textContent = team ? `Add Pokémon · ${team.m.length}/6` : 'Pokémon';
+    if (saved.length) $('#pkt').innerHTML = [['all', 'Pokémon'], ['pc', 'PC']].map(([k, l]) => `<button class="${k === tab ? 'on' : ''}" data-pkt="${k}" aria-pressed="${k === tab}">${l}</button>`).join('');
+    if (pc) pc.closest('label').hidden = tab === 'pc';
     const s = q.value.trim(), nq = norm(s), num = /^#?\d+$/.test(s) ? parseInt(s.replace('#', ''), 10) : NaN;
+    if (tab === 'pc') {
+      $('#pl').innerHTML = saved.filter(x => !nq || rank(x.nn, nq) >= 0 || rank(byId.get(x.p).n, nq) >= 0).map(x => { const e = byId.get(x.p);
+        return `<div class="row ${team.m.some(m => m.p === x.p) ? 'in' : ''}" data-addpc="${esc(x.id)}">${frame(e, typesNow(e))}<div class="nm"><b>${esc(x.nn)}</b><div class="mut sm">${esc([e.n, 'Lv ' + (x.l || S.lvl), vgById.has(x.vg) && x.vg !== vg.i ? VGS[x.vg] || vgName(x.vg) : ''].filter(Boolean).join(' · '))}</div><div class="ts">${pokeTypes(e, null, vg.g).map(tb).join('')}</div></div></div>`; }).join('') || '<div class="empty">No results</div>';
+      return;
+    }
     let L = IDX.filter(e => (!inSet || inSet.has(e.i)) && (!pc || !pc.checked || find(e, true)));
     if (!isNaN(num)) L = L.filter(e => String(e.s).startsWith(String(num))).sort((a, b) => (a.s !== num) - (b.s !== num) || a.s - b.s);
     else if (nq) L = L.map(e => [rank(e.n, nq), e]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0] || a[1].s - b[1].s).map(x => x[1]);
     else L = L.filter(e => e.d !== 0);
-    $('#pl').innerHTML = L.slice(0, 80).map(e => `<div class="row ${team.m.some(m => m.p === e.i) ? 'in' : ''}" data-add="${e.i}">${frame(e, typesNow(e))}<div class="nm"><span class="num">${pad(e.s)}</span><b>${esc(e.n)}${e.f && e.d !== 0 ? ` <span class="mut sm">${esc(e.f)}</span>` : ''}</b><div class="ts">${pokeTypes(e, null, vg.g).map(tb).join('')}</div></div></div>`).join('') || '<div class="empty">No results</div>';
+    $('#pl').innerHTML = L.slice(0, 80).map(e => `<div class="row ${team && team.m.some(m => m.p === e.i) ? 'in' : ''}" data-add="${e.i}">${frame(e, typesNow(e))}<div class="nm"><span class="num">${pad(e.s)}</span><b>${esc(e.n)}${e.f && e.d !== 0 ? ` <span class="mut sm">${esc(e.f)}</span>` : ''}</b><div class="ts">${pokeTypes(e, null, vg.g).map(tb).join('')}</div></div></div>`).join('') || '<div class="empty">No results</div>';
   };
   q.oninput = draw; if (pc) pc.onchange = draw;
   el.onclick = e => {
     if (e.target.closest('[data-x]')) return closeSheet();
-    const r = e.target.closest('[data-add]'); if (!r) return;
-    const pid = +r.dataset.add; if (team.m.some(m => m.p === pid) || team.m.length >= 6) return;
-    team.m.push({p: pid, a: 0}); saveTeams(); if (curHash === 'teams') keep(showTeams);
+    const tb2 = e.target.closest('[data-pkt]'); if (tb2) { tab = tb2.dataset.pkt; draw(); $('#pl').scrollTop = 0; return; }
+    const r = e.target.closest('[data-add],[data-addpc]'); if (!r) return;
+    if (!team) return openName(+r.dataset.add, vg.i);
+    const x = r.dataset.addpc ? TM.pc.find(y => y.id === r.dataset.addpc) : {p: +r.dataset.add, a: 0};
+    if (!x || team.m.some(m => m.p === x.p) || team.m.length >= 6) return;
+    team.m.push(x); saveTeams(); if (curHash === 'teams') keep(showTeams);
     if (team.m.length >= 6) closeSheet(); else draw();
   };
   draw();
+}
+// The name a new saved Pokémon goes under: asked before anything else, since it is what the Pokémon is found by.
+function openName(pid, vg) {
+  const e = byId.get(pid);
+  openSheet(`<div class="fsh"><span class="mini">${spr(e.x, false)}<h3>${esc(e.n)}</h3></span><button class="fsx" data-x aria-label="Close">×</button></div>
+  <div class="fsb ed"><div class="gg">Name</div><div class="epc"><input class="tin" id="pcn" maxlength="16" placeholder="Name" aria-label="Name" autocomplete="off" enterkeyhint="done"><button class="btn" data-pcsave>Save</button></div></div>`, 'fs tall mid');
+  $('#sheetIn').onclick = ev => { if (ev.target.closest('[data-x]')) closeSheet(); else if (ev.target.closest('[data-pcsave]')) pcNew(pid, $('#pcn').value, vg); };
+  $('#pcn').onkeydown = ev => { if (ev.key === 'Enter') pcNew(pid, $('#pcn').value, vg); };
+  $('#pcn').focus();
 }
 
 /* ---------- egg move parents ---------- */
@@ -2787,7 +2939,7 @@ let BV = DC, pairY = 0; // pairY: where the grid was scrolled to when a pair was
 const BKEYS = ['bo', 'st', 'hp', 'acc', 'eva', 'on', 'dm', 'z', 'fe', 'cf', 'at', 'af', 'mu', 'te', 'gd'];
 // One side of the Team view as a list of calculator sides: a saved team's members or a boss's set. ref: DC.t.a or DC.t.d.
 function matchList(ref, vg) {
-  if (ref && ref.k === 't') { const tm = TM.list.find(t => t.id === ref.id); return tm ? {name: tm.n, sub: 'Team', L: tm.m.map(m => Object.assign(side0(), JSON.parse(JSON.stringify(m)), {mv: (m.mv || []).slice(0, 4)}))} : null; }
+  if (ref && ref.k === 't') { const tm = TM.list.find(t => t.id === ref.id); return tm ? {name: tm.n, sub: 'Team', L: tm.m.map(m => Object.assign(side0(), loose(m), {mv: (m.mv || []).slice(0, 4)}))} : null; }
   const n = ref && npcById.get(ref.n), st = n && n.k === 'b' && n.g === npcGame(vg.i) && n.st[ref.s];
   return st ? {name: n.nm, sub: [n.cl, st.lb, n.sp === 'Rematch' ? n.sp : n.pl].filter(Boolean).join(' · '), L: st.m.map(bossSide)} : null;
 }
@@ -3354,18 +3506,21 @@ async function showCalc() {
   <div class="fgs">${fgroups}</div>`;
   const again = () => { saveDC(); keep(showCalc); };
   const learns = {a: new Set(((det && det.mv[vg.i]) || []).map(x => x[0])), d: new Set(((detD && detD.mv[vg.i]) || []).map(x => x[0]))};
-  const pickMon = k => { // every Pokémon in the game, one from a team with its set (the current team first), or one of a boss's
+  const pickMon = k => { // every Pokémon in the game, a saved one or one from a team with its set (the current team first), or one of a boss's
     const BOSS0 = 1e6, boss = bossSets(vg.i).filter(x => byId.has(x.m.p) && ok(byId.get(x.m.p)));
     const cur = curTeam(), mem = [...TM.list].sort((a, b) => (b === cur) - (a === cur)).flatMap(tm => tm.m.filter(m => byId.has(m.p) && ok(byId.get(m.p))).map(m => ({m, tm})));
     const line = m => [itById.get(m.it) && itById.get(m.it).n, hasSpread(vg) && m.n && META.nat[m.n] ? META.nat[m.n][0] : ''].filter(Boolean).join(' · ');
+    const PC0 = 1e5, pcs = TM.pc.filter(x => byId.has(x.p) && ok(byId.get(x.p))), set = m => [m.nn ? byId.get(m.p).n : '', 'Lv ' + (m.l || S.lvl), line(m)].filter(Boolean).join(' · ');
     const rows = [...IDX.filter(ok).map(e => ({g: 'all', i: e.i, x: e.x, n: e.n, s: `${pad(e.s)} · ${pokeTypes(e, null, g).map(tname).join(' / ')}`})),
-      ...mem.map(({m, tm}, i) => ({g: 'team', i: -1 - i, x: byId.get(m.p).x, n: byId.get(m.p).n, s: [tm.n, line(m)].filter(Boolean).join(' · ')})),
-      ...boss.map(({n, st, m}, i) => ({g: 'boss', i: -BOSS0 - i, x: byId.get(m.p).x, n: byId.get(m.p).n, q: [n.nm, n.pl, n.cl], s: [n.nm, st.lb, n.sp === 'Rematch' ? n.sp : n.pl, 'Lv ' + m.l, m.it && m.it[1]].filter(Boolean).join(' · ')}))];
+      ...pcs.map((m, i) => ({g: 'pc', i: -PC0 - i, x: byId.get(m.p).x, n: m.nn, q: [byId.get(m.p).n], s: set(m)})),
+      ...mem.map(({m, tm}, i) => ({g: 'team', i: -1 - i, x: byId.get(m.p).x, n: m.nn || byId.get(m.p).n, q: [byId.get(m.p).n, tm.n], h: tm.n, hs: VGS[teamVg(tm).i] || '', s: set(m)})), // a section per team
+      ...boss.map(({n, st, m}, i) => ({g: 'boss', i: -BOSS0 - i, x: byId.get(m.p).x, n: byId.get(m.p).n, q: [n.nm, n.pl, n.cl], h: n.nm, hs: [st.lb, n.sp === 'Rematch' ? n.sp : n.pl].filter(Boolean).join(' · '), s: ['Lv ' + m.l, m.it && m.it[1]].filter(Boolean).join(' · ')}))]; // and per boss's team
     pickFrom(k === 'a' ? 'Yours' : 'Opponent', rows, id => {
       closeSheet(); if (!id) return;
-      BV[k] = id <= -BOSS0 ? bossSide(boss[-BOSS0 - id].m) : id < 0 ? Object.assign(side0(), JSON.parse(JSON.stringify(mem[-1 - id].m)), {mv: (mem[-1 - id].m.mv || []).slice(0, 4)}) : Object.assign(side0(), {p: id});
+      const m = id <= -BOSS0 ? null : id <= -PC0 ? pcs[-PC0 - id] : id < 0 ? mem[-1 - id].m : null; // a saved or team Pokémon comes as a copy: what is set in battle stays here
+      BV[k] = id <= -BOSS0 ? bossSide(boss[-BOSS0 - id].m) : m ? Object.assign(side0(), loose(m), {mv: (m.mv || []).slice(0, 4)}) : Object.assign(side0(), {p: id});
       again();
-    }, [['all', 'Pokémon'], ['team', 'Teams'], ...(boss.length ? [['boss', 'Bosses']] : [])]);
+    }, [['all', 'Pokémon'], ...(pcs.length ? [['pc', 'PC']] : []), ['team', 'Teams'], ...(boss.length ? [['boss', 'Bosses']] : [])]);
   };
   view.onclick = e => {
     for (const [cls, key, at] of [['fgp', 'fo', 'fg'], ['dmo', 'mo', 'mo']]) { // the field groups and each move's Odds stay as they were left

@@ -273,6 +273,16 @@ docs/
   lists the abilities that change type matchups, `teamTab` draws the Defense,
   Offense, Stats and HMs tabs, and `openMember` is the pop-up that edits one
   member.
+- **The PC** is `pc` in the same stored object: Pokémon saved under a name,
+  each a member plus `{id, nn, vg}` (its name, which no other has, and its
+  game). A saved Pokémon on a team is the same object in memory as its `pc`
+  entry, so an edit anywhere shows everywhere. Stored, the team keeps a copy
+  with `ref` (the saved one's id), which `teamsOut` writes and `pcLink` joins
+  again on load; a member whose saved Pokémon is gone stays as the team's
+  own. `loose` makes the copy that belongs to nobody (Unlink, deleting a
+  saved Pokémon, a calculator side). The page (`#teams`, titled PC) shows
+  either list (`S.pct`); `memRow` draws a row of both, and `openMember` edits
+  a saved Pokémon through a stand-in team (`pcAs`).
 - **Saved teams must survive updates.** Keep to these rules when changing them:
   - Nothing but the user deletes a team. Updates, data rebuilds and Reset only
     clear the file cache, never `localStorage`.

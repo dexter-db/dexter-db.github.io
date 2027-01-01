@@ -79,6 +79,10 @@ an app you can install on your home screen.
   stats side by side, and which members can learn each HM. Teams are kept on the device
   through app and data updates, and the menu has a **Backup** to copy them out
   or restore them.
+- **PC:** the Teams page's other list. Save a Pokémon under a name of its own, build it once and put it
+  on any number of teams: a change made anywhere is made on all of them. **Unlink** gives one team a copy
+  of its own. A Pokémon made on a team stays that team's until it is saved. Saved Pokémon have a tab of
+  their own when picking a side in the damage calculator.
 - **Damage calculator:** pick an attacker and a defender from every Pokémon
   or from your teams (or send a team member over with **Damage**), set each one's ability, item, level, nature,
   IVs and EVs, plus stat stages, status, Tera type and remaining HP, add up
